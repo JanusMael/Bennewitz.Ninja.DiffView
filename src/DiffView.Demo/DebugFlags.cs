@@ -102,7 +102,7 @@ internal static class DebugFlags
         (true, true) => "both",
         (true, false) => "left",
         (false, true) => "right",
-        _ => "(none)",
+        _ => "none",
     };
 
     /// <summary>What <c>--palette</c> resolved to, for the summary line. <inheritdoc cref="EditSummary"/></summary>
@@ -254,13 +254,16 @@ internal static class DebugFlags
     {
         foreach (string warning in Deferred)
         {
-            Log.Warning("[DebugFlags] {Warning}", warning);
+            Log.Warning("[App.FlagWarning] reason=\"{Reason}\"", warning);
         }
 
         Deferred.Clear();
+
+        // Enums by their names, as strings: the sinks render {Message:lj}, which would quote an enum.
+        string culture = Culture is null ? "machine" : Culture.Name.Length == 0 ? "invariant" : Culture.Name;
         Log.Information(
-            "[DebugFlags] active: theme={Theme} variant={Variant} left={Left} right={Right} view={View} edit={Edit} palette={Palette} culture={Culture} level={Level}",
-            Theme, Variant, LeftPath ?? "(none)", RightPath ?? "(none)", View, EditSummary, PaletteSummary, Culture?.Name ?? "(machine)", MinimumLevel);
+            "[App.Flags] theme={Theme} variant={Variant} left=\"{Left}\" right=\"{Right}\" view={View} edit={Edit} palette={Palette} culture={Culture} level={Level}",
+            Theme.ToString(), Variant, LeftPath ?? string.Empty, RightPath ?? string.Empty, View.ToString(), EditSummary, PaletteSummary, culture, MinimumLevel.ToString());
     }
 
     /// <summary>Restores every flag to its default. Test cleanup hook.</summary>

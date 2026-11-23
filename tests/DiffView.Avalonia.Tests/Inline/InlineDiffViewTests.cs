@@ -286,7 +286,7 @@ public sealed class InlineDiffViewTests
         Assert.Equal(host.View.Inline!.Lines.Count, host.View.PaneDocument.LineCount);
 
         // The log names the pane it happened on, which is neither side.
-        Assert.Contains(host.Logs.Records, r => r.Category == DiffViewLogCategories.Render && r.Message.Contains("unified", StringComparison.Ordinal));
+        Assert.Contains(host.Logs.Records, r => r.Category == DiffViewLogCategories.Render && r.Message.Contains(" pane=Unified ", StringComparison.Ordinal));
     }
 
     [AvaloniaFact]

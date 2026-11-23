@@ -91,7 +91,7 @@ internal sealed class ActionLog
     public static void LogMachine()
     {
         Log.Information(
-            "Host: {Host:l} · {OS:l} · {Runtime:l}",
+            "[App.Host] machine=\"{Machine}\" os=\"{Os}\" runtime=\"{Runtime}\"",
             Environment.MachineName, RuntimeInformation.OSDescription, RuntimeInformation.FrameworkDescription);
     }
 
@@ -124,7 +124,7 @@ internal sealed class ActionLog
 
         _logged = now;
         Log.Information(
-            "Window: {Width}×{Height} at scaling {Scaling:l}",
+            "[App.Window] width={Width} height={Height} scaling={Scaling}",
             now.Width, now.Height, now.Scaling.ToString("0.##", CultureInfo.InvariantCulture));
     }
 
@@ -138,11 +138,11 @@ internal sealed class ActionLog
         string path = string.Join(" ▸ ", PathOf(item));
         if (item.ToggleType == MenuItemToggleType.None)
         {
-            Log.Information("Menu: {Path:l}", path);
+            Log.Information("[Menu.Click] path=\"{Path}\"", path);
         }
         else
         {
-            Log.Information("Menu: {Path:l} → {State:l}", path, item.IsChecked ? "on" : "off");
+            Log.Information("[Menu.Click] path=\"{Path}\" checked={Checked}", path, item.IsChecked);
         }
     }
 
@@ -194,7 +194,7 @@ internal sealed class ActionLog
         {
             if (gestureFor(command) is { } gesture && gesture.Matches(e))
             {
-                Log.Information("Command {Name:l} from the keyboard{On:l}", command.ToString(), OnSelection(command, FocusedSelection()));
+                LogCommand(command, header: null, menu: null, FocusedSelection());
                 if (Navigates(command))
                 {
                     LogLanding(index, count);
@@ -226,11 +226,11 @@ internal sealed class ActionLog
     {
         if (index < 0)
         {
-            Log.Information("Now at no change, of {Count}", count);
+            Log.Information("[Diff.Landed] change=none count={Count}", count);
             return;
         }
 
-        Log.Information("Now at change {Change} of {Count}", index + 1, count);
+        Log.Information("[Diff.Landed] change={Change} count={Count}", index + 1, count);
     }
 
     /// <summary>The side and the selection of the pane holding the keyboard, if one does and has a selection.</summary>
@@ -247,19 +247,53 @@ internal sealed class ActionLog
         return null;
     }
 
-    /// <summary>For a copy that acts on a selection when there is one, the selection it acted on.</summary>
-    private static string OnSelection(DiffCommand? command, (DiffSide Side, LineRange Lines)? selection) =>
-        command is DiffCommand.CopyToLeft or DiffCommand.CopyToRight && selection is { } at
-            ? string.Create(CultureInfo.InvariantCulture, $" on {Lower(at.Side)} {Lines(at.Lines)}")
-            : string.Empty;
+    /// <summary>
+    /// A command as it ran: its verb, or for an entry with none its header, quoted; where it came from,
+    /// the keyboard or the menu it names; and, for a copy that acts on a selection when there is one, the
+    /// pane and the lines it acted on.
+    /// </summary>
+    private static void LogCommand(DiffCommand? verb, string? header, string? menu, (DiffSide Side, LineRange Lines)? selection)
+    {
+        if (verb is not { } command)
+        {
+            Log.Information("[Diff.Command] header=\"{Header}\" source=menu menu=\"{Menu}\"", header ?? string.Empty, menu ?? string.Empty);
+            return;
+        }
+
+        string name = command.ToString();
+        (DiffSide Side, LineRange Lines)? acted = command is DiffCommand.CopyToLeft or DiffCommand.CopyToRight ? selection : null;
+        if (acted is { } at)
+        {
+            if (menu is null)
+            {
+                Log.Information(
+                    "[Diff.Command] command={Command} source=keyboard pane={Pane} firstLine={FirstLine} lastLine={LastLine}",
+                    name, at.Side.ToString(), FirstLine(at.Lines), LastLine(at.Lines));
+            }
+            else
+            {
+                Log.Information(
+                    "[Diff.Command] command={Command} source=menu menu=\"{Menu}\" pane={Pane} firstLine={FirstLine} lastLine={LastLine}",
+                    name, menu, at.Side.ToString(), FirstLine(at.Lines), LastLine(at.Lines));
+            }
+        }
+        else if (menu is null)
+        {
+            Log.Information("[Diff.Command] command={Command} source=keyboard", name);
+        }
+        else
+        {
+            Log.Information("[Diff.Command] command={Command} source=menu menu=\"{Menu}\"", name, menu);
+        }
+    }
 
     private static string Lower(DiffSide side) => side == DiffSide.Left ? "left" : "right";
 
-    /// <summary><c>line 5</c> or <c>lines 9–11</c>, 1-based as a reader counts them.</summary>
-    private static string Lines(LineRange range) =>
-        range.Count <= 1
-            ? string.Create(CultureInfo.InvariantCulture, $"line {range.Start + 1}")
-            : string.Create(CultureInfo.InvariantCulture, $"lines {range.Start + 1}–{range.Start + range.Count}");
+    /// <summary>The first line of a range, 1-based as a reader counts them.</summary>
+    private static int FirstLine(LineRange range) => range.Start + 1;
+
+    /// <summary>The last line of a range, 1-based; a range of no lines ends where it starts.</summary>
+    private static int LastLine(LineRange range) => range.Start + Math.Max(range.Count, 1);
 
     /// <summary>A menu over a pane, a gutter or the map: named by where it opened, with the selection a copy from it would act on.</summary>
     private static void Watch(IList<DiffMenuItem> items, DiffPaneContext context, Action? landed = null) =>
@@ -280,15 +314,14 @@ internal sealed class ActionLog
         {
             if (item.Command is { } command and not LoggedCommand)
             {
-                string name = item.Verb?.ToString() ?? $"\"{Unmarked(item.Header)}\"";
-                string on = OnSelection(item.Verb, acted);
                 DiffCommand? verb = item.Verb;
+                string? header = Unmarked(item.Header);
 
                 // Only a navigation has a landing, so only a navigation is given the after-callback:
                 // every other entry keeps exactly the one line it had.
                 item.Command = new LoggedCommand(
                     command,
-                    () => Log.Information("Command {Name:l} from the {Menu:l} menu{On:l}", name, menu, on),
+                    () => LogCommand(verb, header, menu, acted),
                     Navigates(verb) ? landed : null);
             }
 
@@ -324,17 +357,31 @@ internal sealed class ActionLog
                 continue;
             }
 
+            // Each is raised by a click on one of the number margin's copy arrows, and by nothing else.
             pane.CopyOutRequested += (_, block) => Log.Information(
-                "Copy requested: {Side:l} block {Block} → {Other:l}", Lower(pane.Side), block + 1, Lower(Other(pane.Side)));
-            pane.CopySelectionRequested += (_, _) => Log.Information(
-                "Copy requested: {Side:l} {Lines:l} → {Other:l}",
-                Lower(pane.Side), pane.SelectedLines is { } lines ? Lines(lines) : "no lines", Lower(Other(pane.Side)));
+                "[Pane.Copy] pane={Pane} to={To} block={Block} source=pointer", pane.Side.ToString(), Other(pane.Side).ToString(), block + 1);
+            pane.CopySelectionRequested += (_, _) => LogCopySelection(pane);
             pane.DocumentChanged += (_, _) => WatchDocument(pane);
             WatchDocument(pane);
         }
     }
 
     private static DiffSide Other(DiffSide side) => side == DiffSide.Left ? DiffSide.Right : DiffSide.Left;
+
+    /// <summary>A copy of the pane's selection, asked for: the lines it would send, read as the request is raised.</summary>
+    private static void LogCopySelection(DiffPanePresenter pane)
+    {
+        if (pane.SelectedLines is { } lines)
+        {
+            Log.Information(
+                "[Pane.Copy] pane={Pane} to={To} firstLine={FirstLine} lastLine={LastLine} source=pointer",
+                pane.Side.ToString(), Other(pane.Side).ToString(), FirstLine(lines), LastLine(lines));
+        }
+        else
+        {
+            Log.Information("[Pane.Copy] pane={Pane} to={To} lines=none source=pointer", pane.Side.ToString(), Other(pane.Side).ToString());
+        }
+    }
 
     private void WatchDocument(DiffPanePresenter pane)
     {
@@ -402,10 +449,9 @@ internal sealed class ActionLog
                 return;
             }
 
-            string lines = _first == _last
-                ? string.Create(CultureInfo.InvariantCulture, $"line {_first}")
-                : string.Create(CultureInfo.InvariantCulture, $"lines {_first}–{_last}");
-            Log.Information("{Side:l} pane: edit at {Lines:l}, +{Added} −{Removed} lines", pane.Side.ToString(), lines, _added, _removed);
+            Log.Information(
+                "[Pane.Edit] pane={Pane} firstLine={FirstLine} lastLine={LastLine} linesAdded={LinesAdded} linesRemoved={LinesRemoved}",
+                pane.Side.ToString(), _first, _last, _added, _removed);
             _first = int.MaxValue;
             _last = 0;
             _added = 0;

@@ -52,6 +52,13 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Changed
 
+- **Every line the library logs is in the family's form** — plan 00037. A tag and `key=value` pairs replace the
+  sentences: `[Diff.State] from=Building to=Ready`, `[Build.Completed] generation=3 elapsedMs=12.5 rows=40 …`,
+  `[Pane.Click] pane=Left button=Left region=Text at=3:4`. Free text is quoted, a path among it, and every value is
+  a string or a number, so a line reads the same whichever sink writes it, a Serilog one rendering
+  `{Message:lj}` or `Microsoft.Extensions.Logging`'s own. A host that matched the old sentences matches the tags
+  instead; the categories and the levels are as they were. The warning written when a host sets word wrap on a
+  pane goes through the same place as every other line, and names a unified pane `Unified` where it said `Left`.
 - **XamlQuality moves to `2026.4.1111`, and `BNXQ1011` holds every input control to its tooltip.**
   `TooltipCoverageTests` runs the release's rule in place of its own scan of the markup: the same seventeen input
   controls, a tooltip in any framework's spelling, and a blank one reported, which the scan passed. Its guards are
@@ -236,7 +243,7 @@ All notable changes to DiffView are recorded here. The format follows
   ends where it began and a hover over a part with no tooltip fail exactly those two assertions and no
   others.
 
-- The demo logs where a navigation landed — `Now at change 2 of 429` — after the command that moved
+- The demo logs where a navigation landed — `[Diff.Landed] change=2 count=429` — after the command that moved
   it, from the keyboard and from a pane menu alike, and **unconditionally**, so a *Next* at the last
   change says it moved nothing rather than saying nothing at all.
 
@@ -864,7 +871,7 @@ All notable changes to DiffView are recorded here. The format follows
   find bar it does not have. `DiffViewResources.CompositeThemeUri` names the editor's theme alone
   for the same reason. Nothing renders differently: the themes moved byte for byte.
 - The demo's *Unified (inline) view* checkbox is now an entry of View ▸ Control, and the log's
-  `[DebugFlags]` summary reads `view=` where it read `unified=`.
+  flags line, `[App.Flags]`, reads `view=` where it read `unified=`.
 
 - `DiffView.Core` and `DiffView.Avalonia` are marked trimmable, so a host publishing with
   `TrimMode=partial` trims them too, and both build with the trim analyzer on.

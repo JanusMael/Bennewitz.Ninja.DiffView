@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia;
 using Bennewitz.Ninja.DiffView;
 using Bennewitz.Ninja.LayeredEditors.Avalonia.Diagnostics;
@@ -14,8 +15,11 @@ namespace Bennewitz.Ninja.DiffView.Demo;
 internal static class Program
 {
     [STAThread]
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
+        // 0. The run's clock, for the exit line.
+        long started = Stopwatch.GetTimestamp();
+
         // 1. Flags — parse only. Nothing can be logged yet.
         DebugFlags.Parse(args);
 
@@ -25,7 +29,7 @@ internal static class Program
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {
             Exception? exception = e.ExceptionObject as Exception;
-            Log.Fatal(exception, "AppDomain.UnhandledException (IsTerminating={IsTerminating})", e.IsTerminating);
+            Log.Fatal(exception, "[App.Unhandled] origin=AppDomain terminating={Terminating} reason=\"an exception no handler caught\"", e.IsTerminating);
             AvaloniaDiagnostics.ShowNativeFatalError(exception?.ToString() ?? "Unknown fatal error.");
         };
 
@@ -57,33 +61,40 @@ internal static class Program
             DiffViewStrings.Localization = new DiffViewLocalization { Culture = culture };
         }
 
-        // 5. Boot. The Starting/Exiting pair brackets a session so a post-mortem can tell a crash
-        //    (Starting present, Exiting absent) from a clean quit.
+        // 5. Boot. The start and exit lines bracket a run, in the form AppServices' entry point will
+        //    write them, so a post-mortem can tell a crash (a start with no exit) from a clean quit.
+        int code = 1;
         try
         {
-            Log.Information("Starting DiffView Demo v{Version}", typeof(Program).Assembly.GetName().Version);
+            Log.Information(
+                "[App.Start] app={App} version={Version} pid={Pid}",
+                typeof(Program).Assembly.GetName().Name ?? "DiffView.Demo",
+                typeof(Program).Assembly.GetName().Version?.ToString() ?? "unknown",
+                Environment.ProcessId);
             Console.Error.WriteLine($"[DiffView] log directory: {logsDirectory}");
-            Log.Information("Log directory: {LogDirectory}", logsDirectory);
+            Log.Information("[App.LogDirectory] path=\"{Path}\"", logsDirectory);
             if (OperatingSystem.IsLinux())
             {
-                Log.Information("XDG_SESSION_TYPE={SessionType}", Environment.GetEnvironmentVariable("XDG_SESSION_TYPE") ?? "(unset)");
+                Log.Information("[App.Session] kind={Kind}", SessionKind());
             }
 
-            BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+            code = BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         }
         catch (Exception ex)
         {
             // Last resort during bootstrap: both dialogs, because either runtime may be the one
             // that is still alive.
-            Log.Fatal(ex, "Fatal error during Avalonia bootstrap");
+            Log.Fatal(ex, "[App.Unhandled] origin=Main reason=\"a fatal error during Avalonia's bootstrap\"");
             AvaloniaDiagnostics.ShowFatalErrorDialog("DiffView Demo encountered a fatal error during startup.", ex);
             AvaloniaDiagnostics.ShowNativeFatalError(ex.ToString());
         }
         finally
         {
-            Log.Information("Exiting DiffView Demo");
+            Log.Information("[App.Exit] code={Code} elapsedMs={ElapsedMs}", code, (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
             Log.CloseAndFlush();
         }
+
+        return code;
     }
 
     // LogToTrace() is deliberately absent: Avalonia's events reach Trace through the Serilog
@@ -94,4 +105,18 @@ internal static class Program
                          .UsePlatformDetect()
                          .WithInterFont();
     }
+
+    /// <summary>
+    /// Which kind of desktop session a Linux run is in, as one of five words. A log line carries no
+    /// environment variable's value, so <c>XDG_SESSION_TYPE</c> is read and only the kind it names is
+    /// written, never what it holds.
+    /// </summary>
+    private static string SessionKind() => Environment.GetEnvironmentVariable("XDG_SESSION_TYPE")?.ToLowerInvariant() switch
+    {
+        null or "" => "unset",
+        "wayland" => "wayland",
+        "x11" => "x11",
+        "tty" => "tty",
+        _ => "other",
+    };
 }

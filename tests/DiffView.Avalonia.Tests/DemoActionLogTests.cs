@@ -45,7 +45,7 @@ public sealed class DemoActionLogTests
         ActionLog.LogMachine();
 
         Assert.Equal(
-            [$"Host: {Environment.MachineName} · {RuntimeInformation.OSDescription} · {RuntimeInformation.FrameworkDescription}"],
+            [$"[App.Host] machine=\"{Environment.MachineName}\" os=\"{RuntimeInformation.OSDescription}\" runtime=\"{RuntimeInformation.FrameworkDescription}\""],
             log.Lines());
     }
 
@@ -81,9 +81,9 @@ public sealed class DemoActionLogTests
         {
             // Written as it opens, before any rest; and opening lays the window out, which moves its
             // size without being a resize, so the rest after it writes nothing more.
-            Assert.Equal(["Window: 800×500 at scaling 1"], log.Lines("Window:"));
+            Assert.Equal(["[App.Window] width=800 height=500 scaling=1"], log.Lines("[App.Window]"));
             await RestAsync(window, time, ActionLog.Quiet);
-            Assert.Equal(["Window: 800×500 at scaling 1"], log.Lines("Window:"));
+            Assert.Equal(["[App.Window] width=800 height=500 scaling=1"], log.Lines("[App.Window]"));
 
             // Two steps of one drag, and nothing until the size has been still for the whole rest.
             window.Width = 900;
@@ -91,10 +91,12 @@ public sealed class DemoActionLogTests
             window.Width = 1000;
             Layout();
             await RestAsync(window, time, ActionLog.Quiet - Tick);
-            Assert.Single(log.Lines("Window:"));
+            Assert.Single(log.Lines("[App.Window]"));
 
             await RestAsync(window, time, Tick);
-            Assert.Equal(["Window: 800×500 at scaling 1", "Window: 1000×500 at scaling 1"], log.Lines("Window:"));
+            Assert.Equal(
+                ["[App.Window] width=800 height=500 scaling=1", "[App.Window] width=1000 height=500 scaling=1"],
+                log.Lines("[App.Window]"));
         }
         finally
         {
@@ -119,11 +121,11 @@ public sealed class DemoActionLogTests
 
             Assert.Equal(
                 [
-                    "Menu: View ▸ Text ▸ Show whitespace → on",
-                    "Menu: View ▸ Key bindings ▸ Next change",
-                    "Menu: View ▸ Text ▸ Show whitespace → off",
+                    "[Menu.Click] path=\"View ▸ Text ▸ Show whitespace\" checked=true",
+                    "[Menu.Click] path=\"View ▸ Key bindings ▸ Next change\"",
+                    "[Menu.Click] path=\"View ▸ Text ▸ Show whitespace\" checked=false",
                 ],
-                log.Lines("Menu:"));
+                log.Lines("[Menu.Click]"));
         }
         finally
         {
@@ -194,13 +196,13 @@ public sealed class DemoActionLogTests
 
             Assert.Equal(
                 [
-                    "Command NextChange from the keyboard",
-                    "Command OpenFind from the keyboard",
-                    "Command CloseFind from the keyboard",
-                    "Command CopyToRight from the keyboard on left lines 9–11",
-                    "Command NextChange from the keyboard",
+                    "[Diff.Command] command=NextChange source=keyboard",
+                    "[Diff.Command] command=OpenFind source=keyboard",
+                    "[Diff.Command] command=CloseFind source=keyboard",
+                    "[Diff.Command] command=CopyToRight source=keyboard pane=Left firstLine=9 lastLine=11",
+                    "[Diff.Command] command=NextChange source=keyboard",
                 ],
-                log.Lines("Command"));
+                log.Lines("[Diff.Command]"));
         }
         finally
         {
@@ -239,22 +241,22 @@ public sealed class DemoActionLogTests
             // find them one apart — which is the kind of discrepancy that gets read as a bug.
             Assert.Equal(1, window.Diff.CurrentChangeIndex);
             Assert.Equal(
-                [$"Now at change 1 of {count}", $"Now at change 2 of {count}"],
-                log.Lines("Now at"));
+                [$"[Diff.Landed] change=1 count={count}", $"[Diff.Landed] change=2 count={count}"],
+                log.Lines("[Diff.Landed]"));
 
             // And the case the whole line exists for. Next at the last change moves nothing, and a
             // reading that only spoke when the index CHANGED would say nothing here — indistinguishable
             // from a command that never ran, which is the confusion plan 00033 is about.
             window.Diff.CurrentChangeIndex = count - 1;
             Layout();
-            int before = log.Lines("Now at").Count;
+            int before = log.Lines("[Diff.Landed]").Count;
 
             Press(window, Key.F7, PhysicalKey.F7);
 
             Assert.Equal(count - 1, window.Diff.CurrentChangeIndex);
             Assert.Equal(
-                [$"Now at change {count} of {count}"],
-                log.Lines("Now at").Skip(before).ToArray());
+                [$"[Diff.Landed] change={count} count={count}"],
+                log.Lines("[Diff.Landed]").Skip(before).ToArray());
         }
         finally
         {
@@ -291,13 +293,13 @@ public sealed class DemoActionLogTests
 
             Assert.Equal(
                 [
-                    "Command CopyToRight from the left pane menu on left lines 9–11",
-                    "Command NextChange from the left pane menu",
-                    "Command \"What did I click?\" from the left pane menu",
-                    "Command \"What did I click?\" from the left header menu",
-                    "Command NextChange from the unified pane menu",
+                    "[Diff.Command] command=CopyToRight source=menu menu=\"left pane\" pane=Left firstLine=9 lastLine=11",
+                    "[Diff.Command] command=NextChange source=menu menu=\"left pane\"",
+                    "[Diff.Command] header=\"What did I click?\" source=menu menu=\"left pane\"",
+                    "[Diff.Command] header=\"What did I click?\" source=menu menu=\"left header\"",
+                    "[Diff.Command] command=NextChange source=menu menu=\"unified pane\"",
                 ],
-                log.Lines("Command"));
+                log.Lines("[Diff.Command]"));
         }
         finally
         {
@@ -360,8 +362,11 @@ public sealed class DemoActionLogTests
             await RestAsync(window, time, window.Diff.ReDiffDelay + Tick);
 
             Assert.Equal(
-                ["Copy requested: left block 1 → right", "Copy requested: left lines 9–11 → right"],
-                log.Lines("Copy requested"));
+                [
+                    "[Pane.Copy] pane=Left to=Right block=1 source=pointer",
+                    "[Pane.Copy] pane=Left to=Right firstLine=9 lastLine=11 source=pointer",
+                ],
+                log.Lines("[Pane.Copy]"));
         }
         finally
         {
@@ -394,10 +399,10 @@ public sealed class DemoActionLogTests
 
             Layout();
             await RestAsync(window, time, ActionLog.Quiet - Tick);
-            Assert.Empty(log.Lines("Left pane: edit"));
+            Assert.Empty(log.Lines("[Pane.Edit] pane=Left "));
 
             await RestAsync(window, time, Tick);
-            Assert.Equal(["Left pane: edit at line 3, +0 −0 lines"], log.Lines("Left pane: edit"));
+            Assert.Equal(["[Pane.Edit] pane=Left firstLine=3 lastLine=3 linesAdded=0 linesRemoved=0"], log.Lines("[Pane.Edit] pane=Left "));
 
             // After a rest, the next edit is a line of its own: lines 5 and 6 deleted whole.
             left.Select(left.Document.GetLineByNumber(5).Offset, left.Document.GetLineByNumber(7).Offset - left.Document.GetLineByNumber(5).Offset);
@@ -406,15 +411,18 @@ public sealed class DemoActionLogTests
             await RestAsync(window, time, ActionLog.Quiet);
 
             Assert.Equal(
-                ["Left pane: edit at line 3, +0 −0 lines", "Left pane: edit at line 5, +0 −2 lines"],
-                log.Lines("Left pane: edit"));
+                [
+                    "[Pane.Edit] pane=Left firstLine=3 lastLine=3 linesAdded=0 linesRemoved=0",
+                    "[Pane.Edit] pane=Left firstLine=5 lastLine=5 linesAdded=0 linesRemoved=2",
+                ],
+                log.Lines("[Pane.Edit] pane=Left "));
 
             // The unified view composes its document from both sides: the control writing, not the reader.
             Choose(window, window.UnifiedView);
             await RestAsync(window, time, ActionLog.Quiet);
             DiffPanePresenter unified = window.Unified.Pane ?? throw new InvalidOperationException("The template has not applied.");
             Assert.True(unified.Document.LineCount > 1, "the unified pane composed nothing, so it proves nothing");
-            Assert.Equal(2, log.Lines().Count(l => l.Contains(" pane: edit", StringComparison.Ordinal)));
+            Assert.Equal(2, log.Lines("[Pane.Edit] ").Count);
         }
         finally
         {
@@ -436,11 +444,14 @@ public sealed class DemoActionLogTests
             Click(window, TextPoint(window, left, line: 3, column: 4));
             Drag(window, TextPoint(window, left, line: 3, column: 1), TextPoint(window, left, line: 5, column: 5));
 
-            // Written as the library words them: Serilog quotes a string value its template does not mark literal.
+            // Written as the demo's sinks write them, through {Message:lj}, which quotes nothing a template
+            // does not quote — so long as the library hands a hole only strings and numbers. An enum handed
+            // over as itself is written quoted there, though the library's own tests, formatting through
+            // Microsoft.Extensions.Logging, would see it bare: this is the one test that can tell.
             IReadOnlyList<LogEvent> lines = [.. log.Events().Where(e => CategoryOf(e) == DiffViewLogCategories.Interaction)];
             Assert.Equal(
-                ["Left pane: click in the text at 3:4", "Left pane: selected 3:1–5:5 (23 chars)"],
-                lines.Select(e => e.RenderMessage(CultureInfo.InvariantCulture)));
+                ["[Pane.Click] pane=Left button=Left region=Text at=3:4", "[Pane.Selection] pane=Left from=3:1 to=5:5 chars=23"],
+                lines.Select(FamilySink.Render));
             Assert.All(lines, e => Assert.Equal(LogEventLevel.Information, e.Level));
         }
         finally
@@ -501,11 +512,11 @@ public sealed class DemoActionLogTests
             // And every edit written.
             await RestAsync(window, time, ActionLog.Quiet);
 
-            Assert.Contains(log.Lines(), l => l.StartsWith("Left pane: selected", StringComparison.Ordinal));
-            Assert.Contains("Copy requested: left line 5 → right", log.Lines());
-            Assert.Contains(log.Lines(), l => l.StartsWith("Command CopyToRight", StringComparison.Ordinal));
-            Assert.Contains(log.Lines(), l => l.StartsWith("Left pane: edit", StringComparison.Ordinal));
-            Assert.Contains(log.Lines(), l => l.StartsWith("Right pane: edit", StringComparison.Ordinal));
+            Assert.Contains(log.Lines(), l => l.StartsWith("[Pane.Selection] pane=Left ", StringComparison.Ordinal));
+            Assert.Contains("[Pane.Copy] pane=Left to=Right firstLine=5 lastLine=5 source=pointer", log.Lines());
+            Assert.Contains(log.Lines(), l => l.StartsWith("[Diff.Command] command=CopyToRight ", StringComparison.Ordinal));
+            Assert.Contains(log.Lines(), l => l.StartsWith("[Pane.Edit] pane=Left ", StringComparison.Ordinal));
+            Assert.Contains(log.Lines(), l => l.StartsWith("[Pane.Edit] pane=Right ", StringComparison.Ordinal));
             Assert.DoesNotContain(log.Events(), e => Everything(e).Contains(sentinel, StringComparison.Ordinal));
         }
         finally
@@ -740,8 +751,9 @@ public sealed class DemoActionLogTests
 
         public IReadOnlyList<LogEvent> Events() => _sink.Events();
 
+        /// <summary>Every line written, as the demo's sinks write it, that starts with <paramref name="prefix"/>.</summary>
         public IReadOnlyList<string> Lines(string prefix = "") =>
-            [.. Events().Select(e => e.RenderMessage(CultureInfo.InvariantCulture)).Where(l => l.StartsWith(prefix, StringComparison.Ordinal))];
+            [.. Events().Select(FamilySink.Render).Where(l => l.StartsWith(prefix, StringComparison.Ordinal))];
 
         public void Dispose()
         {

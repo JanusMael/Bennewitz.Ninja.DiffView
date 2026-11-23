@@ -154,7 +154,7 @@ public sealed class SideBySideDiffViewTests
         CompositeHost.Layout();
         Assert.Same(second, host.View.Document);
         Assert.Equal(1, completed);
-        Assert.Contains(host.Logs.Records, r => r.Level == LogLevel.Debug && r.Message.Contains("superseded", StringComparison.Ordinal));
+        Assert.Contains(host.Logs.Records, r => r.Level == LogLevel.Debug && r.Message.StartsWith("[Build.Superseded] ", StringComparison.Ordinal));
     }
 
     [AvaloniaFact]
@@ -351,15 +351,17 @@ public sealed class SideBySideDiffViewTests
         Assert.DoesNotContain(records, r => r.Everything.Contains(sentinel, StringComparison.Ordinal));
         Assert.DoesNotContain(records, r => r.Everything.Contains("Sample", StringComparison.Ordinal));
 
-        IReadOnlyList<LogRecord> transitions = records.Where(r => r.Level == LogLevel.Information && r.Message.StartsWith("State ", StringComparison.Ordinal)).ToList();
-        Assert.Equal(["State Empty → Building", "State Building → Ready", "State Ready → Degraded"], transitions.Select(r => r.Message.Split(':')[0]));
+        IReadOnlyList<LogRecord> transitions = records.Where(r => r.Level == LogLevel.Information && r.Message.StartsWith("[Diff.State] ", StringComparison.Ordinal)).ToList();
+        Assert.Equal(
+            ["[Diff.State] from=Empty to=Building", "[Diff.State] from=Building to=Ready", "[Diff.State] from=Ready to=Degraded"],
+            transitions.Select(r => r.Message.Split(" reason=")[0]));
         Assert.All(transitions, r => Assert.Equal(DiffViewLogCategories.Build, r.Category));
         LogRecord fault = Assert.Single(records, r => r.Level == LogLevel.Error && r.Category == DiffViewLogCategories.Render);
         Assert.NotNull(fault.Exception);
         Assert.Contains("ThrowingRenderer", fault.Message, StringComparison.Ordinal);
         LogRecord find = Assert.Single(records, r => r.Category == DiffViewLogCategories.Find && r.Level == LogLevel.Information);
-        Assert.Contains("4 match(es)", find.Message, StringComparison.Ordinal);
-        Assert.Contains(records, r => r.Level == LogLevel.Information && r.Message.Contains("completed in", StringComparison.Ordinal));
+        Assert.Contains(" matches=4 ", find.Message, StringComparison.Ordinal);
+        Assert.Contains(records, r => r.Level == LogLevel.Information && r.Message.StartsWith("[Build.Completed] ", StringComparison.Ordinal));
     }
 
     [AvaloniaFact]

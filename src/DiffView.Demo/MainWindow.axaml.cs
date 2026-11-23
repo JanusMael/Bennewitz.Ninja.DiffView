@@ -179,7 +179,7 @@ public sealed partial class MainWindow : Window
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 _note = $"could not read {path}: {ex.Message}";
-                Log.Error(ex, "Could not read {Path}; showing the bundled sample instead", path);
+                Log.Error(ex, "[File.OpenFailed] path=\"{Path}\" reason=\"the file could not be read, so the bundled sample is shown\"", path);
             }
         }
 
@@ -216,7 +216,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is InvalidOperationException or PlatformNotSupportedException)
         {
-            Log.Warning(ex, "The file picker is not available on this platform");
+            Log.Warning(ex, "[File.PickerUnavailable] reason=\"the file picker is not available on this platform\"");
             Status().SetFailure("The file picker is not available here.");
             return;
         }
@@ -241,11 +241,12 @@ public sealed partial class MainWindow : Window
 
             ApplySources();
 
-            Log.Information("Opened {Path} into the {Side} pane ({Length} bytes)", path, side, source.Text.Length);
+            // Its length in characters, which the old line called bytes.
+            Log.Information("[File.Opened] path=\"{Path}\" side={Side} chars={Chars}", path, side.ToString(), source.Text.Length);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log.Error(ex, "Could not read {Path}", path);
+            Log.Error(ex, "[File.OpenFailed] path=\"{Path}\" reason=\"the file could not be read\"", path);
             Status().SetFailure($"Could not read {path}: {ex.Message}");
         }
     }
@@ -679,7 +680,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            Log.Warning(ex, "Could not open the logs folder {LogDirectory}", LogPaths.LogsDirectory);
+            Log.Warning(ex, "[App.LogsFolder] path=\"{Path}\" reason=\"the folder could not be opened\"", LogPaths.LogsDirectory);
         }
     }
 
