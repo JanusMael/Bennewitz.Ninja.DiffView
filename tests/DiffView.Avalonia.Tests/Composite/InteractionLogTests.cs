@@ -32,7 +32,7 @@ public sealed class InteractionLogTests
         Assert.Equal(LogLevel.Debug, line.Level);
 
         // "namespace Sample", "{" and the four spaces before "public": 16 + 1 + 1 + 1 + 4.
-        Assert.Equal("Left pane: selected 3:1–5:5 (23 chars)", line.Message);
+        Assert.Equal("[Pane.Selection] pane=Left from=3:1 to=5:5 chars=23", line.Message);
     }
 
     [AvaloniaFact]
@@ -50,10 +50,10 @@ public sealed class InteractionLogTests
 
         Assert.Equal(
             [
-                "Left pane: click in the text at 3:4",
-                "Left pane: click in the number margin at line 4",
-                "Left pane: click in the change markers at line 9",
-                "Left pane: click on the padding above line 2",
+                "[Pane.Click] pane=Left button=Left region=Text at=3:4",
+                "[Pane.Click] pane=Left button=Left region=LineNumberMargin at=4",
+                "[Pane.Click] pane=Left button=Left region=ChangeMarkerMargin at=9",
+                "[Pane.Click] pane=Left button=Left region=Padding at=2",
             ],
             Interactions(host.Logs).Select(r => r.Message));
 
@@ -82,7 +82,7 @@ public sealed class InteractionLogTests
 
         int characters = pane.Document.GetOffset(added, 5) - pane.Document.GetOffset(removed, 1);
         LogRecord line = Assert.Single(host.Logs.Records, r => r.Category == DiffViewLogCategories.Interaction);
-        Assert.Equal($"unified pane: selected left 9:1–right 11:5 ({characters} chars)", line.Message);
+        Assert.Equal($"[Pane.Selection] pane=Unified fromFile=Left from=9:1 toFile=Right to=11:5 chars={characters}", line.Message);
         Assert.Equal(LogLevel.Debug, line.Level);
     }
 
@@ -104,8 +104,8 @@ public sealed class InteractionLogTests
         host.View.CommandFor(DiffCommand.ExpandFold).Execute(null);
         CompositeHost.Layout();
 
-        LogRecord line = Assert.Single(Interactions(host.Logs), r => r.Message.StartsWith("Fold opened", StringComparison.Ordinal));
-        Assert.Equal($"Fold opened: rows {run.FirstRow + 1}–{run.FirstRow + run.RowCount}", line.Message);
+        LogRecord line = Assert.Single(Interactions(host.Logs), r => r.Message.StartsWith("[Fold.Opened]", StringComparison.Ordinal));
+        Assert.Equal($"[Fold.Opened] firstRow={run.FirstRow + 1} lastRow={run.FirstRow + run.RowCount}", line.Message);
         Assert.Equal(LogLevel.Debug, line.Level);
     }
 
@@ -167,7 +167,7 @@ public sealed class InteractionLogTests
 
         Assert.False(host.Left.TextArea.Selection.IsEmpty, "the arrow cleared the selection, so the click proves nothing");
         Assert.Equal(
-            ["Left pane: selected 3:1–5:5 (23 chars)", "Left pane: click in the number margin at line 2"],
+            ["[Pane.Selection] pane=Left from=3:1 to=5:5 chars=23", "[Pane.Click] pane=Left button=Left region=LineNumberMargin at=2"],
             Interactions(host.Logs).Select(r => r.Message));
     }
 
@@ -184,7 +184,7 @@ public sealed class InteractionLogTests
         CompositeHost.Layout();
 
         Assert.Equal(1, host.Left.TextArea.Caret.Line);
-        Assert.Equal(["Left pane: right-click in the text at line 9"], Interactions(host.Logs).Select(r => r.Message));
+        Assert.Equal(["[Pane.Click] pane=Left button=Right region=Text at=9"], Interactions(host.Logs).Select(r => r.Message));
     }
 
     /// <summary>
@@ -214,7 +214,7 @@ public sealed class InteractionLogTests
         Click(host, PlaceholderPoint(host, header));
 
         Assert.Equal(
-            [$"Fold opened: rows {run.FirstRow + 1}–{run.FirstRow + run.RowCount}", $"Left pane: click in the text at line {header}"],
+            [$"[Fold.Opened] firstRow={run.FirstRow + 1} lastRow={run.FirstRow + run.RowCount}", $"[Pane.Click] pane=Left button=Left region=Text at={header}"],
             Interactions(host.Logs).Select(r => r.Message));
     }
 

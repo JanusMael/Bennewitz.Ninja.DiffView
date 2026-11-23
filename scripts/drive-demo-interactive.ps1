@@ -336,7 +336,7 @@ function WaitForReady {
 
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
     while ((Get-Date) -lt $deadline) {
-        # ⛔ Anchored on this run's own "Starting" line, NOT on a mark taken after launch. The driver
+        # ⛔ Anchored on this run's own start line, NOT on a mark taken after launch. The driver
         # BUILDS the demo before starting it, so `launch` can take ten seconds to return — by which
         # time Ready is already in the log, a mark taken then is past it, and the wait times out
         # against a view that has been ready the whole time. Measured 2026-10-09: it did exactly that
@@ -344,12 +344,12 @@ function WaitForReady {
         $lines = LogLines
         $start = -1
         for ($i = $lines.Count - 1; $i -ge 0; $i--) {
-            if ($lines[$i] -like '*Starting DiffView Demo*') { $start = $i ; break }
+            if ($lines[$i].Contains('[App.Start] app=DiffView.Demo ')) { $start = $i ; break }
         }
 
         if ($start -ge 0) {
             $after = @($lines | Select-Object -Skip ($start + 1))
-            if (@($after | Where-Object { $_ -like '*State*"Ready"*' }).Count -gt 0) { return $true }
+            if (@($after | Where-Object { $_.Contains('[Diff.State] ') -and $_.Contains(' to=Ready') }).Count -gt 0) { return $true }
         }
 
         Start-Sleep -Milliseconds 250
@@ -367,8 +367,8 @@ function DemoScaling {
 
     $lines = @(LogLines)
     for ($i = $lines.Count - 1; $i -ge 0; $i--) {
-        if ($lines[$i] -like '*Starting DiffView Demo*') { return }
-        if ($lines[$i] -match 'Window: .* at scaling ([0-9.]+)') {
+        if ($lines[$i].Contains('[App.Start] app=DiffView.Demo ')) { return }
+        if ($lines[$i] -cmatch '\[App\.Window\] .*\bscaling=([0-9.]+)') {
             return [double]::Parse(
                 $Matches[1],
                 [System.Globalization.NumberStyles]::Float,
@@ -491,11 +491,11 @@ try {
     # the automation tree exposes the current change.
     if ($script:logFile) {
         $since = LogSince $mark
-        $fired = @($since | Where-Object { $_ -like '*Command NextChange from the keyboard*' })
-        $landed = @($since | Where-Object { $_ -match 'Now at change (\d+) of' })
+        $fired = @($since | Where-Object { $_.Contains('[Diff.Command] command=NextChange source=keyboard') })
+        $landed = @($since | Where-Object { $_ -cmatch '\[Diff\.Landed\] change=(\d+) count=' })
 
         Assert 'F7 ran NextChange twice' ($fired.Count -eq 2) ($fired.Count.ToString() + ' NextChange lines since the step began')
-        if ($landed.Count -gt 0 -and $landed[-1] -match 'Now at change (\d+) of') {
+        if ($landed.Count -gt 0 -and $landed[-1] -cmatch '\[Diff\.Landed\] change=(\d+) count=') {
             Assert 'two presses left the second change current' ($Matches[1] -eq '2') ('the log says change ' + $Matches[1])
         }
         else { Unread 'where F7 landed' 'no landing line was written' }
@@ -668,9 +668,9 @@ try {
             # answer: a MenuItem advertises ExpandCollapse and no Toggle, so UI Automation cannot say
             # whether this one is ticked.
             if ($script:logFile) {
-                $ticked = @(LogSince $mark | Where-Object { $_ -match 'Menu: .*(Colour|Color)-blind palette → on' })
+                $ticked = @(LogSince $mark | Where-Object { $_ -cmatch '\[Menu\.Click\] path=".*(Colour|Color)-blind palette" checked=true' })
                 Assert 'the palette is now the colour-blind one' ($ticked.Count -eq 1) `
-                    'no "→ on" line for the palette since the click'
+                    'no checked=true line for the palette since the click'
             }
             else { Unread 'whether the palette was ticked' 'there is no demo log to read' }
         }

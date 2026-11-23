@@ -13,63 +13,80 @@ namespace Bennewitz.Ninja.DiffView;
 /// state transition is <c>Information</c>, every warning <c>Warning</c>, every fault
 /// <c>Error</c> with the exception attached, cancellation and supersession <c>Debug</c>.
 /// </summary>
+/// <remarks>
+/// A line is in the family's form, plan 00037's decision 2: a tag, <c>[Area.Kind]</c>, then
+/// <c>key=value</c> pairs and nothing else. Free text is quoted by the template itself,
+/// <c>path="{Path}"</c>, and no hole carries <c>:l</c>. Every value handed to a hole is a string or a
+/// number, because a sink decides how anything else reads: an enum goes in by its name and a flag as
+/// <c>true</c> or <c>false</c>. The line a family sink writes, rendering <c>{Message:lj}</c>, is then
+/// the line <c>Microsoft.Extensions.Logging</c> writes, where the enum itself would read
+/// <c>side="Left"</c> in the first and the flag itself <c>aligned=True</c> in the second.
+/// </remarks>
 internal static class DiffViewLog
 {
     public static void StateChanged(ILogger? logger, DiffViewState from, DiffViewState to, string? reason)
     {
-        logger?.LogInformation("State {From} → {To}{Reason}", from, to, reason is null ? string.Empty : ": " + reason);
+        if (reason is null)
+        {
+            logger?.LogInformation("[Diff.State] from={From} to={To}", from.ToString(), to.ToString());
+        }
+        else
+        {
+            logger?.LogInformation("[Diff.State] from={From} to={To} reason=\"{Reason}\"", from.ToString(), to.ToString(), reason);
+        }
     }
 
     public static void SourceAssigned(ILogger? logger, DiffSide side, PaneSource? source)
     {
         if (source is null)
         {
-            logger?.LogInformation("{Side} source cleared", side);
+            logger?.LogInformation("[Diff.SourceCleared] side={Side}", side.ToString());
             return;
         }
 
         TextInfo info = TextProbe.Probe(source);
         logger?.LogInformation(
-            "{Side} source: {Lines} lines, {Length} chars, {Encoding}, {LineEnding}, binary={Binary}, path={Path}",
-            side, info.LineCount, info.Length, info.Encoding?.WebName ?? "text", info.LineEnding, info.IsBinary, source.Path ?? "-");
+            "[Diff.Source] side={Side} lines={Lines} chars={Chars} encoding={Encoding} lineEnding={LineEnding} binary={Binary} path=\"{Path}\"",
+            side.ToString(), info.LineCount, info.Length, info.Encoding?.WebName ?? "text", info.LineEnding.ToString(), Flag(info.IsBinary), source.Path ?? string.Empty);
     }
 
     public static void BuildStarted(ILogger? logger, int generation, DiffOptions options)
     {
         logger?.LogDebug(
-            "Build {Generation} started: ignoreWhitespace={IgnoreWhitespace} ignoreCase={IgnoreCase} wordDiff={WordDiff} force={Force}",
-            generation, options.IgnoreWhitespace, options.IgnoreCase, options.WordDiff, options.ForceAlignment);
+            "[Build.Started] generation={Generation} ignoreWhitespace={IgnoreWhitespace} ignoreCase={IgnoreCase} wordDiff={WordDiff} forceAlignment={ForceAlignment}",
+            generation, Flag(options.IgnoreWhitespace), Flag(options.IgnoreCase), options.WordDiff.ToString(), Flag(options.ForceAlignment));
     }
 
     public static void BuildCompleted(ILogger? logger, int generation, DiffDiagnostics diagnostics, int warningCount)
     {
         logger?.LogInformation(
-            "Build {Generation} completed in {Elapsed} ms: {Rows} rows, {Blocks} blocks (+{Inserted} -{Deleted} ~{Modified}), similarity {Similarity}, aligned={Aligned}, {Warnings} warning(s)",
+            "[Build.Completed] generation={Generation} elapsedMs={ElapsedMs} rows={Rows} blocks={Blocks} inserted={Inserted} deleted={Deleted} modified={Modified} similarity={Similarity} aligned={Aligned} warnings={Warnings}",
             generation,
             diagnostics.BuildTime.TotalMilliseconds.ToString("F1", CultureInfo.InvariantCulture),
             diagnostics.RowCount, diagnostics.BlockCount, diagnostics.Inserted, diagnostics.Deleted, diagnostics.Modified,
-            diagnostics.Similarity.ToString("F3", CultureInfo.InvariantCulture), diagnostics.Aligned, warningCount);
+            diagnostics.Similarity.ToString("F3", CultureInfo.InvariantCulture), Flag(diagnostics.Aligned), warningCount);
     }
 
     public static void BuildWarning(ILogger? logger, DiffWarning warning)
     {
         // The warning messages are the builder's own sentences over counts and codes.
-        logger?.LogWarning("Build warning {Code}: {Message}", warning.Code, warning.Message);
+        logger?.LogWarning("[Build.Warning] code={Code} reason=\"{Reason}\"", warning.Code.ToString(), warning.Message);
     }
 
     public static void BuildFailed(ILogger? logger, int generation, DiffBuildException exception)
     {
-        logger?.LogError(exception, "Build {Generation} failed with {Code}", generation, exception.Code);
+        // The reason is the message the error banner shows, which the exception attached carries too.
+        logger?.LogError(exception, "[Build.Failed] generation={Generation} code={Code} reason=\"{Reason}\"", generation, exception.Code.ToString(), exception.Message);
     }
 
     public static void BuildCancelled(ILogger? logger, int generation)
     {
-        logger?.LogDebug("Build {Generation} cancelled", generation);
+        logger?.LogDebug("[Build.Cancelled] generation={Generation}", generation);
     }
 
     public static void BuildSuperseded(ILogger? logger, int generation, int by)
     {
-        logger?.LogDebug("Build {Generation} superseded by build {By}; its result is discarded", generation, by);
+        logger?.LogDebug("[Build.Superseded] generation={Generation} by={By}", generation, by);
     }
 
     public static void FindStarted(ILogger? logger, int generation, int queryLength, FindOptions options)
@@ -77,17 +94,17 @@ internal static class DiffViewLog
         // The query is not logged, only its length: Ctrl+F pre-fills it from the pane's selection,
         // so it may be a piece of the document under comparison.
         logger?.LogDebug(
-            "Find {Generation} started: {Length} characters, scope={Scope}, matchCase={MatchCase}, wholeWord={WholeWord}, regex={Regex}, changedRowsOnly={ChangedRowsOnly}",
-            generation, queryLength, options.Scope, options.MatchCase, options.WholeWord, options.UseRegex, options.ChangedRowsOnly);
+            "[Find.Started] generation={Generation} queryLength={QueryLength} scope={Scope} matchCase={MatchCase} wholeWord={WholeWord} regex={Regex} changedRowsOnly={ChangedRowsOnly}",
+            generation, queryLength, options.Scope.ToString(), Flag(options.MatchCase), Flag(options.WholeWord), Flag(options.UseRegex), Flag(options.ChangedRowsOnly));
     }
 
     public static void FindCompleted(ILogger? logger, int generation, FindResult result, TimeSpan elapsed)
     {
         logger?.LogInformation(
-            "Find {Generation} completed in {Elapsed} ms: {Matches} match(es), {Left} left, {Right} right, truncated={Truncated}",
+            "[Find.Completed] generation={Generation} elapsedMs={ElapsedMs} matches={Matches} left={Left} right={Right} truncated={Truncated}",
             generation,
             elapsed.TotalMilliseconds.ToString("F1", CultureInfo.InvariantCulture),
-            result.Matches.Count, result.LeftCount, result.RightCount, result.Truncated);
+            result.Matches.Count, result.LeftCount, result.RightCount, Flag(result.Truncated));
     }
 
     public static void FindFailed(ILogger? logger, int generation, Exception? exception)
@@ -95,34 +112,36 @@ internal static class DiffViewLog
         // The engine's own message quotes the pattern, which is why only the fact is logged.
         if (exception is null)
         {
-            logger?.LogWarning("Find {Generation} could not run: the query is not a valid pattern, or matching timed out", generation);
+            logger?.LogWarning("[Find.Failed] generation={Generation} reason=\"the query is not a valid pattern, or matching timed out\"", generation);
         }
         else
         {
             // The type, not the exception: a message from the matcher can quote the pattern.
-            logger?.LogError("Find {Generation} threw {Exception} and was abandoned", generation, exception.GetType().FullName);
+            logger?.LogError(
+                "[Find.Failed] generation={Generation} exception={Exception} reason=\"the matcher threw, and the find was abandoned\"",
+                generation, exception.GetType().FullName);
         }
     }
 
     public static void FindCancelled(ILogger? logger, int generation)
     {
-        logger?.LogDebug("Find {Generation} cancelled", generation);
+        logger?.LogDebug("[Find.Cancelled] generation={Generation}", generation);
     }
 
     public static void FindSuperseded(ILogger? logger, int generation, int by)
     {
-        logger?.LogDebug("Find {Generation} superseded by find {By}; its result is discarded", generation, by);
+        logger?.LogDebug("[Find.Superseded] generation={Generation} by={By}", generation, by);
     }
 
     public static void SyntaxInstalled(ILogger? logger, DiffSide? side, string languageId)
     {
         // The language, never the file's text; the path is already in the source line above.
-        logger?.LogInformation("Syntax highlighting on the {Side} pane: {Language}", Pane(side), languageId);
+        logger?.LogInformation("[Syntax.Installed] pane={Pane} language={Language}", PaneName(side), languageId);
     }
 
     public static void SyntaxUnavailable(ILogger? logger, DiffSide? side, string extension)
     {
-        logger?.LogDebug("No grammar claims {Extension}; the {Side} pane stays plain text", extension.Length == 0 ? "-" : extension, Pane(side));
+        logger?.LogDebug("[Syntax.Unavailable] pane={Pane} extension=\"{Extension}\"", PaneName(side), extension);
     }
 
     /// <summary>
@@ -132,7 +151,9 @@ internal static class DiffViewLog
     /// </summary>
     public static void KeyGestureConflict(ILogger? logger, string gesture, string first, string second)
     {
-        logger?.LogWarning("{Gesture} is bound to both {First} and {Second}; which one fires is Avalonia's choice", gesture, first, second);
+        logger?.LogWarning(
+            "[Keys.Conflict] gesture={Gesture} first={First} second={Second} reason=\"both commands are bound to the gesture, and which one fires is Avalonia's choice\"",
+            gesture, first, second);
     }
 
     /// <summary>
@@ -142,7 +163,9 @@ internal static class DiffViewLog
     /// </summary>
     public static void KeyCommandUnsupported(ILogger? logger, string command, string gesture)
     {
-        logger?.LogWarning("{Command} has no meaning in the unified view; the {Gesture} binding for it was skipped", command, gesture);
+        logger?.LogWarning(
+            "[Keys.Skipped] command={Command} gesture={Gesture} reason=\"the command has no meaning in the unified view\"",
+            command, gesture);
     }
 
     public static void RenderFault(ILogger? logger, DiffSide? side, RenderFaultEventArgs fault)
@@ -151,71 +174,83 @@ internal static class DiffViewLog
         // line reports the line instead, and one that failed over neither reports "-" for both.
         logger?.LogError(
             fault.Exception,
-            "{Decorator} on the {Side} pane failed at line {Line} for {Subject} and was disabled",
-            fault.Source, Pane(side), fault.LineNumber?.ToString(CultureInfo.InvariantCulture) ?? "-", fault.Subject ?? "-");
+            "[Render.Fault] decorator={Decorator} pane={Pane} line={Line} subject={Subject} reason=\"the decorator threw and was disabled\"",
+            fault.Source, PaneName(side), fault.LineNumber?.ToString(CultureInfo.InvariantCulture) ?? "-", fault.Subject ?? "-");
     }
 
     /// <summary>
-    /// A click in a pane, logged at release: which button, which surface it landed on, and the position
-    /// it left the caret at — or, in a margin, on padding, or where it moved no caret, the line it was
-    /// beside. Positions only, never text.
+    /// A host set word wrap on a pane. Wrapped lines cannot stay row-aligned, so the pane turns it off
+    /// again and says so.
+    /// </summary>
+    public static void WordWrapRefused(ILogger? logger, DiffSide? side)
+    {
+        logger?.LogWarning("[Pane.WordWrapRefused] pane={Pane} reason=\"wrapped lines cannot stay row-aligned, so word wrap is turned off\"", PaneName(side));
+    }
+
+    /// <summary>
+    /// A click in a pane, logged at release: which button, which surface it landed on — the text, the
+    /// padding above a line, or one of the two margins — and the position it left the caret at, or, in a
+    /// margin, on padding, or where it moved no caret, the line it was beside. Positions only, never text.
     /// </summary>
     public static void PaneClick(ILogger? logger, DiffSide? side, MouseButton button, DiffPaneRegion region, bool onPadding, LogPosition at)
     {
-        string gesture = button switch
+        string surface = onPadding && region is not (DiffPaneRegion.LineNumberMargin or DiffPaneRegion.ChangeMarkerMargin)
+            ? "Padding"
+            : region.ToString();
+        if (at.File is { } file)
         {
-            MouseButton.Right => "right-click",
-            MouseButton.Middle => "middle-click",
-            _ => "click",
-        };
-        string where = region switch
+            logger?.LogDebug(
+                "[Pane.Click] pane={Pane} button={Button} region={Region} file={File} at={At}",
+                PaneName(side), button.ToString(), surface, file.ToString(), At(at));
+        }
+        else
         {
-            DiffPaneRegion.LineNumberMargin => "in the number margin at",
-            DiffPaneRegion.ChangeMarkerMargin => "in the change markers at",
-            _ when onPadding => "on the padding above",
-            _ => "in the text at",
-        };
-        logger?.LogDebug("{Side:l} pane: {Gesture:l} {Where:l} {At:l}", PaneName(side), gesture, where, Format(at));
+            logger?.LogDebug("[Pane.Click] pane={Pane} button={Button} region={Region} at={At}", PaneName(side), button.ToString(), surface, At(at));
+        }
     }
+
     /// <summary>
     /// A selection, once, when the pointer that made it is released: its two ends and its length in
     /// characters — never its text, which may be a secret under comparison.
     /// </summary>
     public static void PaneSelection(ILogger? logger, DiffSide? side, LogPosition from, LogPosition to, int characters)
     {
-        logger?.LogDebug("{Side:l} pane: selected {From:l}–{To:l} ({Characters} chars)", PaneName(side), Format(from), Format(to), characters);
+        if (from.File is not null || to.File is not null)
+        {
+            logger?.LogDebug(
+                "[Pane.Selection] pane={Pane} fromFile={FromFile} from={From} toFile={ToFile} to={To} chars={Chars}",
+                PaneName(side), FileName(from.File), At(from), FileName(to.File), At(to), characters);
+        }
+        else
+        {
+            logger?.LogDebug("[Pane.Selection] pane={Pane} from={From} to={To} chars={Chars}", PaneName(side), At(from), At(to), characters);
+        }
     }
 
     /// <summary>A fold gave its run back: the rows it restored, 1-based as a reader counts them.</summary>
     public static void FoldOpened(ILogger? logger, int firstRow, int rowCount)
     {
-        logger?.LogDebug("Fold opened: rows {First}–{Last}", firstRow + 1, firstRow + rowCount);
+        logger?.LogDebug("[Fold.Opened] firstRow={FirstRow} lastRow={LastRow}", firstRow + 1, firstRow + rowCount);
     }
 
     /// <summary>
-    /// A position in a pane as the interaction lines write it: <c>12:9</c>, or <c>line 12</c> with no
+    /// A position in a pane as the interaction lines write it: <c>12:9</c>, or <c>12</c> with no
     /// column. <paramref name="File"/> is set only in the unified view, whose lines each belong to one
-    /// of the two files, and is written first: <c>left 12:9</c>.
+    /// of the two files, and is written as a key of its own: <c>file=Left at=12:9</c>.
     /// </summary>
     internal readonly record struct LogPosition(DiffSide? File, int Line, int? Column);
 
-    private static string Format(LogPosition position)
-    {
-        string file = position.File is { } side ? side.ToString().ToLowerInvariant() + " " : string.Empty;
-        return position.Column is { } column
-            ? string.Create(CultureInfo.InvariantCulture, $"{file}{position.Line}:{column}")
-            : string.Create(CultureInfo.InvariantCulture, $"{file}line {position.Line}");
-    }
+    private static string At(LogPosition position) =>
+        position.Column is { } column
+            ? string.Create(CultureInfo.InvariantCulture, $"{position.Line}:{column}")
+            : position.Line.ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>What a pane is called in a log line: its side, or "unified" for the inline view's one pane, which is neither.</summary>
-    private static object Pane(DiffSide? side) => side is { } known ? known : "unified";
+    /// <summary>The file an end of a unified selection belongs to, or <c>-</c> where it belongs to neither.</summary>
+    private static string FileName(DiffSide? file) => file?.ToString() ?? "-";
 
-    /// <summary>
-    /// <see cref="Pane"/> as a string, for the interaction lines, whose every string hole is <c>:l</c>.
-    /// Serilog quotes a string value unless its hole says <c>:l</c> — the demo's log is Serilog, and an
-    /// interaction line with a quoted phrase in it reads as though the phrase were a value — while
-    /// Microsoft.Extensions.Logging ignores a format on a string. Never <c>:l</c> on a hole given an
-    /// enum: <see cref="Enum"/> formats it, and throws on a format it does not know.
-    /// </summary>
-    private static string PaneName(DiffSide? side) => side?.ToString() ?? "unified";
+    /// <summary>What a pane is called in a log line: its side, or <c>Unified</c> for the inline view's one pane, which is neither.</summary>
+    private static string PaneName(DiffSide? side) => side?.ToString() ?? "Unified";
+
+    /// <summary>A flag as the family's sinks write one, whichever sink writes it.</summary>
+    private static string Flag(bool value) => value ? "true" : "false";
 }

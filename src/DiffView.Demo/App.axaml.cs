@@ -95,11 +95,11 @@ public sealed class App : Application
         if (IsBenignLinuxInfrastructureException(e.Exception)
             || (aggregate is not null && aggregate.Flatten().InnerExceptions.All(IsBenignLinuxInfrastructureException)))
         {
-            Log.Debug(e.Exception, "DBus/portal unavailable ({Source}) — ignored", "UIThread");
+            Log.Debug(e.Exception, "[App.Ignored] origin=UIThread reason=\"DBus or the desktop portal is unavailable\"");
             return;
         }
 
-        Log.Error(e.Exception, "Unhandled exception on {Source}", "UIThread");
+        Log.Error(e.Exception, "[App.Unhandled] origin=UIThread reason=\"an exception reached the UI thread's handler, and the crash dialog shows it\"");
         ShowCrashDialog(e.Exception);
     }
 
@@ -112,17 +112,17 @@ public sealed class App : Application
         // Cancellation is control flow, not a crash.
         if (exception.InnerExceptions.All(inner => inner is OperationCanceledException))
         {
-            Log.Verbose(exception, "Task cancelled silently ({Source})", "TaskScheduler");
+            Log.Verbose(exception, "[App.Ignored] origin=TaskScheduler reason=\"a task was cancelled\"");
             return;
         }
 
         if (exception.InnerExceptions.All(IsBenignLinuxInfrastructureException))
         {
-            Log.Debug(exception, "DBus/portal unavailable ({Source}) — ignored", "TaskScheduler");
+            Log.Debug(exception, "[App.Ignored] origin=TaskScheduler reason=\"DBus or the desktop portal is unavailable\"");
             return;
         }
 
-        Log.Error(exception, "Unhandled exception on {Source}", "TaskScheduler");
+        Log.Error(exception, "[App.Unhandled] origin=TaskScheduler reason=\"a task's exception was never observed, and the crash dialog shows it\"");
         Dispatcher.UIThread.Post(() => ShowCrashDialog(exception));
     }
 

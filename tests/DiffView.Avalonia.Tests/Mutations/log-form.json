@@ -1,0 +1,128 @@
+{
+  // Plan 00037 step 2: every template a project under src hands a log call is in the family's form, the
+  // reading that says so refuses each way a template can leave it, and every line the library can write
+  // reads the same in a family sink, which renders {Message:lj}, as under Microsoft.Extensions.Logging,
+  // which the library's other tests read through. That last holds only while each hole is given a string
+  // or a number: an enum is quoted in the first and bare in the second, a flag true in one and True in
+  // the other.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/log-form.json
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds
+  // MutateBehaviourTests, which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.LogFormTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/LogFormTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "a library hole carries :l again",
+      "file": "src/DiffView.Avalonia/DiffViewLog.cs",
+      "old": "pane={Pane} button={Button} region={Region} at={At}",
+      "new": "pane={Pane:l} button={Button} region={Region} at={At}",
+      "killer": "Every_template_a_project_under_src_hands_a_log_call_is_in_the_familys_form",
+      "says": "a hole that is not a bare name, {Pane:l}"
+    },
+    {
+      "name": "a demo line is a sentence again",
+      "file": "src/DiffView.Demo/ActionLog.cs",
+      "old": "[Diff.Landed] change=none count={Count}",
+      "new": "Now at no change, of {Count}",
+      "killer": "Every_template_a_project_under_src_hands_a_log_call_is_in_the_familys_form",
+      "says": "not a tag and key=value pairs"
+    },
+    {
+      "name": "a warning stops saying why",
+      "file": "src/DiffView.Avalonia/DiffViewLog.cs",
+      "old": "gesture={Gesture} reason=",
+      "new": "gesture={Gesture} why=",
+      "killer": "Every_template_a_project_under_src_hands_a_log_call_is_in_the_familys_form",
+      "says": "a Warning that does not say why in reason="
+    },
+    {
+      "name": "a demo template is built at the call",
+      "file": "src/DiffView.Demo/Program.cs",
+      "old": "\"[App.Session] kind={Kind}\", SessionKind()",
+      "new": "\"[App.Session] kind=\" + SessionKind()",
+      "killer": "Every_template_a_project_under_src_hands_a_log_call_is_in_the_familys_form",
+      "says": "a template built at the call rather than written"
+    },
+    {
+      "name": "a demo line writes one key twice",
+      "file": "src/DiffView.Demo/ActionLog.cs",
+      "old": "[App.Window] width={Width} height={Height}",
+      "new": "[App.Window] width={Width} width={Height}",
+      "killer": "Every_template_a_project_under_src_hands_a_log_call_is_in_the_familys_form",
+      "says": "a key written twice, width"
+    },
+    {
+      "name": "the reading looks where nothing logs",
+      "file": "tests/DiffView.Avalonia.Tests/LogFormTests.cs",
+      "old": "RepoPaths.Source(\"src\")",
+      "new": "RepoPaths.Source(\"docs\")",
+      "killer": "Every_template_a_project_under_src_hands_a_log_call_is_in_the_familys_form",
+      "says": "Filter not matched",
+      "because": "a reading that asserts only that nothing is wrong passes when it reads nothing, so the projects that write lines must be found first"
+    },
+    {
+      "name": "the reading takes a concatenation's first piece for the whole template",
+      "file": "tests/DiffView.Avalonia.Tests/LogFormTests.cs",
+      "old": "text[after] is not (',' or ')')",
+      "new": "text[after] is not (',' or ')' or '+')",
+      "killer": "The_reading_refuses_each_way_a_template_can_leave_the_form",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a hole is read by its first letter alone",
+      "file": "tests/DiffView.Avalonia.Tests/LogFormTests.cs",
+      "old": "[GeneratedRegex(@\"^[A-Z][A-Za-z0-9]*$\")]",
+      "new": "[GeneratedRegex(@\"^[A-Z]\")]",
+      "killer": "The_reading_refuses_each_way_a_template_can_leave_the_form",
+      "says": "Collections differ",
+      "because": "a quoted value may hold anything, so a format inside quotes is seen by the hole's own check or by nothing"
+    },
+    {
+      "name": "a warning's reason is not looked for",
+      "file": "tests/DiffView.Avalonia.Tests/LogFormTests.cs",
+      "old": "found.Level is \"Warning\" or \"Error\"",
+      "new": "found.Level is \"Error\"",
+      "killer": "The_reading_refuses_each_way_a_template_can_leave_the_form",
+      "says": "Collections differ"
+    },
+    {
+      "name": "an enum reaches a library hole as itself",
+      "file": "src/DiffView.Avalonia/DiffViewLog.cs",
+      "old": "PaneName(side), button.ToString(), surface, At(at));",
+      "new": "PaneName(side), button, surface, At(at));",
+      "killer": "Every_line_the_library_writes_reads_the_same_in_a_family_sink_as_under_Microsoft_Extensions_Logging",
+      "says": "Collections differ",
+      "because": "Microsoft.Extensions.Logging writes the enum bare, so every test reading the library through it passes, and the demo's log would say button=\"Left\""
+    },
+    {
+      "name": "a flag reaches a library hole as itself",
+      "file": "src/DiffView.Avalonia/DiffViewLog.cs",
+      "old": "Flag(diagnostics.Aligned)",
+      "new": "diagnostics.Aligned",
+      "killer": "Every_line_the_library_writes_reads_the_same_in_a_family_sink_as_under_Microsoft_Extensions_Logging",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a line the library adds goes unread",
+      "file": "src/DiffView.Avalonia/DiffViewLog.cs",
+      "old": "    /// <summary>A fold gave its run back",
+      "new": "    public static void Probe(ILogger? logger) => logger?.LogDebug(\"[Pane.Probe] pane={Pane}\", \"Left\");\n\n    /// <summary>A fold gave its run back",
+      "killer": "Every_line_the_library_writes_reads_the_same_in_a_family_sink_as_under_Microsoft_Extensions_Logging",
+      "says": "Collections differ",
+      "because": "the comparison reads only the lines it is handed, so every method of DiffViewLog must be among them"
+    },
+    {
+      "name": "a fold's rows are summed the other way round",
+      "file": "src/DiffView.Avalonia/DiffViewLog.cs",
+      "old": "firstRow + 1, firstRow + rowCount",
+      "new": "1 + firstRow, rowCount + firstRow",
+      "expect": "green",
+      "because": "addition commutes"
+    }
+  ]
+}

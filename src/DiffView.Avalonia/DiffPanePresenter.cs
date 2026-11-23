@@ -896,7 +896,7 @@ public class DiffPanePresenter : TextEditor
         else if (change.Property == WordWrapProperty && change.GetNewValue<bool>())
         {
             // Wrapping would break row alignment; the option is forced off.
-            Logger?.LogWarning("WordWrap was set on the {Side} pane and is forced off: wrapped lines cannot stay row-aligned", Side);
+            DiffViewLog.WordWrapRefused(Logger, LogSide);
             SetCurrentValue(WordWrapProperty, false);
         }
         else if (change.Property == IsCaretBlinkEnabledProperty)

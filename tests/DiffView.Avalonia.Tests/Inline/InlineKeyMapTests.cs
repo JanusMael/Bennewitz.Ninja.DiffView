@@ -116,9 +116,9 @@ public sealed class InlineKeyMapTests
         InlineHost.Layout();
 
         Assert.Equal(6, host.View.KeyBindings.Count);
-        Assert.Equal(3, host.Logs.Records.Count(r => r.Message.Contains("has no meaning in the unified view", StringComparison.Ordinal)));
+        Assert.Equal(3, host.Logs.Records.Count(r => r.Message.StartsWith("[Keys.Skipped] ", StringComparison.Ordinal)));
         Assert.All(
-            host.Logs.Records.Where(r => r.Message.Contains("has no meaning in the unified view", StringComparison.Ordinal)),
+            host.Logs.Records.Where(r => r.Message.StartsWith("[Keys.Skipped] ", StringComparison.Ordinal)),
             r => Assert.Equal(LogLevel.Warning, r.Level));
 
         // The map still says what it was given: the skip is the control's, not the map's.
@@ -143,7 +143,7 @@ public sealed class InlineKeyMapTests
         host.View.KeyMap[DiffCommand.PreviousChange] = new KeyGesture(Key.F7);
         InlineHost.Layout();
 
-        Assert.Contains(host.Logs.Records, r => r.Message.Contains("bound to both", StringComparison.Ordinal));
+        Assert.Contains(host.Logs.Records, r => r.Message.StartsWith("[Keys.Conflict] gesture=F7 ", StringComparison.Ordinal));
         Assert.Equal(2, host.View.KeyBindings.Count(b => Equals(b.Gesture, new KeyGesture(Key.F7))));
     }
 

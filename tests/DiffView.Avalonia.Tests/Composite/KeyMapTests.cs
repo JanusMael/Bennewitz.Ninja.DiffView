@@ -142,7 +142,7 @@ public sealed class KeyMapTests
         host.View.KeyMap[DiffCommand.PreviousChange] = new KeyGesture(Key.F7);
         CompositeHost.Layout();
 
-        Assert.Contains(host.Logs.Records, r => r.Message.Contains("bound to both", StringComparison.Ordinal));
+        Assert.Contains(host.Logs.Records, r => r.Message.StartsWith("[Keys.Conflict] gesture=F7 ", StringComparison.Ordinal));
         Assert.Equal(2, host.View.KeyBindings.Count(b => Equals(b.Gesture, new KeyGesture(Key.F7))));
     }
 

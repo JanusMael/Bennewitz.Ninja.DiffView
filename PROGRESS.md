@@ -1984,6 +1984,27 @@ wording.
     twelve of its checks had passed, the six required among them, the Linux and macOS legs included. Plan 00036's
     branch, pushed beside it as PR #61, was rebased onto it.
 
+49. **Each surface logs what its user did — Brian, 2026-11-19, plan 00037.** After AgentBaseline's window died under
+    him and left no log, he asked for a log in ClaudeForge's style there, in the library and in the demo alike, and
+    chose ClaudeForge's form for every line, a tag and `key=value` pairs, coordinated through the Templates session as
+    the family's standard, Templates' plan 00014. Plan 00037 was revised to that standard, approved on 2026-11-21 and
+    committed alone; it is under way on `feat/each-surface-logs-what-its-user-did`, local.
+
+    ✅ **Step 1 done 2026-11-21: the demo's pipeline writes each line through.** A process that logged 206 lines and
+    died by `Environment.FailFast` left all 206 in the file, and both sinks render `{Message:lj}`, which writes an enum
+    quoted, so an enum is logged by its name. `DECISIONS.md`, *The demo's pipeline writes each line through, and an
+    enum is logged by its name*.
+
+    ✅ **Step 2 done 2026-11-23: every line the library and the demo write is in the form**, a line for a line, every
+    `:l` gone, and the one template outside `DiffViewLog` moved into it. `LogFormTests` reads every template under
+    `src` and holds it to the form, holds its own reading to each way a template can leave the form, and holds every
+    line the library can write equal in a family sink and under `Microsoft.Extensions.Logging`, which is what sees an
+    enum handed to a hole as itself. `Mutations/log-form.json` proves the three able to fail, 13 mutations as declared:
+    each of the 12 red ones killed by the test it names, and the green one green. The attended pass reads the new
+    lines, and the suite ran 1073 of 1073 on Windows, `Passed!`, which `catch-crash` judged healthy. `DECISIONS.md`,
+    *Every line the library and the demo write is the family's form*. Steps 3 to 6 follow: AgentBaseline's log, the
+    library's acts, the demo's share and the record.
+
 50. **Two buttons walk the sections that differ — Brian, 2026-11-19.** Looking at JanusHalo's `CLAUDE.md` against the
     JANUSSER6 seed in the review window, finding each section's mark meant scrolling and clicking, and the drag that
     did it was item 48's crash. Plan 00038, approved the same day once his `/choices` had settled it: *Previous
@@ -2013,10 +2034,9 @@ that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #
 and 34 as PRs #51 and #52 the same day, items 35 and 37 landed as PR #53 on 2026-11-11 and item 38 as PR #54 the
 same day, items 39, 26 and 40 landed as PRs #55, #56 and #57 on 2026-11-12, item 36 landed as PR #58 on
 2026-11-16 and item 46 as PR #59 the same day, item 48 landed as PR #60 on 2026-11-23 and item 41 as PR #61 on
-2026-11-24, item 42 follows it, items 43 and 47 wait for DiffView's next
-`repo-conventions` sync, item 44 for AppKit's package, item 45 for the ClaudeForge session's verdict, and item 50
-lands with its pull request, PR #62. **Every
-other open item was
+2026-11-24, item 50 lands with its pull request, PR #62, item 42 follows it, items 43 and 47 wait for DiffView's next
+`repo-conventions` sync, item 44 for AppKit's package, item 45 for the ClaudeForge session's verdict, and item 49, plan
+00037, is under way on its branch, its steps 1 and 2 done. **Every other open item was
 scheduled by Brian on 2026-10-30**: item 24 conforms on its branch, `apply` and the new required check left to Brian, and item
 14 follows it; items 19, 20 and 21 are done together on `chore/the-small-items`, stacked on it, with item
 19's attended run at 200% made on 2026-11-06; and item 23's brief went to the Inspections repository. Item 25 came the

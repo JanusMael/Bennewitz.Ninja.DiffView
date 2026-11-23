@@ -5704,7 +5704,7 @@ the difference is the files' own: at line 33 the seed writes ```` ` ```mermaid `
 ````` ````mermaid` `````, at line 130 the seed writes ```` `` ` `` ```` and JanusHalo ```` ``` ````. The seed's are code
 spans that render as meant; JanusHalo's are runs of backticks that close nothing and render as themselves. The window
 died once under him, a stack overflow in the library while a button was held over a padded line taller than the pane,
-which any removal longer than the pane puts opposite it with or without this plan; it is being fixed apart from it.
+which any removal longer than the pane puts opposite it with or without this plan; it was fixed apart from it, and landed as PR #60.
 
 ## Two buttons walk the sections that differ
 
@@ -5758,3 +5758,90 @@ now without heeding it. The eight sets the change owes gave 374 mutations as dec
 declared tests; the suite ran 1087 of 1087 on Windows, `catch-crash` judging it healthy; and a full gate run gave all
 141 as declared with all 97 guards tripped first, the accessibility gate's floor reading the 11 elements the window
 carries now, measured.
+
+## The demo's pipeline writes each line through, and an enum is logged by its name
+
+Plan 00037 step 1, measured on 2026-11-21 against `LayeredEditors.Avalonia.Diagnostics` 1.0.1, configured as the
+demo's `Program` configures it. A scratch process logged 206 lines through Serilog's static logger and through
+`Microsoft.Extensions.Logging` bridged by `Serilog.Extensions.Logging` 10.0.0, as `DemoLogging` bridges it, and then
+died by `Environment.FailFast`, which runs no handler and flushes nothing. All 206 were in the file, in order. The
+package's `BucketedRollingFileSink` formats each event and hands it to a Serilog file sink that is not buffered, so a
+line reaches the operating system as it is written: decision 4 holds with no change to the pipeline. The package
+writes no line of its own at a start, so the start and exit lines are the app's to write.
+
+**Both of its sinks render `{Message:lj}`**, the file and the F12 live log, so a string a template quotes by hand,
+`section="{Section}"`, is written quoted once. **An enum is not bare there.** `j` formats every scalar that is not a
+string as JSON, and an enum's JSON is a string, so `level={Level}` given `LogEventLevel.Warning` writes
+`level="Warning"`, through Serilog and through `Microsoft.Extensions.Logging` alike, while the formatter of
+`Microsoft.Extensions.Logging` itself, the one the library's own tests read, writes `level=Warning`. Decision 2's enums
+therefore go into a template by their names, as strings, which both write bare. A boolean is written as JSON writes
+one, `flag=true`, and a number bare.
+
+**Templates' plan 00014 moved after plan 00037 was approved.** Brian settled four changes to the standard on
+2026-11-20 and 21. The start line is `[App.Start] app=… version=… pid=…`, the app's name an identifier and so bare,
+where plan 00037's decision 3 has `name="…"`; DiffView writes the standard's. A helper that renders through
+`LogEvent.RenderMessage()`, as `DemoActionLogTests` did until step 2, quotes strings itself and prints `name=""x""`, so it
+renders through a `{Message:lj}` text formatter instead. And the CodeQuality rule that checks the form will ship on
+at warning, so DiffView takes the release that brings it only once its lines are converted. The enum's quoting above
+went back to the Templates session for the standard to say.
+
+## Every line the library and the demo write is the family's form
+
+Plan 00037 step 2, done on 2026-11-23. Every line the library and the demo wrote is a tag and `key=value` pairs now,
+a line for a line: each call that wrote one line writes one line still, through two templates where a part of the
+old sentence was optional and is a pair of its own now. No hole carries `:l`, and `LogFormTests` holds every template
+under `src` to the form.
+
+| Tag | Writer | What it says |
+|---|---|---|
+| `[Diff.State]`, `[Diff.Source]`, `[Diff.SourceCleared]` | the library | A view's state changing, and a side's source assigned or cleared |
+| `[Build.Started]`, `[Build.Completed]`, `[Build.Warning]`, `[Build.Failed]`, `[Build.Cancelled]`, `[Build.Superseded]` | the library | A build |
+| `[Find.Started]`, `[Find.Completed]`, `[Find.Failed]`, `[Find.Cancelled]`, `[Find.Superseded]` | the library | A find, its query by its length alone |
+| `[Syntax.Installed]`, `[Syntax.Unavailable]`, `[Keys.Conflict]`, `[Keys.Skipped]`, `[Render.Fault]` | the library | A pane's grammar, a key map's clashes, a decorator's fault |
+| `[Pane.Click]`, `[Pane.Selection]`, `[Fold.Opened]`, `[Pane.WordWrapRefused]` | the library | The interaction lines, and word wrap turned off again |
+| `[App.Start]`, `[App.Exit]`, `[App.Host]`, `[App.Window]`, `[App.Flags]`, `[App.FlagWarning]`, `[App.LogDirectory]`, `[App.Session]` | the demo | Its run, its machine, its window and its flags |
+| `[App.Unhandled]`, `[App.Ignored]`, `[App.LogsFolder]`, `[File.Opened]`, `[File.OpenFailed]`, `[File.PickerUnavailable]` | the demo | Its faults, and the files it opens |
+| `[Menu.Click]`, `[Diff.Command]`, `[Diff.Landed]`, `[Pane.Copy]`, `[Pane.Edit]` | the demo | Its menu, and what `ActionLog` reconstructs of the views' acts until step 4 moves those into the library |
+
+**A value is a string or a number.** An enum goes into a hole by its name, as `ToString()` writes it, `side=Left`,
+which is the approved standard's decision 3 where plan 00037's decision 2 illustrated `side=left`; decision 11 has
+DiffView follow the standard where the two differ. The library writes a flag as the string `true` or `false`,
+because `Microsoft.Extensions.Logging`'s formatter, which every library test reads through, writes a boolean `True`
+where a family sink writes `true`; the demo writes only to Serilog and hands its flags over as they are.
+`LogFormTests` calls every method of `DiffViewLog` through both formatters and holds the two lines equal, which is the
+test that sees an enum handed to a hole as itself: through `Microsoft.Extensions.Logging` it reads bare, and every
+other library test would pass.
+
+**`pane=` names a pane, `side=` a side of the diff**: a click is in `pane=Left`, `pane=Right` or `pane=Unified`; a
+source, a copy's direction and a file opened are on a side. A position is `at=3:4`, or `at=4` where only a line is
+known, a selection `from=3:1 to=5:5`, and in the unified view the file each end belongs to is a key of its own,
+`file=`, `fromFile=` and `toFile=`. The library's warnings and errors give a fixed reason, but a build's failure,
+which gives the message its banner shows, and a build's warning, the builder's own sentence.
+
+**What is not a straight rewrite:**
+
+- **The one template outside `DiffViewLog`**, the warning `DiffPanePresenter` wrote when a host set word wrap, is
+  `DiffViewLog.WordWrapRefused` now, as `AGENTS.md` §6 has every line; it named a unified pane `Left`, and says
+  `Unified` now.
+- **The demo's flags are `[App.Flags]`, a line of their own.** Plan 00037's decision 3 puts the command line's shape
+  in `[App.Window]`, but the flags are written once, at start-up, and the window again at every resize that rests.
+- **`XDG_SESSION_TYPE` is written as one of five words**, `[App.Session] kind=wayland`, `x11`, `tty`, `other` or
+  `unset`, never as what the variable holds: decision 9 and the standard's decision 6 keep an environment variable's
+  value out of every line, and the old line wrote it.
+- **`[File.Opened]` counts `chars=`**: the old line called the length of the text it read bytes.
+- **The start line names the program assembly**, `app=DiffView.Demo`, as AppServices' plan 00009 has the entry
+  point name it, and `Main` returns the code `[App.Exit]` writes: the demo exited 0 after a fatal error in its
+  bootstrap, so the line would have said one thing and the process another.
+- **A value standing bare has no spaces or brackets**: `--edit` resolved to nothing is `edit=none`, and no culture
+  `culture=machine` or `culture=invariant`, where the old line wrote `(none)` and `(machine)`.
+- **The attended pass reads the new lines.** `scripts/drive-demo-interactive.ps1` read six of the old ones: this
+  run's start line, the transition to `Ready`, the window's scaling, F7's command and where it landed, and the
+  palette's tick. Each now reads the tag that replaced it, as ordinal text or a case-sensitive pattern, because
+  `-like` takes `[App.Start]` for a set of characters. The reads were checked against lines in the form, and not by a
+  pass, which borrows the desktop.
+
+**The reading is textual.** The test project carries no compiler, so `LogFormTests` reads a template as the string
+literal a log call is handed first, or second after an exception, and refuses any call it cannot read that way. Its
+second test holds the reading to each way a template can leave the form, and `Mutations/log-form.json` proves all
+three tests able to fail. CodeQuality's rule, Templates' plan 00014's decision 7, reads the syntax and the types, and
+makes the textual reading redundant at the release DiffView takes it at.
