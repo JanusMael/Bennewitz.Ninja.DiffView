@@ -64,6 +64,7 @@ internal static class Program
         // 5. Boot. The start and exit lines bracket a run, in the form AppServices' entry point will
         //    write them, so a post-mortem can tell a crash (a start with no exit) from a clean quit.
         int code = 1;
+        bool unhandled = false;
         try
         {
             Log.Information(
@@ -84,13 +85,24 @@ internal static class Program
         {
             // Last resort during bootstrap: both dialogs, because either runtime may be the one
             // that is still alive.
+            unhandled = true;
             Log.Fatal(ex, "[App.Unhandled] origin=Main reason=\"a fatal error during Avalonia's bootstrap\"");
             AvaloniaDiagnostics.ShowFatalErrorDialog("DiffView Demo encountered a fatal error during startup.", ex);
             AvaloniaDiagnostics.ShowNativeFatalError(ex.ToString());
         }
         finally
         {
-            Log.Information("[App.Exit] code={Code} elapsedMs={ElapsedMs}", code, (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            // An exit after an unhandled exception says so, as AppKit's plan 00009 has the entry point write it.
+            long elapsed = (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+            if (unhandled)
+            {
+                Log.Information("[App.Exit] code={Code} elapsedMs={ElapsedMs} reason=unhandledException", code, elapsed);
+            }
+            else
+            {
+                Log.Information("[App.Exit] code={Code} elapsedMs={ElapsedMs}", code, elapsed);
+            }
+
             Log.CloseAndFlush();
         }
 
