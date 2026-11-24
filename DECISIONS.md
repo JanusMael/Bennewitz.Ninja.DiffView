@@ -5845,3 +5845,60 @@ literal a log call is handed first, or second after an exception, and refuses an
 second test holds the reading to each way a template can leave the form, and `Mutations/log-form.json` proves all
 three tests able to fail. CodeQuality's rule, Templates' plan 00014's decision 7, reads the syntax and the types, and
 makes the textual reading redundant at the release DiffView takes it at.
+
+## AgentBaseline logs its review
+
+Plan 00037 step 3, done on 2026-11-24. AgentBaseline writes a log now, through the demo's pipeline under its own name
+and directory, `AgentBaseline` where the demo's is `DiffView` and files named `agent-baseline`, and its start-up names
+that directory before anything else it says. A run opens with the lines the demo's opens with, `[App.Start]`,
+`[App.LogDirectory]`, `[App.Host]` and on Linux `[App.Session]`, and ends with `[App.Exit]`. The review writes a line
+for each act of the operator's under a category of its own, `AgentBaseline.Review`, and the view, handed the same
+factory, writes its panes' clicks, selections and folds into the same file.
+
+| Tag | What it says |
+|---|---|
+| `[App.CommandLine]` | The command line's shape: `corpus=manifest` or `list`, and `seed=` and `decisions=` each `given` or `none` |
+| `[Review.Corpus]`, `[Review.Seed]`, `[Review.Decisions]`, `[Review.LeftOut]` | What the review opens on, and a line for each thing the corpus left out, as the console says each |
+| `[Review.Refused]` | A start-up that refused, at `Warning`, with the reason the console gives |
+| `[Review.Move]` | A move, the candidate the right pane shows after it with its position, the count and its changes, `outcome=moved` or `atEnd`, and `source=keyboard` or `button` |
+| `[Review.Take]`, `[Review.Leave]`, `[Review.Defer]`, `[Review.Drop]` | A verb, by the section's heading path and the candidate's label, with what it did; or `outcome=refused` with the refusal's own words; or `outcome=noSection` |
+| `[Review.Save]` | A save's outcome: `warned` over stale sections, `cancelled`, `saved` with the staleness it accepted, `refused`, and at `Warning` `noDialog` and `failed` |
+| `[Review.Theme]` | The theme the application was switched to |
+| `[App.Window]` | The window's size and scaling as it opens, and again once a resize has rested half a second |
+
+**A move says what made it.** F8 and the next button run one command, so the key binding hands the command
+`ReviewLog.Keyboard` as its parameter and a button hands none, which the command reads as a button. A verb, the save
+and the theme switch have a button and no key, and write `source=button` as written.
+
+**A refusal is `Information`, a failure `Warning`.** A verb or a save the tool refused is the tool doing what it was
+built to do, and its line gives the refusal's message, which names heading paths, titles and labels and never quotes
+a body. A save the file system refused, or one with no dialog to ask in, is a fault, at `Warning` with its exception.
+
+**A press that did nothing is written.** A verb with its pane's caret in no section writes `outcome=noSection`, and a
+move at either end of the queue `outcome=atEnd`: a reader looking for what went wrong needs exactly those, and no line
+reads the same as a press that never came.
+
+**What is a copy, and what is not.** `ReviewLogging` is the demo's `DemoLogging` and `LogPaths` again, the library's
+interaction lines raised to `Information` and the directory each platform keeps logs in, and `App`'s two last-chance
+handlers and `Main`'s bootstrap are the demo's: the two apps share no project, and plan 00032 replaces all of it with
+AppServices' at once. The review's own lines are in `ReviewLog`, the one place each is formatted, as `DiffViewLog` is
+the library's.
+
+**What is not as the plan wrote it:**
+
+- **The command line's shape is a line of its own**, `[App.CommandLine]`, written once the command line is read, as
+  the demo's flags are `[App.Flags]`: decision 3 puts it in `[App.Window]`, which is written again at every resize.
+- **An exit after an unhandled exception says so**, `[App.Exit] code=1 elapsedMs=… reason=unhandledException`, which
+  is the shape AppKit's plan 00009, approved on 2026-11-24, has its entry point write. The demo's exit line says it
+  too since this step, so both apps write the exit line as the entry point will, decision 3's own measure.
+- **A resize is written once it rests**, on the view's clock, as the demo's is, so a drag across the screen is one
+  line and a test advances the clock by hand.
+
+**Proved.** `ReviewLogTests` drives the window as its other tests do and reads every line through a family sink, so an
+enum handed to a hole shows quoted and fails. `LogFormTests` holds AgentBaseline's templates to the form beside the
+library's and the demo's, with a control of its own showing the reading reached them. `Mutations/review-log.json`
+proves all ten tests able to fail: 23 mutations each killed by the test it names, and an equality turned round that
+stays green. A mutation that must be a kill is chosen so it blinds the line it names and nothing else: the first cut of
+one let the window schedule a resize while it was still being built, which threw before its view existed and failed
+every test in the class, the named one on the wrong words, and the harness said so. F12, the fatal-error hooks and the start and exit lines run only under a platform lifetime, which no
+headless test starts, so step 6's pass through the tool is what judges them.

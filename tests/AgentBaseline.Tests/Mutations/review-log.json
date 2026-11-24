@@ -1,0 +1,219 @@
+{
+  // Plan 00037 step 3: AgentBaseline logs its review, decisions 8 and 9, through the demo's pipeline under its own
+  // name. One line for each move, verb, save and theme switch, saying where a move came from, and none for a caret's
+  // move; the start-up's command line, corpus, seed, decision file and what it left out, or why it refused; the
+  // window's size as it opens and once a resize rests; the view handed the factory, so its panes' acts land in the
+  // same log with the library's interaction lines alone raised; and no line carrying the text under review.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/AgentBaseline.Tests/Mutations/review-log.json
+  "project": "tests/AgentBaseline.Tests/AgentBaseline.Tests.csproj",
+  "class": "Bennewitz.Ninja.AgentBaseline.Tests.ReviewLogTests",
+  "tests": [
+    "tests/AgentBaseline.Tests/ReviewLogTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "the keyboard's moves are written as a button's",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "Gesture = NextGesture, Command = next, CommandParameter = ReviewLog.Keyboard",
+      "new": "Gesture = NextGesture, Command = next",
+      "killer": "A_scripted_review_writes_one_line_per_move_verb_save_and_theme_switch_and_none_for_a_caret_move",
+      "says": "Collections differ",
+      "because": "where an act came from is the one thing a reconstruction cannot infer, and F8 and the button run one command"
+    },
+    {
+      "name": "a move's position is written from zero",
+      "file": "src/AgentBaseline/ReviewLog.cs",
+      "old": "review.Position + 1,",
+      "new": "review.Position,",
+      "killer": "A_scripted_review_writes_one_line_per_move_verb_save_and_theme_switch_and_none_for_a_caret_move",
+      "says": "Collections differ",
+      "because": "the window counts candidates from one, so a log counting from zero reads one apart from what the operator saw"
+    },
+    {
+      "name": "a take goes unwritten",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "ReviewLog.Took(ReviewLogging.Review, section.HeadingPath, from, result);",
+      "new": "",
+      "killer": "A_scripted_review_writes_one_line_per_move_verb_save_and_theme_switch_and_none_for_a_caret_move",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a caret's move writes a line",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "        Mark(DiffSide.Right, section);",
+      "new": "        Mark(DiffSide.Right, section);\n        ReviewLog.NoSection(ReviewLogging.Review, ReviewVerb.Take);",
+      "killer": "A_scripted_review_writes_one_line_per_move_verb_save_and_theme_switch_and_none_for_a_caret_move",
+      "says": "Values differ",
+      "because": "a line per event is what buries the path a line per act lets a reader follow, decision 1"
+    },
+    {
+      "name": "the theme switch goes unwritten",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "ReviewLog.Theme(ReviewLogging.Review, app.RequestedThemeVariant == ThemeVariant.Dark ? \"dark\" : \"light\");",
+      "new": "",
+      "killer": "A_scripted_review_writes_one_line_per_move_verb_save_and_theme_switch_and_none_for_a_caret_move",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a take's outcome reaches its hole as the enum",
+      "file": "src/AgentBaseline/ReviewLog.cs",
+      "old": "result switch\n            {\n                TakeResult.Unchanged => \"unchanged\",\n                TakeResult.Inserted => \"inserted\",\n                _ => \"replaced\",\n            });",
+      "new": "result);",
+      "killer": "A_scripted_review_writes_one_line_per_move_verb_save_and_theme_switch_and_none_for_a_caret_move",
+      "says": "Collections differ",
+      "because": "a family sink renders {Message:lj}, which writes an enum quoted, so a test reading through Microsoft.Extensions.Logging's own formatter would pass it"
+    },
+    {
+      "name": "a take is named by its body",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "ReviewLog.Took(ReviewLogging.Review, section.HeadingPath, from, result);",
+      "new": "ReviewLog.Took(ReviewLogging.Review, section.Content, from, result);",
+      "killer": "No_line_carries_the_text_under_review",
+      "says": "Assert.DoesNotContain() Failure",
+      "because": "a section is named by its heading path and never by what it says, decision 9"
+    },
+    {
+      "name": "a refused verb goes unwritten",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "refusal(refused.Message);",
+      "new": "",
+      "killer": "A_verb_in_no_section_says_so_and_a_refused_one_says_why",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a verb in no section goes unwritten",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "ReviewLog.NoSection(ReviewLogging.Review, ReviewVerb.Leave);",
+      "new": "",
+      "killer": "A_verb_in_no_section_says_so_and_a_refused_one_says_why",
+      "says": "Collections differ",
+      "because": "a press that did nothing is the case to read, and silence reads the same as a press that never came"
+    },
+    {
+      "name": "a stale save's warning goes unwritten",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "ReviewLog.SaveWarned(ReviewLogging.Review, stale.Count);",
+      "new": "",
+      "killer": "A_save_over_stale_candidates_writes_its_warning_and_then_the_save_that_accepted_it",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a save is written as accepting nothing stale",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "ReviewLog.Saved(ReviewLogging.Review, saved.BaselinePath, stale.Count);",
+      "new": "ReviewLog.Saved(ReviewLogging.Review, saved.BaselinePath, 0);",
+      "killer": "A_save_over_stale_candidates_writes_its_warning_and_then_the_save_that_accepted_it",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a save with no dialog goes unwritten",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "ReviewLog.SaveNoDialog(ReviewLogging.Review, ex);",
+      "new": "",
+      "killer": "A_save_that_cannot_be_made_says_why_and_writes_nothing",
+      "says": "Values differ"
+    },
+    {
+      "name": "a refused save is written as a failed one",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "if (ex is SaveRefusedException)",
+      "new": "if (ex is not SaveRefusedException)",
+      "killer": "A_save_that_cannot_be_made_says_why_and_writes_nothing",
+      "says": "Assert.StartsWith() Failure"
+    },
+    {
+      "name": "the start-up counts the seed among the candidates",
+      "file": "src/AgentBaseline/ReviewLog.cs",
+      "old": "queue.Items.Count,",
+      "new": "plan.Corpus.Candidates.Count,",
+      "killer": "The_start_up_writes_the_command_lines_shape_the_corpus_the_seed_the_decisions_and_what_was_left_out",
+      "says": "Collections differ",
+      "because": "the console says how many candidates are reviewed against the seed, and the seed is never one of them"
+    },
+    {
+      "name": "what the corpus left out goes unwritten",
+      "file": "src/AgentBaseline/ReviewLog.cs",
+      "old": "LeftOut(logger, plan.Corpus.Report);",
+      "new": "",
+      "killer": "The_start_up_writes_the_command_lines_shape_the_corpus_the_seed_the_decisions_and_what_was_left_out",
+      "says": "Collections differ",
+      "because": "a candidate left out without a line is a candidate skipped in silence, which plan 00034's step 4 exists to refuse"
+    },
+    {
+      "name": "the command line's shape goes unwritten",
+      "file": "src/AgentBaseline/Program.cs",
+      "old": "ReviewLog.CommandLine(ReviewLogging.Review, request);",
+      "new": "",
+      "killer": "The_start_up_writes_the_command_lines_shape_the_corpus_the_seed_the_decisions_and_what_was_left_out",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a command line the start-up refuses goes unwritten",
+      "file": "src/AgentBaseline/Program.cs",
+      "old": "ReviewLog.StartupRefused(ReviewLogging.Review, refused.Message);",
+      "new": "",
+      "killer": "A_start_up_that_refuses_writes_why_at_Warning",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the view is handed no factory",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "View.LoggerFactory = ReviewLogging.Factory;",
+      "new": "",
+      "killer": "The_view_is_handed_the_factory_so_a_click_in_a_pane_lands_in_the_same_log",
+      "says": "Assert.Single() Failure",
+      "because": "the window died in a pane on 2026-11-19, and a log of the moves and verbs around a pane says nothing of what happened in it"
+    },
+    {
+      "name": "the library's interaction lines are left at Debug",
+      "file": "src/AgentBaseline/ReviewLogging.cs",
+      "old": "level == LogLevel.Debug ? LogLevel.Information : level",
+      "new": "level",
+      "killer": "Only_the_librarys_interaction_category_is_raised_to_the_level_the_log_keeps",
+      "says": "Values differ"
+    },
+    {
+      "name": "every category of the library is raised",
+      "file": "src/AgentBaseline/ReviewLogging.cs",
+      "old": "categoryName == DiffViewLogCategories.Interaction ? new Raised(logger) : logger",
+      "new": "new Raised(logger)",
+      "killer": "Only_the_librarys_interaction_category_is_raised_to_the_level_the_log_keeps",
+      "says": "Values differ",
+      "because": "raising the library's builds and renders would write every one of their Debug lines into the file"
+    },
+    {
+      "name": "the window's size goes unwritten as it opens",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "Opened += (_, _) => WriteSize();",
+      "new": "",
+      "killer": "The_window_writes_its_size_as_it_opens_and_again_once_a_resize_has_rested",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a resize never comes to rest",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "            ResizeRest,",
+      "new": "            Timeout.InfiniteTimeSpan,",
+      "killer": "The_window_writes_its_size_as_it_opens_and_again_once_a_resize_has_rested",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a resize is written before it rests",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "IsVisible)\n        {\n            ScheduleSize();",
+      "new": "IsVisible)\n        {\n            WriteSize();",
+      "killer": "The_window_writes_its_size_as_it_opens_and_again_once_a_resize_has_rested",
+      "says": "Assert.Single() Failure",
+      "because": "a drag across the screen is a stream of sizes, and only the one it rests at is an act"
+    },
+    {
+      "name": "the size written last is compared the other way round",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "if (now == sizeWritten)",
+      "new": "if (sizeWritten == now)",
+      "expect": "green",
+      "because": "equality commutes"
+    }
+  ]
+}

@@ -19,6 +19,9 @@
          only when a test says so, and the sink is what turns a binding warning into a failure. -->
     <Compile Include="../DiffView.Avalonia.Tests/Composite/FakeTimeProvider.cs" Link="FakeTimeProvider.cs" />
     <Compile Include="../DiffView.Avalonia.Tests/TestLogSink.cs" Link="TestLogSink.cs" />
+    <!-- Linked for the same reason: a log line is read as the family's sinks write it, one rendering for every test
+         that reads one. -->
+    <Compile Include="../DiffView.Avalonia.Tests/FamilySink.cs" Link="FamilySink.cs" />
   </ItemGroup>
 
   <ItemGroup>

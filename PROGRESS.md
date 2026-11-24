@@ -2002,8 +2002,22 @@ wording.
     enum handed to a hole as itself. `Mutations/log-form.json` proves the three able to fail, 13 mutations as declared:
     each of the 12 red ones killed by the test it names, and the green one green. The attended pass reads the new
     lines, and the suite ran 1073 of 1073 on Windows, `Passed!`, which `catch-crash` judged healthy. `DECISIONS.md`,
-    *Every line the library and the demo write is the family's form*. Steps 3 to 6 follow: AgentBaseline's log, the
-    library's acts, the demo's share and the record.
+    *Every line the library and the demo write is the family's form*.
+
+    ✅ **Step 3 done 2026-11-24: AgentBaseline logs its review**, through the demo's pipeline under its own name and
+    directory, which its start-up names first. It writes a line for each move, verb, save and theme switch, saying
+    whether F8 or a button made a move, and none for a caret's move; the start-up's command line, corpus, seed,
+    decision file and what the corpus left out, or why it refused; and the window's size as it opens and once a resize
+    rests. The view is handed the same factory, so its panes' clicks and selections land in the same file. A run opens
+    with the demo's start lines and ends with an exit line that says when an unhandled exception ended it, the shape
+    AppKit's plan 00009 gives its entry point, and the demo's exit line says so too now. `ReviewLogTests` reads every
+    line through a family sink, and `Mutations/review-log.json` proves its ten tests able to fail, 24 mutations as
+    declared; and the nine sets the branch owes, the three that step 2's change to `DiffPanePresenter` owed among them,
+    ran 291 mutations as declared in four worktrees, each of their 98 tests killed by one. The suite ran 1083 of 1083
+    on Windows, `Passed!`, which `catch-crash` judged healthy.
+    `DECISIONS.md`, *AgentBaseline logs its review*. ⚠ Item 50's two section buttons, plan 00038's, are acts nothing
+    logs yet, being on their own branch: whichever of the two branches lands second writes their lines. Steps 4 to 6
+    follow: the library's acts, the demo's share and the record.
 
 50. **Two buttons walk the sections that differ — Brian, 2026-11-19.** Looking at JanusHalo's `CLAUDE.md` against the
     JANUSSER6 seed in the review window, finding each section's mark meant scrolling and clicking, and the drag that
@@ -2036,7 +2050,7 @@ same day, items 39, 26 and 40 landed as PRs #55, #56 and #57 on 2026-11-12, item
 2026-11-16 and item 46 as PR #59 the same day, item 48 landed as PR #60 on 2026-11-23 and item 41 as PR #61 on
 2026-11-24, item 50 lands with its pull request, PR #62, item 42 follows it, items 43 and 47 wait for DiffView's next
 `repo-conventions` sync, item 44 for AppKit's package, item 45 for the ClaudeForge session's verdict, and item 49, plan
-00037, is under way on its branch, its steps 1 and 2 done. **Every other open item was
+00037, is under way on its branch, its steps 1 to 3 done. **Every other open item was
 scheduled by Brian on 2026-10-30**: item 24 conforms on its branch, `apply` and the new required check left to Brian, and item
 14 follows it; items 19, 20 and 21 are done together on `chore/the-small-items`, stacked on it, with item
 19's attended run at 200% made on 2026-11-06; and item 23's brief went to the Inspections repository. Item 25 came the

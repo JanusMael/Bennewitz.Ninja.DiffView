@@ -25,8 +25,9 @@ namespace Bennewitz.Ninja.DiffView.Tests;
 /// <para>
 /// ⚠ It cannot see a call made any other way, <c>ILogger.Log(level, …)</c> or a template held in a
 /// variable, nor whether a hole is handed an enum, which a family sink writes quoted. For the library, the
-/// third test here writes every line it can through both formatters and compares them; the demo's lines
-/// only a Serilog sink renders, and <c>DemoActionLogTests</c> reads what those sinks write. The family's
+/// third test here writes every line it can through both formatters and compares them; the demo's and
+/// AgentBaseline's lines only a Serilog sink renders, and <c>DemoActionLogTests</c> and AgentBaseline's
+/// <c>ReviewLogTests</c> read what those sinks write. The family's
 /// CodeQuality rule, Templates' plan 00014's decision 7, reads the syntax and the types; once DiffView takes
 /// the release that brings it, the textual reading has nothing left to say.
 /// </para>
@@ -46,6 +47,7 @@ public sealed partial class LogFormTests
         // A reading that finds nothing passes, so each project that writes lines must be read.
         Assert.Contains(found, f => f.File.StartsWith("DiffView.Avalonia", StringComparison.Ordinal) && f.Template is not null);
         Assert.Contains(found, f => f.File.StartsWith("DiffView.Demo", StringComparison.Ordinal) && f.Template is not null);
+        Assert.Contains(found, f => f.File.StartsWith("AgentBaseline", StringComparison.Ordinal) && f.Template is not null);
 
         string[] faults = [.. found.SelectMany(f => Faults(f).Select(fault => $"{f.File}:{f.Line}: {fault}"))];
         Assert.True(faults.Length == 0, "Templates not in the family's form:\n" + string.Join("\n", faults));

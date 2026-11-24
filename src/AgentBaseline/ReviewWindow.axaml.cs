@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
@@ -62,6 +63,13 @@ namespace Bennewitz.Ninja.AgentBaseline;
 /// accepted. Anything changed in between is asked about again, and a save with nothing stale is made once.
 /// </para>
 /// <para>
+/// ⭐ <b>Every act the operator makes here is a line of the review's log</b>, plan 00037 decision 8: each move, with
+/// the candidate it showed and whether F8 or a button made it; each verb, with the section's heading path and what it
+/// did, a refusal and a caret in no section included; each save's outcome; the theme switch; and the window's size as
+/// it opens and once a resize has rested. <see cref="ReviewLog"/> formats each. A caret's move writes nothing. The
+/// view is handed <see cref="ReviewLogging.Factory"/>, so its panes' clicks and selections land in the same log.
+/// </para>
+/// <para>
 /// <see cref="Startup.Open"/> starts the review the command line names in this window.
 /// </para>
 /// </remarks>
@@ -82,6 +90,9 @@ internal sealed partial class ReviewWindow : Window
     /// <summary>Identifies the <see cref="WrapSectionWalk"/> property.</summary>
     internal static readonly StyledProperty<bool> WrapSectionWalkProperty =
         AvaloniaProperty.Register<ReviewWindow, bool>(nameof(WrapSectionWalk), defaultValue: true);
+
+    /// <summary>How long a resize must rest before the window's new size is written, as the demo's waits.</summary>
+    internal static readonly TimeSpan ResizeRest = TimeSpan.FromMilliseconds(500);
 
     private readonly ReviewCommand[] commands;
     private ReviewSession? session;
@@ -117,20 +128,28 @@ internal sealed partial class ReviewWindow : Window
     /// </summary>
     private bool caretPlaced;
 
+    /// <summary>The resize waiting to rest, or <see langword="null"/> while none is.</summary>
+    private ITimer? resizing;
+
+    /// <summary>The size and scaling last written, so a layout that moved nothing writes nothing.</summary>
+    private (int Width, int Height, double Scaling)? sizeWritten;
+
     /// <summary>Builds the window with no review in it; <see cref="Review"/> starts one.</summary>
     public ReviewWindow()
     {
         InitializeComponent();
 
-        ReviewCommand next = new(() => Move(forward: true), HasReview);
-        ReviewCommand previous = new(() => Move(forward: false), HasReview);
-        ReviewCommand nextSection = new(() => WalkSections(forward: true), HasReview);
-        ReviewCommand previousSection = new(() => WalkSections(forward: false), HasReview);
-        ReviewCommand take = new(OnTake, HasReview);
-        ReviewCommand leave = new(OnLeave, HasReview);
-        ReviewCommand defer = new(OnDefer, HasReview);
-        ReviewCommand drop = new(OnDrop, HasReview);
-        ReviewCommand save = new(OnSave, HasReview);
+        // A move knows what ran it: a key binding hands its command the keyboard as its parameter, and a button hands
+        // none (ReviewCommand).
+        ReviewCommand next = new(source => Move(forward: true, source), HasReview);
+        ReviewCommand previous = new(source => Move(forward: false, source), HasReview);
+        ReviewCommand nextSection = new(_ => WalkSections(forward: true), HasReview);
+        ReviewCommand previousSection = new(_ => WalkSections(forward: false), HasReview);
+        ReviewCommand take = new(_ => OnTake(), HasReview);
+        ReviewCommand leave = new(_ => OnLeave(), HasReview);
+        ReviewCommand defer = new(_ => OnDefer(), HasReview);
+        ReviewCommand drop = new(_ => OnDrop(), HasReview);
+        ReviewCommand save = new(_ => OnSave(), HasReview);
         commands = [next, previous, nextSection, previousSection, take, leave, defer, drop, save];
 
         NextButton.Command = next;
@@ -143,8 +162,8 @@ internal sealed partial class ReviewWindow : Window
         DropButton.Command = drop;
         SaveButton.Command = save;
 
-        KeyBindings.Add(new KeyBinding { Gesture = NextGesture, Command = next });
-        KeyBindings.Add(new KeyBinding { Gesture = PreviousGesture, Command = previous });
+        KeyBindings.Add(new KeyBinding { Gesture = NextGesture, Command = next, CommandParameter = ReviewLog.Keyboard });
+        KeyBindings.Add(new KeyBinding { Gesture = PreviousGesture, Command = previous, CommandParameter = ReviewLog.Keyboard });
         KeyBindings.Add(new KeyBinding { Gesture = NextSectionGesture, Command = nextSection });
         KeyBindings.Add(new KeyBinding { Gesture = PreviousSectionGesture, Command = previousSection });
 
@@ -154,33 +173,14 @@ internal sealed partial class ReviewWindow : Window
 
         ChooseSavePath = ChooseInDialogAsync;
         View.TemplateApplied += OnViewTemplateApplied;
+
+        // Plan 00037 decision 8: the view writes its panes' acts into the review's log, raised to the level the log
+        // keeps, and the window writes its size as it opens and once a resize has rested.
+        View.LoggerFactory = ReviewLogging.Factory;
+        Opened += (_, _) => WriteSize();
+        ScalingChanged += (_, _) => ScheduleSize();
+        Closed += (_, _) => resizing?.Dispose();
     }
-
-    /// <summary>
-    /// Switches the whole application to the theme <see cref="ThemeButton"/> names, so the window's chrome and the view's
-    /// tokens move together. Until the first click the application's requested theme is its default, which follows the
-    /// system's; a click sets one, and the system is followed no longer.
-    /// </summary>
-    /// <remarks>
-    /// Brian's of 2026-11-16, in the shape of ClaudeForge's theme button, which AppKit was asked the same day to publish
-    /// for every app; this gives way to that one once it is out.
-    /// </remarks>
-    private void OnThemeButtonClick(object? sender, RoutedEventArgs e)
-    {
-        if (Application.Current is { } app)
-        {
-            app.RequestedThemeVariant = ActualThemeVariant == ThemeVariant.Dark ? ThemeVariant.Light : ThemeVariant.Dark;
-        }
-    }
-
-    private void OnActualThemeVariantChanged(object? sender, EventArgs e) => ShowThemeLabel();
-
-    /// <summary>
-    /// Labels <see cref="ThemeButton"/> with the theme a click switches to, never the one shown: a switch labelled with
-    /// the theme on screen reads as the other one the moment it is used, which is what Brian found of its first cut.
-    /// </summary>
-    private void ShowThemeLabel() =>
-        ThemeButton.Content = ActualThemeVariant == ThemeVariant.Dark ? "☀ Light" : "☾ Dark";
 
     /// <summary>
     /// Asks the operator for the baseline's path, or answers <see langword="null"/> when they choose none —
@@ -227,9 +227,48 @@ internal sealed partial class ReviewWindow : Window
         return session;
     }
 
+    /// <inheritdoc/>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        // A resize is written once it rests, and the layout that opens the window is not a resize.
+        if (change.Property == ClientSizeProperty && IsVisible)
+        {
+            ScheduleSize();
+        }
+    }
+
+    /// <summary>
+    /// Switches the whole application to the theme <see cref="ThemeButton"/> names, so the window's chrome and the view's
+    /// tokens move together. Until the first click the application's requested theme is its default, which follows the
+    /// system's; a click sets one, and the system is followed no longer.
+    /// </summary>
+    /// <remarks>
+    /// Brian's of 2026-11-16, in the shape of ClaudeForge's theme button, which AppKit was asked the same day to publish
+    /// for every app; this gives way to that one once it is out.
+    /// </remarks>
+    private void OnThemeButtonClick(object? sender, RoutedEventArgs e)
+    {
+        if (Application.Current is { } app)
+        {
+            app.RequestedThemeVariant = ActualThemeVariant == ThemeVariant.Dark ? ThemeVariant.Light : ThemeVariant.Dark;
+            ReviewLog.Theme(ReviewLogging.Review, app.RequestedThemeVariant == ThemeVariant.Dark ? "dark" : "light");
+        }
+    }
+
+    private void OnActualThemeVariantChanged(object? sender, EventArgs e) => ShowThemeLabel();
+
+    /// <summary>
+    /// Labels <see cref="ThemeButton"/> with the theme a click switches to, never the one shown: a switch labelled with
+    /// the theme on screen reads as the other one the moment it is used, which is what Brian found of its first cut.
+    /// </summary>
+    private void ShowThemeLabel() =>
+        ThemeButton.Content = ActualThemeVariant == ThemeVariant.Dark ? "☀ Light" : "☾ Dark";
+
     private bool HasReview() => session is not null;
 
-    private void Move(bool forward)
+    private void Move(bool forward, string source)
     {
         ReviewSession review = session!;
         if (forward ? review.Next() : review.Previous())
@@ -242,6 +281,7 @@ internal sealed partial class ReviewWindow : Window
             leftSectionSaid = null;
             ShowPosition();
             Say(string.Empty);
+            ReviewLog.Moved(ReviewLogging.Review, review, forward, moved: true, source);
 
             // The section walk counts from the top of the candidate now shown until a caret moves on it, and the
             // reset of the right's caret that showing it made is not such a move.
@@ -249,6 +289,7 @@ internal sealed partial class ReviewWindow : Window
             return;
         }
 
+        ReviewLog.Moved(ReviewLogging.Review, review, forward, moved: false, source);
         Say($"\"{review.Current.Candidate.Label}\" is the {(forward ? "last" : "first")} candidate, so there is no {(forward ? "next" : "previous")} one.");
     }
 
@@ -331,16 +372,24 @@ internal sealed partial class ReviewWindow : Window
         ReviewSession review = session!;
         if (CandidateSectionAtCaret(review, "take") is not { } section)
         {
+            ReviewLog.NoSection(ReviewLogging.Review, ReviewVerb.Take);
             return;
         }
 
         string from = review.Current.Candidate.Label;
-        Decide(() => review.Take(section) switch
-        {
-            TakeResult.Unchanged => $"Nothing changed: {MarkdownOutline.Spoken(section.HeadingPath)} from \"{from}\" is already the baseline's version.",
-            TakeResult.Inserted => $"Took {MarkdownOutline.Spoken(section.HeadingPath)} from \"{from}\", new to the baseline.",
-            _ => $"Took {MarkdownOutline.Spoken(section.HeadingPath)} from \"{from}\" in place of the baseline's version.",
-        });
+        Decide(
+            () =>
+            {
+                TakeResult result = review.Take(section);
+                ReviewLog.Took(ReviewLogging.Review, section.HeadingPath, from, result);
+                return result switch
+                {
+                    TakeResult.Unchanged => $"Nothing changed: {MarkdownOutline.Spoken(section.HeadingPath)} from \"{from}\" is already the baseline's version.",
+                    TakeResult.Inserted => $"Took {MarkdownOutline.Spoken(section.HeadingPath)} from \"{from}\", new to the baseline.",
+                    _ => $"Took {MarkdownOutline.Spoken(section.HeadingPath)} from \"{from}\" in place of the baseline's version.",
+                };
+            },
+            reason => ReviewLog.Refused(ReviewLogging.Review, ReviewVerb.Take, section.HeadingPath, from, reason));
     }
 
     private void OnLeave()
@@ -348,14 +397,19 @@ internal sealed partial class ReviewWindow : Window
         ReviewSession review = session!;
         if (CandidateSectionAtCaret(review, "leave") is not { } section)
         {
+            ReviewLog.NoSection(ReviewLogging.Review, ReviewVerb.Leave);
             return;
         }
 
-        Decide(() =>
-        {
-            review.Leave(section);
-            return $"Left {MarkdownOutline.Spoken(section.HeadingPath)} from \"{review.Current.Candidate.Label}\" out of the baseline.";
-        });
+        string from = review.Current.Candidate.Label;
+        Decide(
+            () =>
+            {
+                review.Leave(section);
+                ReviewLog.Left(ReviewLogging.Review, section.HeadingPath, from);
+                return $"Left {MarkdownOutline.Spoken(section.HeadingPath)} from \"{review.Current.Candidate.Label}\" out of the baseline.";
+            },
+            reason => ReviewLog.Refused(ReviewLogging.Review, ReviewVerb.Leave, section.HeadingPath, from, reason));
     }
 
     private void OnDefer()
@@ -363,14 +417,19 @@ internal sealed partial class ReviewWindow : Window
         ReviewSession review = session!;
         if (CandidateSectionAtCaret(review, "defer") is not { } section)
         {
+            ReviewLog.NoSection(ReviewLogging.Review, ReviewVerb.Defer);
             return;
         }
 
-        Decide(() =>
-        {
-            review.Defer(section);
-            return $"Put {MarkdownOutline.Spoken(section.HeadingPath)} from \"{review.Current.Candidate.Label}\" off for this session.";
-        });
+        string from = review.Current.Candidate.Label;
+        Decide(
+            () =>
+            {
+                review.Defer(section);
+                ReviewLog.Deferred(ReviewLogging.Review, section.HeadingPath, from);
+                return $"Put {MarkdownOutline.Spoken(section.HeadingPath)} from \"{review.Current.Candidate.Label}\" off for this session.";
+            },
+            reason => ReviewLog.Refused(ReviewLogging.Review, ReviewVerb.Defer, section.HeadingPath, from, reason));
     }
 
     private void OnDrop()
@@ -378,15 +437,19 @@ internal sealed partial class ReviewWindow : Window
         ReviewSession review = session!;
         if (review.AccumulatorSectionAt(CaretLine(SideBySideDiffView.LeftPanePart))?.HeadingPath is not { } path)
         {
+            ReviewLog.NoSection(ReviewLogging.Review, ReviewVerb.Drop);
             Say("Nothing to drop: the caret in the left pane is above its first heading, in no section.");
             return;
         }
 
-        Decide(() =>
-        {
-            review.Drop(path);
-            return $"Dropped {MarkdownOutline.Spoken(path)} from the baseline.";
-        });
+        Decide(
+            () =>
+            {
+                review.Drop(path);
+                ReviewLog.Dropped(ReviewLogging.Review, path);
+                return $"Dropped {MarkdownOutline.Spoken(path)} from the baseline.";
+            },
+            reason => ReviewLog.Refused(ReviewLogging.Review, ReviewVerb.Drop, path, candidate: null, reason));
     }
 
     private async void OnSave()
@@ -407,6 +470,7 @@ internal sealed partial class ReviewWindow : Window
         if (stale.Count > 0 && !acknowledged)
         {
             warned = (stale, accumulator);
+            ReviewLog.SaveWarned(ReviewLogging.Review, stale.Count);
             Say($"Not saved yet: the baseline changed after these were reviewed, where each carries its own version — {stale.Spoken()}. "
                 + "Save again to accept that, or review them first.");
             return;
@@ -419,12 +483,14 @@ internal sealed partial class ReviewWindow : Window
         }
         catch (Exception ex) when (ex is InvalidOperationException or PlatformNotSupportedException)
         {
+            ReviewLog.SaveNoDialog(ReviewLogging.Review, ex);
             Say("Not saved: there is no file dialog here.");
             return;
         }
 
         if (path is null)
         {
+            ReviewLog.SaveCancelled(ReviewLogging.Review);
             Say("Not saved: no file was chosen.");
             return;
         }
@@ -433,11 +499,21 @@ internal sealed partial class ReviewWindow : Window
         {
             SavedBaseline saved = BaselineOutput.Write(review, path, stale);
             warned = null;
+            ReviewLog.Saved(ReviewLogging.Review, saved.BaselinePath, stale.Count);
             Say($"Saved the baseline to {saved.BaselinePath}, its provenance to {saved.ReportPath}, and its decisions to {saved.DecisionsPath}."
                 + (stale.Count > 0 ? " Its provenance lists the staleness accepted." : string.Empty));
         }
         catch (Exception ex) when (ex is SaveRefusedException or IOException or UnauthorizedAccessException)
         {
+            if (ex is SaveRefusedException)
+            {
+                ReviewLog.SaveRefused(ReviewLogging.Review, ex.Message);
+            }
+            else
+            {
+                ReviewLog.SaveFailed(ReviewLogging.Review, ex);
+            }
+
             Say($"Not saved: {ex.Message}");
         }
     }
@@ -454,8 +530,11 @@ internal sealed partial class ReviewWindow : Window
         return file?.TryGetLocalPath();
     }
 
-    /// <summary>Runs a decision and says what it did, or says the refusal that stopped it.</summary>
-    private void Decide(Func<string> decision)
+    /// <summary>
+    /// Runs a decision and says what it did, or says the refusal that stopped it and hands the refusal's words to
+    /// <paramref name="refusal"/>, which writes it to the review's log; a decision that runs writes its own line.
+    /// </summary>
+    private void Decide(Func<string> decision, Action<string> refusal)
     {
         try
         {
@@ -463,6 +542,7 @@ internal sealed partial class ReviewWindow : Window
         }
         catch (DecisionRefusedException refused)
         {
+            refusal(refused.Message);
             Say($"Not done: {refused.Message}");
         }
     }
@@ -602,8 +682,44 @@ internal sealed partial class ReviewWindow : Window
 
     private void Say(string outcome) => OutcomeText.Text = outcome;
 
-    /// <summary>The window's own command type; the library's is internal, as a host's would be its own.</summary>
-    private sealed class ReviewCommand(Action execute, Func<bool> canExecute) : ICommand
+    /// <summary>Waits for a resize to rest, on the view's clock — the system's here, a test's hand-advanced one under test.</summary>
+    private void ScheduleSize()
+    {
+        resizing?.Dispose();
+        resizing = View.TimeProvider.CreateTimer(
+            _ => Dispatcher.UIThread.Post(() =>
+            {
+                resizing?.Dispose();
+                resizing = null;
+                WriteSize();
+            }),
+            state: null,
+            ResizeRest,
+            Timeout.InfiniteTimeSpan);
+    }
+
+    /// <summary>Writes the window's size and scaling, when they differ from the last written.</summary>
+    private void WriteSize()
+    {
+        (int Width, int Height, double Scaling) now = (
+            (int)Math.Round(ClientSize.Width),
+            (int)Math.Round(ClientSize.Height),
+            RenderScaling);
+        if (now == sizeWritten)
+        {
+            return;
+        }
+
+        sizeWritten = now;
+        ReviewLog.WindowSize(ReviewLogging.Review, now.Width, now.Height, now.Scaling);
+    }
+
+    /// <summary>
+    /// The window's own command type; the library's is internal, as a host's would be its own. A key binding hands
+    /// its command <see cref="ReviewLog.Keyboard"/> as its parameter and a button hands none, so the command knows
+    /// what ran it.
+    /// </summary>
+    private sealed class ReviewCommand(Action<string> execute, Func<bool> canExecute) : ICommand
     {
         public event EventHandler? CanExecuteChanged;
 
@@ -613,7 +729,7 @@ internal sealed partial class ReviewWindow : Window
         {
             if (canExecute())
             {
-                execute();
+                execute(parameter as string ?? ReviewLog.Button);
             }
         }
 
