@@ -169,6 +169,36 @@ public sealed partial class LogFormTests
         yield return (nameof(DiffViewLog.PaneSelection), l => DiffViewLog.PaneSelection(l, DiffSide.Left, text, beside, 23));
         yield return (nameof(DiffViewLog.PaneSelection), l => DiffViewLog.PaneSelection(l, null, left, right, 42));
         yield return (nameof(DiffViewLog.FoldOpened), l => DiffViewLog.FoldOpened(l, 11, 9));
+
+        // Plan 00037 step 4's acts, every branch of each.
+        DiffViewLog.CommandSubject selected = DiffViewLog.CommandSubject.Selection(DiffSide.Left, new LineRange(8, 3));
+        DiffViewLog.CommandSubject block = DiffViewLog.CommandSubject.OfBlock(2);
+        DiffViewLog.CommandSubject none = DiffViewLog.CommandSubject.None;
+        yield return (nameof(DiffViewLog.Command), l => DiffViewLog.Command(l, nameof(DiffCommand.CopyToRight), DiffViewLog.Keyboard, selected));
+        yield return (nameof(DiffViewLog.Command), l => DiffViewLog.Command(l, nameof(DiffCommand.CopyBlockToLeft), DiffViewLog.Keyboard, block));
+        yield return (nameof(DiffViewLog.Command), l => DiffViewLog.Command(l, "Retry", DiffViewLog.Button, none));
+        yield return (nameof(DiffViewLog.MenuChoice), l => DiffViewLog.MenuChoice(l, null, "A host's entry", "left pane", none));
+        yield return (nameof(DiffViewLog.MenuChoice), l => DiffViewLog.MenuChoice(l, nameof(DiffCommand.CopyToRight), null, "left pane", selected));
+        yield return (nameof(DiffViewLog.MenuChoice), l => DiffViewLog.MenuChoice(l, nameof(DiffCommand.GoToChange), null, "connector", block));
+        yield return (nameof(DiffViewLog.MenuChoice), l => DiffViewLog.MenuChoice(l, "Save", null, "left header", none));
+        yield return (nameof(DiffViewLog.CommandRan), l => DiffViewLog.CommandRan(l, DiffCommand.PreviousChange, 1, 4, -1, 0));
+        yield return (nameof(DiffViewLog.CommandRan), l => DiffViewLog.CommandRan(l, DiffCommand.FindPrevious, 1, 4, 2, 7));
+        yield return (nameof(DiffViewLog.CommandRan), l => DiffViewLog.CommandRan(l, DiffCommand.SwitchPane, 1, 4, 2, 7));
+        yield return (nameof(DiffViewLog.Landed), l => DiffViewLog.Landed(l, -1, 4));
+        yield return (nameof(DiffViewLog.Landed), l => DiffViewLog.Landed(l, 3, 4));
+        yield return (nameof(DiffViewLog.FindLanded), l => DiffViewLog.FindLanded(l, -1, 0));
+        yield return (nameof(DiffViewLog.FindLanded), l => DiffViewLog.FindLanded(l, 6, 7));
+        yield return (nameof(DiffViewLog.FindQueryRested), l => DiffViewLog.FindQueryRested(l, 4));
+        yield return (nameof(DiffViewLog.FindOptionsChosen), l => DiffViewLog.FindOptionsChosen(l, new FindOptions { MatchCase = true, Scope = FindScope.Left }));
+        yield return (nameof(DiffViewLog.PaneCopy), l => DiffViewLog.PaneCopy(l, DiffSide.Left, block));
+        yield return (nameof(DiffViewLog.PaneCopy), l => DiffViewLog.PaneCopy(l, DiffSide.Right, selected));
+        yield return (nameof(DiffViewLog.PaneCopy), l => DiffViewLog.PaneCopy(l, DiffSide.Left, none));
+        yield return (nameof(DiffViewLog.PaneEdited), l => DiffViewLog.PaneEdited(l, DiffSide.Left, 3, 5, 1, 0));
+        yield return (nameof(DiffViewLog.PaneSaved), l => DiffViewLog.PaneSaved(l, DiffSide.Right, SaveOutcome.ChangedOnDisk));
+        yield return (nameof(DiffViewLog.ConnectorClick), l => DiffViewLog.ConnectorClick(l, 2));
+        yield return (nameof(DiffViewLog.ConnectorDrag), l => DiffViewLog.ConnectorDrag(l, 0.625));
+        yield return (nameof(DiffViewLog.MapClick), l => DiffViewLog.MapClick(l, 11));
+        yield return (nameof(DiffViewLog.MapDrag), l => DiffViewLog.MapDrag(l, 40));
     }
 
     /// <summary>What the reading found at one call: its template, or why it could not read one.</summary>

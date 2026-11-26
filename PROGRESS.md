@@ -2019,6 +2019,24 @@ wording.
     logs yet, being on their own branch: whichever of the two branches lands second writes their lines. Steps 4 to 6
     follow: the library's acts, the demo's share and the record.
 
+    ✅ **Steps 4 and 5 done 2026-11-26: the library writes every act on its own surfaces, and the demo only its own.**
+    At `Debug` under the interaction category, beside the panes' clicks, selections and folds: a command from the key
+    map, a choice from one of its menus, the find bar's acts with the query as its length, a copy arrow's copy, a side's
+    edits once they rest, what a save chosen from a menu came to, the connector's and the map's clicks and drags, the
+    banner's and the strip's buttons, and where each navigation landed. Each is written by the surface it was made on,
+    so a verb a host runs from a button of its own writes nothing, and an edit or a query still resting is written
+    ahead of any other act's line, so the log keeps the order things were done in. The demo's `ActionLog` writes only
+    the machine, the window and its menu bar now; its chords, landings, menus' choices, copies and edits come from the
+    library in the shapes it had given them. The two steps are one change, neither being green alone.
+    `InteractionLogTests` and `DemoActionLogTests` read every line, the unified view's own handlers' among them, a host
+    at `Information` is told none and the sentinel reaches none. `Mutations/interaction-log.json` and
+    `Mutations/demo-action-log.json` prove them able to fail, and with `log-form.json` and `view-emphasis.json` the
+    four sets the change owes ran 76 mutations as declared in four worktrees, each of their 43 tests killed by one,
+    once two mutations the compiler had refused were re-pointed. The suite ran 1097 of 1097 on Windows, `Passed!`,
+    which `catch-crash` judged healthy.
+    `DECISIONS.md`, *The library writes every act on its own surfaces*. ⚠ Item 50's section buttons are still acts
+    nothing logs, on their own branch. Step 6 follows: the record and the pass through the tool.
+
 50. **Two buttons walk the sections that differ — Brian, 2026-11-19.** Looking at JanusHalo's `CLAUDE.md` against the
     JANUSSER6 seed in the review window, finding each section's mark meant scrolling and clicking, and the drag that
     did it was item 48's crash. Plan 00038, approved the same day once his `/choices` had settled it: *Previous
@@ -2050,7 +2068,7 @@ same day, items 39, 26 and 40 landed as PRs #55, #56 and #57 on 2026-11-12, item
 2026-11-16 and item 46 as PR #59 the same day, item 48 landed as PR #60 on 2026-11-23 and item 41 as PR #61 on
 2026-11-24, item 50 lands with its pull request, PR #62, item 42 follows it, items 43 and 47 wait for DiffView's next
 `repo-conventions` sync, item 44 for AppKit's package, item 45 for the ClaudeForge session's verdict, and item 49, plan
-00037, is under way on its branch, its steps 1 to 3 done. **Every other open item was
+00037, is under way on its branch, its steps 1 to 5 done. **Every other open item was
 scheduled by Brian on 2026-10-30**: item 24 conforms on its branch, `apply` and the new required check left to Brian, and item
 14 follows it; items 19, 20 and 21 are done together on `chore/the-small-items`, stacked on it, with item
 19's attended run at 200% made on 2026-11-06; and item 23's brief went to the Inspections repository. Item 25 came the

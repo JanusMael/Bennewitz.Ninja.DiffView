@@ -302,6 +302,7 @@ public class InlineDiffView : TemplatedControl
     private CancellationTokenSource? _findCts;
     private ITimer? _findTimer;
     private bool _syncingFindBar;
+    private readonly RestingLine _queryLine = new();
 
     private DiffPanePresenter? _pane;
     private DiffPaneHeader? _leftHeader;
@@ -346,7 +347,7 @@ public class InlineDiffView : TemplatedControl
         // The same map and the same binder as the side-by-side view, with a smaller default:
         // there is one pane to switch to and no other side to copy to. Escape and F3 execute only
         // while the find bar is open, and a binding that does not execute leaves the key unhandled.
-        _bindings = new DiffKeyBindings(this, CommandOrNull);
+        _bindings = new DiffKeyBindings(this, CommandOrNull, BeforeKeyCommand, AfterCommand);
         KeyMap = DiffKeyMap.UnifiedDefault();
 
         RefreshStrings();
@@ -896,7 +897,9 @@ public class InlineDiffView : TemplatedControl
                 e.Pointer,
                 PaneContextMenu,
                 () => MenuItemsFor(e.Context),
-                items => RaisePaneMenuOpening(e.Context, items));
+                items => RaisePaneMenuOpening(e.Context, items),
+                item => BeforeMenuChoice(e.Context, item),
+                AfterMenuChoice);
             e.Opened = LastMenu is not null;
         }
     }
@@ -1834,6 +1837,7 @@ public class InlineDiffView : TemplatedControl
 
     private void OnDismissRequested(object? sender, EventArgs e)
     {
+        DiffViewLog.Command(_interactionLogger, "Dismiss", DiffViewLog.Button, DiffViewLog.CommandSubject.None);
         Status.Dismiss();
     }
 
@@ -1842,14 +1846,65 @@ public class InlineDiffView : TemplatedControl
         switch (BannerKind)
         {
             case DiffBannerKind.Error:
+                DiffViewLog.Command(_interactionLogger, "Retry", DiffViewLog.Button, DiffViewLog.CommandSubject.None);
                 Retry();
                 break;
             case DiffBannerKind.TooDifferentToAlign:
+                DiffViewLog.Command(_interactionLogger, "ForceAlign", DiffViewLog.Button, DiffViewLog.CommandSubject.None);
                 ForceAlign();
                 break;
             default:
                 break;
         }
+    }
+
+    // ── What the reader did ────────────────────────────────────────────────────────────────
+
+    // Plan 00037's decision 6, as the side-by-side view has it: every act on this view's own surfaces is
+    // written by the surface it was made on, at Debug under the interaction category. This view has no
+    // copy, no edit and no save, so its acts are its keys, its menu's entries and its find bar's.
+
+    /// <summary>A key binding is about to run <paramref name="command"/>. No verb of this view's acts on a selection or a block.</summary>
+    private void BeforeKeyCommand(DiffCommand command)
+    {
+        _queryLine.Flush();
+        DiffViewLog.Command(_interactionLogger, command.ToString(), DiffViewLog.Keyboard, DiffViewLog.CommandSubject.None);
+    }
+
+    /// <summary>A command has run, from a key, the menu or the find bar: where it left the view, where that is something to say.</summary>
+    private void AfterCommand(DiffCommand command)
+    {
+        DiffViewLog.CommandRan(_interactionLogger, command, CurrentChangeIndex, ChangeCount, CurrentFindMatchIndex, FindResult?.Matches.Count ?? 0);
+    }
+
+    /// <summary>An entry of the pane's menu, or of one of its gutters', is about to run.</summary>
+    private void BeforeMenuChoice(DiffPaneContext context, DiffMenuItem item)
+    {
+        _queryLine.Flush();
+        DiffViewLog.MenuChoice(
+            _interactionLogger,
+            item.Verb?.ToString() ?? item.AutomationId,
+            item.Header,
+            DiffViewLog.MenuName(context),
+            DiffViewLog.CommandSubject.OfMenuEntry(context, item.Verb, CurrentChangeIndex));
+    }
+
+    /// <summary>A menu's entry has run.</summary>
+    private void AfterMenuChoice(DiffMenuItem item)
+    {
+        if (item.Verb is { } verb)
+        {
+            AfterCommand(verb);
+        }
+    }
+
+    /// <summary>A step through the matches from the find bar: its button, or Enter in its query box.</summary>
+    private void StepFind(DiffCommand command, Action step)
+    {
+        _queryLine.Flush();
+        DiffViewLog.Command(_interactionLogger, command.ToString(), _findBar?.RequestSource ?? DiffViewLog.Button, DiffViewLog.CommandSubject.None);
+        step();
+        AfterCommand(command);
     }
 
     // ── The pane ───────────────────────────────────────────────────────────────────────────
@@ -2503,6 +2558,9 @@ public class InlineDiffView : TemplatedControl
         }
 
         FindQuery = bar.Query;
+
+        // Typed, so it is the reader's; a query a host or Ctrl+F's selection set arrives syncing, above.
+        _queryLine.Arm(TimeProvider, SideBySideDiffView.ActRest, () => DiffViewLog.FindQueryRested(_interactionLogger, FindQuery.Length));
     }
 
     private void OnFindBarOptionsChanged(object? sender, EventArgs e)
@@ -2512,6 +2570,7 @@ public class InlineDiffView : TemplatedControl
             return;
         }
 
+        _queryLine.Flush();
         FindOptions = FindOptions with
         {
             MatchCase = bar.MatchCase,
@@ -2519,20 +2578,23 @@ public class InlineDiffView : TemplatedControl
             UseRegex = bar.UseRegex,
             ChangedRowsOnly = bar.ChangedRowsOnly,
         };
+        DiffViewLog.FindOptionsChosen(_interactionLogger, FindOptions);
     }
 
     private void OnFindBarNextRequested(object? sender, EventArgs e)
     {
-        FindNext();
+        StepFind(DiffCommand.FindNext, FindNext);
     }
 
     private void OnFindBarPreviousRequested(object? sender, EventArgs e)
     {
-        FindPrevious();
+        StepFind(DiffCommand.FindPrevious, FindPrevious);
     }
 
     private void OnFindBarCloseRequested(object? sender, EventArgs e)
     {
+        _queryLine.Flush();
+        DiffViewLog.Command(_interactionLogger, nameof(DiffCommand.CloseFind), DiffViewLog.Button, DiffViewLog.CommandSubject.None);
         CloseFind();
     }
 

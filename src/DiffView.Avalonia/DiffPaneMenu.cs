@@ -31,6 +31,12 @@ internal static class DiffPaneMenu
     /// <returns>The menu that was opened, or <c>null</c> when none was — cancelled, or empty.</returns>
     /// <remarks>
     /// <para>
+    /// <paramref name="chosen"/> and <paramref name="done"/> are told of each entry the reader picks,
+    /// before and after it runs, which is where the view writes the choice and what came of it. They are
+    /// wired when the menu is built, after <paramref name="opening"/> has amended the list, so a host's own
+    /// entry is written too; a replacement menu is the host's, and nothing of it is wired.
+    /// </para>
+    /// <para>
     /// <paramref name="owner"/> is whichever control was right-clicked — a pane, and since plan
     /// 00012 the connector gutter, the overview map or a header. The menu is placed against it
     /// and opened on it, so a menu about the map does not anchor itself to a pane the pointer was
@@ -55,11 +61,13 @@ internal static class DiffPaneMenu
         Point? pointer,
         ContextMenu? replacement,
         Func<List<DiffMenuItem>> defaults,
-        Func<IList<DiffMenuItem>, bool> opening)
+        Func<IList<DiffMenuItem>, bool> opening,
+        Action<DiffMenuItem>? chosen = null,
+        Action<DiffMenuItem>? done = null)
     {
         if (replacement is not null)
         {
-            return Show(owner, context, replacement, [], pointer);
+            return Show(owner, context, replacement, [], pointer, chosen: null, done: null);
         }
 
         List<DiffMenuItem> items = defaults();
@@ -68,7 +76,7 @@ internal static class DiffPaneMenu
             return null;
         }
 
-        return Show(owner, context, null, items, pointer);
+        return Show(owner, context, null, items, pointer, chosen, done);
     }
 
     /// <summary>
@@ -82,7 +90,9 @@ internal static class DiffPaneMenu
         object context,
         ContextMenu? replacement,
         IList<DiffMenuItem> items,
-        Point? pointer)
+        Point? pointer,
+        Action<DiffMenuItem>? chosen,
+        Action<DiffMenuItem>? done)
     {
         ContextMenu? menu = replacement;
         if (menu is null)
@@ -95,7 +105,7 @@ internal static class DiffPaneMenu
             menu = new ContextMenu();
             foreach (DiffMenuItem item in items)
             {
-                menu.Items.Add(Build(item));
+                menu.Items.Add(Build(item, chosen, done));
             }
         }
 
@@ -249,7 +259,7 @@ internal static class DiffPaneMenu
         return origin is { } point ? new Rect(point, scrolled.Size) : new Rect(default, new Size(1, 1));
     }
 
-    private static object Build(DiffMenuItem item)
+    private static object Build(DiffMenuItem item, Action<DiffMenuItem>? chosen, Action<DiffMenuItem>? done)
     {
         if (item.IsSeparator)
         {
@@ -273,7 +283,11 @@ internal static class DiffPaneMenu
         // command's own `CanExecute` would then argue with.
         if (item.IsEnabled)
         {
-            menuItem.Command = item.Command;
+            // Wrapped here, as the menu is built, and nowhere earlier: a host amending the list may
+            // replace an entry's command, and its own entries arrive after the defaults are made.
+            menuItem.Command = item.Command is { } command && chosen is not null
+                ? new LoggedCommand(command, () => chosen(item), done is null ? null : () => done(item))
+                : item.Command;
             menuItem.CommandParameter = item.CommandParameter;
         }
         else
@@ -292,7 +306,7 @@ internal static class DiffPaneMenu
 
         foreach (DiffMenuItem child in item.Items)
         {
-            menuItem.Items.Add(Build(child));
+            menuItem.Items.Add(Build(child, chosen, done));
         }
 
         return menuItem;

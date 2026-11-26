@@ -23,9 +23,10 @@ using MelLogLevel = Microsoft.Extensions.Logging.LogLevel;
 namespace Bennewitz.Ninja.DiffView.Tests;
 
 /// <summary>
-/// Plan 00029 phase 2: the demo writes what its user did to its own log, at the <c>Information</c> it
-/// keeps — the machine, the window, the menu, the commands, the copies and the edits — and raises the
-/// library's interaction lines to that level, so that a bug found by hand reads back from the log.
+/// Plan 00029 phase 2, as plan 00037 left it: the demo's log says what its user did, at the
+/// <c>Information</c> it keeps, each act once. The demo writes its own — the machine, the window, its
+/// menu bar — and raises the library's interaction lines to that level, which since plan 00037 carry
+/// every act on the views' own surfaces: the commands, the menus' choices, the copies, the edits.
 /// </summary>
 /// <remarks>
 /// The real demo window, driven headlessly, writing to the demo's real log: <see cref="Log.Logger"/>,
@@ -279,17 +280,19 @@ public sealed class DemoActionLogTests
             left.TextArea.Focus();
             SelectLines(left, 9, 11);
 
-            // Each choice from a menu of its own, as a pointer would make it.
-            Run(PaneMenu(window, left), DiffCommand.CopyToRight);
-            Run(PaneMenu(window, left), DiffCommand.NextChange);
-            Run(PaneMenu(window, left), "What did I click?");
-            Run(HeaderMenu(window), "What did I click?");
+            // Each choice from a menu of its own, picked from the menu the view opened: the demo's own
+            // entries are written by the library too, because it wraps an entry as the menu is built,
+            // after every handler of the opening event has had its say.
+            Pick(window.Diff, left, DiffCommand.CopyToRight.ToString());
+            Pick(window.Diff, left, DiffCommand.NextChange.ToString());
+            Pick(window.Diff, left, header: "What did I click?");
+            Pick(window.Diff, window.Diff.LeftHeader ?? throw new InvalidOperationException("The template has not applied."), header: "What did I click?");
 
-            // The unified view's pane menu is watched too.
+            // The unified view's pane menu writes its choices too.
             Choose(window, window.UnifiedView);
             await SettleAsync(window);
             DiffPanePresenter unified = window.Unified.Pane ?? throw new InvalidOperationException("The template has not applied.");
-            Run(PaneMenu(window, unified), DiffCommand.NextChange);
+            Pick(window.Unified, unified, DiffCommand.NextChange.ToString());
 
             Assert.Equal(
                 [
@@ -307,32 +310,6 @@ public sealed class DemoActionLogTests
         }
 
         TestLogSink.AssertNoWarnings(LogArea.Binding);
-    }
-
-    [Fact]
-    public void A_menu_is_named_by_the_surface_it_opened_on_and_the_side_it_belongs_to()
-    {
-        static DiffPaneContext On(DiffPaneRegion region, DiffSide? side, bool unified = false) =>
-            new(region, side, LineNumber: 1, SourceSide: side, SourceLine: 1, Row: 0, Block: null, DiffLineKind.Unchanged,
-                SelectedLines: null, IsUnified: unified, IsReadOnly: true);
-
-        Assert.Equal(
-            [
-                "left pane", "right number margin", "left change markers", "connector", "right overview map",
-                "overview map", "unified pane", "unified number margin",
-            ],
-            [
-                ActionLog.MenuName(On(DiffPaneRegion.Text, DiffSide.Left)),
-                ActionLog.MenuName(On(DiffPaneRegion.LineNumberMargin, DiffSide.Right)),
-                ActionLog.MenuName(On(DiffPaneRegion.ChangeMarkerMargin, DiffSide.Left)),
-                ActionLog.MenuName(On(DiffPaneRegion.ConnectorGutter, side: null)),
-                ActionLog.MenuName(On(DiffPaneRegion.OverviewMap, DiffSide.Right)),
-
-                // The map's marker column, between its two lanes, belongs to neither side.
-                ActionLog.MenuName(On(DiffPaneRegion.OverviewMap, side: null)),
-                ActionLog.MenuName(On(DiffPaneRegion.Text, side: null, unified: true)),
-                ActionLog.MenuName(On(DiffPaneRegion.LineNumberMargin, side: null, unified: true)),
-            ]);
     }
 
     [AvaloniaFact]
@@ -398,7 +375,7 @@ public sealed class DemoActionLogTests
             }
 
             Layout();
-            await RestAsync(window, time, ActionLog.Quiet - Tick);
+            await RestAsync(window, time, SideBySideDiffView.ActRest - Tick);
             Assert.Empty(log.Lines("[Pane.Edit] pane=Left "));
 
             await RestAsync(window, time, Tick);
@@ -408,7 +385,7 @@ public sealed class DemoActionLogTests
             left.Select(left.Document.GetLineByNumber(5).Offset, left.Document.GetLineByNumber(7).Offset - left.Document.GetLineByNumber(5).Offset);
             Layout();
             Press(window, Key.Delete, PhysicalKey.Delete);
-            await RestAsync(window, time, ActionLog.Quiet);
+            await RestAsync(window, time, SideBySideDiffView.ActRest);
 
             Assert.Equal(
                 [
@@ -419,7 +396,7 @@ public sealed class DemoActionLogTests
 
             // The unified view composes its document from both sides: the control writing, not the reader.
             Choose(window, window.UnifiedView);
-            await RestAsync(window, time, ActionLog.Quiet);
+            await RestAsync(window, time, SideBySideDiffView.ActRest);
             DiffPanePresenter unified = window.Unified.Pane ?? throw new InvalidOperationException("The template has not applied.");
             Assert.True(unified.Document.LineCount > 1, "the unified pane composed nothing, so it proves nothing");
             Assert.Equal(2, log.Lines("[Pane.Edit] ").Count);
@@ -510,7 +487,7 @@ public sealed class DemoActionLogTests
             }
 
             // And every edit written.
-            await RestAsync(window, time, ActionLog.Quiet);
+            await RestAsync(window, time, SideBySideDiffView.ActRest);
 
             Assert.Contains(log.Lines(), l => l.StartsWith("[Pane.Selection] pane=Left ", StringComparison.Ordinal));
             Assert.Contains("[Pane.Copy] pane=Left to=Right firstLine=5 lastLine=5 source=pointer", log.Lines());
@@ -608,69 +585,39 @@ public sealed class DemoActionLogTests
     }
 
     /// <summary>
-    /// The items of a pane's menu, in whichever view holds the pane, asked for with the keyboard so the
-    /// selection stays. The menu itself is not opened; its items are what it would have shown.
+    /// Asks <paramref name="owner"/> — a pane or a header of the side-by-side view — for its menu with the
+    /// keyboard, so the selection stays, and picks an entry from the menu it opened: see <see cref="PickFrom"/>.
     /// </summary>
-    private static List<DiffMenuItem> PaneMenu(MainWindow window, DiffPanePresenter pane)
+    private static void Pick(SideBySideDiffView view, Control owner, string? id = null, string? header = null)
     {
-        List<DiffMenuItem> captured = [];
-        void Capture(object? sender, DiffPaneContextMenuEventArgs e)
-        {
-            captured.AddRange(e.Items);
-            e.Cancel = true;
-        }
-
-        window.Diff.PaneContextMenuOpening += Capture;
-        window.Unified.PaneContextMenuOpening += Capture;
-        try
-        {
-            pane.RaiseEvent(new ContextRequestedEventArgs { RoutedEvent = Control.ContextRequestedEvent });
-        }
-        finally
-        {
-            window.Diff.PaneContextMenuOpening -= Capture;
-            window.Unified.PaneContextMenuOpening -= Capture;
-        }
-
-        Assert.NotEmpty(captured);
-        return captured;
-    }
-
-    /// <summary>The items of the left header's menu.</summary>
-    private static List<DiffMenuItem> HeaderMenu(MainWindow window)
-    {
-        List<DiffMenuItem> captured = [];
-        void Capture(object? sender, DiffHeaderContextMenuEventArgs e)
-        {
-            captured.AddRange(e.Items);
-            e.Cancel = true;
-        }
-
-        window.Diff.HeaderContextMenuOpening += Capture;
-        try
-        {
-            DiffPaneHeader header = window.Diff.LeftHeader ?? throw new InvalidOperationException("The template has not applied.");
-            header.RaiseEvent(new ContextRequestedEventArgs { RoutedEvent = Control.ContextRequestedEvent });
-        }
-        finally
-        {
-            window.Diff.HeaderContextMenuOpening -= Capture;
-        }
-
-        return captured;
-    }
-
-    private static void Run(List<DiffMenuItem> items, DiffCommand verb)
-    {
-        DiffMenuItem item = Assert.Single(items, i => i.Verb == verb);
-        (item.Command ?? throw new InvalidOperationException($"{verb} has no command.")).Execute(null);
+        owner.RaiseEvent(new ContextRequestedEventArgs { RoutedEvent = Control.ContextRequestedEvent });
         Layout();
+        PickFrom(view.LastMenu, id, header);
     }
 
-    private static void Run(List<DiffMenuItem> items, string header)
+    /// <summary>The same for the unified view's pane.</summary>
+    private static void Pick(InlineDiffView view, Control owner, string? id = null, string? header = null)
     {
-        DiffMenuItem item = Assert.Single(items, i => i.Header == header);
-        (item.Command ?? throw new InvalidOperationException($"\"{header}\" has no command.")).Execute(null);
+        owner.RaiseEvent(new ContextRequestedEventArgs { RoutedEvent = Control.ContextRequestedEvent });
+        Layout();
+        PickFrom(view.LastMenu, id, header);
+    }
+
+    /// <summary>
+    /// Picks the entry whose id is <paramref name="id"/>, or for one of the demo's own entries, which carry
+    /// none, the one headed <paramref name="header"/>, through the built item's own command — what a pick
+    /// runs — and closes the menu.
+    /// </summary>
+    private static void PickFrom(ContextMenu? menu, string? id, string? header)
+    {
+        Assert.NotNull(menu);
+        MenuItem item = Assert.Single(
+            menu.Items.OfType<MenuItem>(),
+            i => id is not null
+                ? Avalonia.Automation.AutomationProperties.GetAutomationId(i) == id
+                : (i.Header as TextBlock)?.Text == header);
+        (item.Command ?? throw new InvalidOperationException($"The entry {id ?? header} has no command.")).Execute(item.CommandParameter);
+        menu.Close();
         Layout();
     }
 

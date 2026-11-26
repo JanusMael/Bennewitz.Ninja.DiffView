@@ -216,6 +216,14 @@ public class DiffFindBar : TemplatedControl
     /// <summary>The user asked to close the bar.</summary>
     public event EventHandler? CloseRequested;
 
+    /// <summary>
+    /// Where the request being raised came from: <c>keyboard</c> for Enter or Shift+Enter in the query
+    /// box, <c>button</c> for a click. Set just before <see cref="NextRequested"/>,
+    /// <see cref="PreviousRequested"/> and <see cref="CloseRequested"/> are raised, so a handler reads the
+    /// request's own; the events carry no arguments, being public, and this is the view's to log.
+    /// </summary>
+    internal string RequestSource { get; private set; } = DiffViewLog.Button;
+
     /// <summary>What to search for.</summary>
     public string Query
     {
@@ -553,6 +561,7 @@ public class DiffFindBar : TemplatedControl
             return;
         }
 
+        RequestSource = DiffViewLog.Keyboard;
         if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
         {
             PreviousRequested?.Invoke(this, EventArgs.Empty);
@@ -711,16 +720,19 @@ public class DiffFindBar : TemplatedControl
 
     private void OnPreviousClicked(object? sender, RoutedEventArgs e)
     {
+        RequestSource = DiffViewLog.Button;
         PreviousRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnNextClicked(object? sender, RoutedEventArgs e)
     {
+        RequestSource = DiffViewLog.Button;
         NextRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnCloseClicked(object? sender, RoutedEventArgs e)
     {
+        RequestSource = DiffViewLog.Button;
         CloseRequested?.Invoke(this, EventArgs.Empty);
     }
 }
