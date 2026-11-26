@@ -183,7 +183,7 @@
     {
       "name": "the next section command is never bound to a key",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "KeyBindings.Add(new KeyBinding { Gesture = NextSectionGesture, Command = nextSection });",
+      "old": "KeyBindings.Add(new KeyBinding { Gesture = NextSectionGesture, Command = nextSection, CommandParameter = ReviewLog.Keyboard });",
       "new": "",
       "killer": "Each_button_and_each_chord_lands_on_a_section_with_the_keyboard_in_its_pane"
     },
@@ -198,8 +198,8 @@
     {
       "name": "the next section command is enabled before there is a review",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "new(() => WalkSections(forward: true), HasReview)",
-      "new": "new(() => WalkSections(forward: true), () => true)",
+      "old": "new(source => WalkSections(forward: true, source), HasReview)",
+      "new": "new(source => WalkSections(forward: true, source), () => true)",
       "killer": "The_section_buttons_carry_their_ids_name_their_chords_and_wait_for_a_review",
       "says": "is enabled with no review to walk"
     },

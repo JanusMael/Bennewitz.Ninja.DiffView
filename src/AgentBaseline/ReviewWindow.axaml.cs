@@ -64,10 +64,12 @@ namespace Bennewitz.Ninja.AgentBaseline;
 /// </para>
 /// <para>
 /// ⭐ <b>Every act the operator makes here is a line of the review's log</b>, plan 00037 decision 8: each move, with
-/// the candidate it showed and whether F8 or a button made it; each verb, with the section's heading path and what it
-/// did, a refusal and a caret in no section included; each save's outcome; the theme switch; and the window's size as
-/// it opens and once a resize has rested. <see cref="ReviewLog"/> formats each. A caret's move writes nothing. The
-/// view is handed <see cref="ReviewLogging.Factory"/>, so its panes' clicks and selections land in the same log.
+/// the candidate it showed and whether F8 or a button made it; each press of the section walk, with the section and
+/// the pane it landed on or why it went nowhere, and whether Ctrl+N, Ctrl+P or a button made it; each verb, with the
+/// section's heading path and what it did, a refusal and a caret in no section included; each save's outcome; the
+/// theme switch; and the window's size as it opens and once a resize has rested. <see cref="ReviewLog"/> formats
+/// each. A caret's move writes nothing. The view is handed <see cref="ReviewLogging.Factory"/>, so its panes' clicks
+/// and selections land in the same log.
 /// </para>
 /// <para>
 /// <see cref="Startup.Open"/> starts the review the command line names in this window.
@@ -143,8 +145,8 @@ internal sealed partial class ReviewWindow : Window
         // none (ReviewCommand).
         ReviewCommand next = new(source => Move(forward: true, source), HasReview);
         ReviewCommand previous = new(source => Move(forward: false, source), HasReview);
-        ReviewCommand nextSection = new(_ => WalkSections(forward: true), HasReview);
-        ReviewCommand previousSection = new(_ => WalkSections(forward: false), HasReview);
+        ReviewCommand nextSection = new(source => WalkSections(forward: true, source), HasReview);
+        ReviewCommand previousSection = new(source => WalkSections(forward: false, source), HasReview);
         ReviewCommand take = new(_ => OnTake(), HasReview);
         ReviewCommand leave = new(_ => OnLeave(), HasReview);
         ReviewCommand defer = new(_ => OnDefer(), HasReview);
@@ -164,8 +166,8 @@ internal sealed partial class ReviewWindow : Window
 
         KeyBindings.Add(new KeyBinding { Gesture = NextGesture, Command = next, CommandParameter = ReviewLog.Keyboard });
         KeyBindings.Add(new KeyBinding { Gesture = PreviousGesture, Command = previous, CommandParameter = ReviewLog.Keyboard });
-        KeyBindings.Add(new KeyBinding { Gesture = NextSectionGesture, Command = nextSection });
-        KeyBindings.Add(new KeyBinding { Gesture = PreviousSectionGesture, Command = previousSection });
+        KeyBindings.Add(new KeyBinding { Gesture = NextSectionGesture, Command = nextSection, CommandParameter = ReviewLog.Keyboard });
+        KeyBindings.Add(new KeyBinding { Gesture = PreviousSectionGesture, Command = previousSection, CommandParameter = ReviewLog.Keyboard });
 
         ThemeButton.Click += OnThemeButtonClick;
         ActualThemeVariantChanged += OnActualThemeVariantChanged;
@@ -294,9 +296,10 @@ internal sealed partial class ReviewWindow : Window
     }
 
     /// <summary>
-    /// Goes to the next or the previous section that differs — plan 00038 — or says why there is none to go to.
+    /// Goes to the next or the previous section that differs — plan 00038 — or says why there is none to go to. The
+    /// press is written before the landing, so a landing that never returns still leaves its press in the log.
     /// </summary>
-    private void WalkSections(bool forward)
+    private void WalkSections(bool forward, string source)
     {
         ReviewSession review = session!;
         DiffSide? from = caretPlaced ? keyboardPane : null;
@@ -304,6 +307,7 @@ internal sealed partial class ReviewWindow : Window
         WalkStep step = forward
             ? review.SectionAfter(from, line, WrapSectionWalk)
             : review.SectionBefore(from, line, WrapSectionWalk);
+        ReviewLog.Walked(ReviewLogging.Review, review, forward, step, source);
         string label = review.Current.Candidate.Label;
         switch (step.Outcome)
         {

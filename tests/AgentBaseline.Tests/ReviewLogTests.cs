@@ -76,6 +76,10 @@ public sealed class ReviewLogTests
     private static void PressF8(ReviewHost host, RawInputModifiers modifiers = RawInputModifiers.None) =>
         host.Press(host.Right, Key.F8, modifiers, PhysicalKey.F8);
 
+    /// <summary>Ctrl+N or Ctrl+P in <paramref name="pane"/>, as <c>SectionWalkTests</c> presses them.</summary>
+    private static void Chord(ReviewHost host, DiffPanePresenter pane, Key key) =>
+        host.Press(pane, key, RawInputModifiers.Control, key == Key.N ? PhysicalKey.N : PhysicalKey.P);
+
     /// <summary>
     /// The review the line tests share, over the seed and machines 1 and 2: a take, a leave, a deferral and a drop on
     /// machine 1, F8 to machine 2 and again at the end, the previous button back, then a save with no file chosen and
@@ -150,6 +154,46 @@ public sealed class ReviewLogTests
     }
 
     [AvaloniaFact]
+    public async Task A_press_of_the_section_walk_writes_where_it_went_and_what_made_it()
+    {
+        using FixtureTree tree = new();
+        using CapturedLog log = new();
+
+        // Machine 2 holds the seed's One as the seed has it and no Two, so the one section of it that differs is the
+        // baseline's alone, in the left pane.
+        string lacksTwo = Doc("# Rules", "", "## One", "", $"Alpha {Sentinel}.", "");
+        ReviewQueue queue = QueueOf(tree, Seed, Machine1, lacksTwo);
+        ReviewWindow window = new();
+        using ReviewHost host = new(window);
+        await host.AwaitBuildAsync(() => window.Review(queue));
+
+        // Machine 1's One, Two and Three each differ, and the right has all three: the button, both chords, then the
+        // button again past the last, where the walk comes round.
+        Click(window.NextSectionButton);
+        Chord(host, host.Right, Key.N);
+        Chord(host, host.Right, Key.N);
+        Click(window.NextSectionButton);
+
+        // Back from the first, with the walk told not to come round.
+        window.WrapSectionWalk = false;
+        Chord(host, host.Right, Key.P);
+
+        await host.AwaitBuildAsync(() => PressF8(host));
+        Click(window.NextSectionButton);
+
+        Assert.Equal(
+            [
+                "[Review.Walk] direction=next outcome=found section=\"One\" pane=Right candidate=\"machine 1\" source=button",
+                "[Review.Walk] direction=next outcome=found section=\"Two\" pane=Right candidate=\"machine 1\" source=keyboard",
+                "[Review.Walk] direction=next outcome=found section=\"Three\" pane=Right candidate=\"machine 1\" source=keyboard",
+                "[Review.Walk] direction=next outcome=cameRound section=\"One\" pane=Right candidate=\"machine 1\" source=button",
+                "[Review.Walk] direction=previous outcome=atEnd candidate=\"machine 1\" source=keyboard",
+                "[Review.Walk] direction=next outcome=found section=\"Two\" pane=Left candidate=\"machine 2\" source=button",
+            ],
+            log.Lines("[Review.Walk]"));
+    }
+
+    [AvaloniaFact]
     public async Task No_line_carries_the_text_under_review()
     {
         using FixtureTree tree = new();
@@ -159,14 +203,19 @@ public sealed class ReviewLogTests
         using ReviewHost host = new(window);
         await host.AwaitBuildAsync(() => window.Review(queue));
 
-        // Typed into the baseline too, at its end, where an edit would be written once the library writes edits.
+        // Typed into the baseline too, at its end: the library writes the edit as lines and counts, never as the text.
         host.Type(host.Left, host.Left.Document.TextLength, Typed);
         Assert.Contains(Typed, host.Left.Document.Text, StringComparison.Ordinal);
         await DriveAsync(host, window, Path.Combine(tree.MakeDirectory("Baseline"), "AGENTS.md"));
 
+        // And a press of the section walk, whose line names a section by its heading path alone.
+        Click(window.NextSectionButton);
+
         // A reading that finds nothing wrong passes when it reads nothing, so the review must have written its lines.
         Assert.Contains(log.Lines(), l => l.StartsWith("[Review.Take] ", StringComparison.Ordinal));
         Assert.Contains(log.Lines(), l => l.StartsWith("[Review.Save] outcome=saved ", StringComparison.Ordinal));
+        Assert.Contains(log.Lines(), l => l.StartsWith("[Review.Walk] ", StringComparison.Ordinal));
+        Assert.Contains(log.Lines(), l => l.StartsWith("[Pane.Edit] ", StringComparison.Ordinal));
         Assert.DoesNotContain(log.Events(), e => Everything(e).Contains(Sentinel, StringComparison.Ordinal));
         Assert.DoesNotContain(log.Events(), e => Everything(e).Contains(Typed, StringComparison.Ordinal));
     }
