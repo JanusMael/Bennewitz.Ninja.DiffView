@@ -5902,3 +5902,75 @@ stays green. A mutation that must be a kill is chosen so it blinds the line it n
 one let the window schedule a resize while it was still being built, which threw before its view existed and failed
 every test in the class, the named one on the wrong words, and the harness said so. F12, the fatal-error hooks and the start and exit lines run only under a platform lifetime, which no
 headless test starts, so step 6's pass through the tool is what judges them.
+
+## The library writes every act on its own surfaces
+
+Plan 00037 steps 4 and 5, done on 2026-11-26. Every act of the user's on one of the library's own surfaces is written
+by the library now, at `Debug` under `DiffViewLogCategories.Interaction` beside the panes' clicks, selections and
+folds, so a host that raises the one category is told all of it, the demo and AgentBaseline among them, and a host at
+`Information` none. The demo writes only what is its own: the machine, the window and its menu bar.
+
+| Tag | What it says |
+|---|---|
+| `[Diff.Command]` | A command run from the key map, `source=keyboard`; from one of the library's menus, `source=menu` and the menu it was made in, `menu="left pane"`; from Enter in the find bar's query box, `keyboard`; or from a button of the view's own chrome, the find bar's, the banner's `Retry` and `ForceAlign` and the strip's `Dismiss`, `source=button`. By its verb; a menu's entry with no verb by its id, `Save`, `Revert`, `GoToRow` or `HideMinimap`; a host's own entry with neither by its header. A copy says the lines it sends, `pane= firstLine= lastLine=`, or else the block, `block=`, and a menu's block verb the block under the pointer |
+| `[Diff.Landed]` | Where a navigation left the view, after each Next, Previous and Go to change and after a click on the connector, written whether or not it moved |
+| `[Find.Query]` | A query typed into the find bar, once the typing rests: its length and never its text |
+| `[Find.Options]` | A toggle of the find bar's, as the options it left |
+| `[Find.Landed]` | The match a step through the matches left current |
+| `[Pane.Copy]` | A copy a copy arrow asked for: the block beside it, or the selection's lines |
+| `[Pane.Edit]` | A side's edits once they rest: the lines they touched and the line breaks they added and took away |
+| `[Pane.Save]` | What a save chosen from a menu came to: `Saved`, `ChangedOnDisk` or `Failed`, the three a save the menu offers can reach |
+| `[Connector.Click]`, `[Connector.Drag]` | A click on a polygon, by its block; a drag of the splitter, once at the release, as the split it left |
+| `[Map.Click]`, `[Map.Drag]` | A click outside the viewport box, by the row it jumped to; a drag of the box, once at the release, by the row it last scrolled to |
+
+**A surface writes, never a verb.** Each line is written by the surface the act was made on: a binding the key map
+made, an entry of a menu the library built, the find bar, a copy arrow, the connector, the map, a button. The verbs
+write nothing, so `NextChange()`, `CommandFor(…).Execute` and `Save` run from a host's own button are the host's to
+write, as the demo's menu bar writes its own `[Menu.Click]`. Written in the verbs, a host's surface would be written
+twice and the library's own once.
+
+**A line before, an outcome after.** A command's line is written as it is about to run, with what it acts on as it
+finds it: the selection a copy is about to send, which the copy may clear. What a command came to, where no other line
+says it, is written after it runs: a navigation's landing, a step's match, a save's outcome. A command that throws has
+its line written first, so a log that ends there says what was being done.
+
+**Typing is one act once it stops, and stops early for another act.** A side's edits and a typed query each wait half
+a second of quiet, `SideBySideDiffView.ActRest`, and a line the view writes for any other act writes them first:
+written at the rest alone, three keystrokes and an F7 pressed inside it would read F7 first and then an edit made to a
+change the reader had already left. A rest that came due as a newer line was armed writes nothing of its own,
+`RestingLine`'s generation.
+
+**A host's menu entry is written as the host left it.** A menu's entries are wrapped as the library builds the menu,
+after every handler of the opening event, so an entry a host added or retitled is written too, by its id or else its
+header. A replacement menu is the host's own, and nothing of it is wrapped. A host whose header carries text it would
+not have logged gives the entry an id.
+
+**What the demo keeps.** `ActionLog` is down to `[App.Host]`, `[App.Window]` and `[Menu.Click]`. The chords, the
+landings, the menus' choices, the copies and the edits it reconstructed from outside, plan 00029's, come from the
+library in the shapes the demo had given them, so `DemoActionLogTests` asserts the same lines from their one writer,
+and the interactive pass's reading of `[Diff.Command] command=NextChange source=keyboard` is unchanged.
+
+**What is not as the plan wrote it:**
+
+- **Steps 4 and 5 are one change.** Neither is green alone: the library's lines beside `ActionLog`'s write each act
+  twice into the demo's log, and `ActionLog` trimmed before the library writes leaves the demo's tests reading
+  nothing.
+- **A menu's choice is proved through the menu the view opened.** The demo's test ran the entries an opening event
+  handed it, which the library does not wrap; it picks from the menu `LastMenu` holds now, through the built item's
+  own command, which is what a pick runs.
+- **The banner's and the strip's buttons are written**, `Retry`, `ForceAlign` and `Dismiss`: decision 6's list does
+  not name them, and its rule, every act on the library's own surfaces, does.
+- **A click on the connector is followed by its landing** though it names the block it lands on, so every way to the
+  current change reads the same: the act's line, then `[Diff.Landed]`.
+
+**Proved.** `InteractionLogTests` drives each surface and reads every line, the unified view's find bar, banner and
+strip among them, whose handlers are that view's own; holds a host at `Information` to none of them across every act
+added here; and holds the sentinel to no line across a menu's copy, the find bar and typing. `LogFormTests` reads
+every new method of `DiffViewLog`, each branch, in a family sink and under `Microsoft.Extensions.Logging`, and its
+demo mutation moved to a line the demo still writes. The first run of the owed sets found two mutations the compiler
+refused: each flipped a null test, the key map's and the menu's, and the nullable analysis rejected the dereference
+that followed before any test ran, so neither proved anything. Each now hands out the bare command, every field still
+read. The four sets the change owes then ran as declared in four worktrees, each test killed by one:
+`interaction-log.json`'s 45 mutations over its 24 tests and `demo-action-log.json`'s 12 over its 11, the repaired
+two among them; `log-form.json`'s 13 over its 3; and `view-emphasis.json`'s 6 over its 5, owed by `DiffBuildController.cs`.
+The suite ran 1097 of 1097 on Windows, which `catch-crash` judged healthy.

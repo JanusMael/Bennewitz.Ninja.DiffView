@@ -78,6 +78,7 @@ public class ChangeConnectorGutter : Control
     private readonly List<ConnectorPolygon> _lastPolygons = [];
     private RowProjection? _projection;
     private bool _dragging;
+    private bool _dragMoved;
     private double _dragLastX;
 
     static ChangeConnectorGutter()
@@ -102,6 +103,12 @@ public class ChangeConnectorGutter : Control
 
     /// <summary>The pointer dragged on empty space: the horizontal distance since the last report.</summary>
     public event EventHandler<double>? ResizeDragged;
+
+    /// <summary>
+    /// A drag on empty space was released having moved the splitter, which is where the drag is written
+    /// once: a line per <see cref="ResizeDragged"/> would be a line per pointer move.
+    /// </summary>
+    internal event EventHandler? ResizeEnded;
 
     /// <summary>The model whose blocks are drawn.</summary>
     public SideBySideDocument? Document
@@ -291,6 +298,7 @@ public class ChangeConnectorGutter : Control
         }
 
         _dragging = true;
+        _dragMoved = false;
         _dragLastX = e.GetPosition(Parent as Visual ?? this).X;
         e.Pointer.Capture(this);
         e.Handled = true;
@@ -307,6 +315,7 @@ public class ChangeConnectorGutter : Control
             _dragLastX = x;
             if (Math.Abs(delta) > 0)
             {
+                _dragMoved = true;
                 ResizeDragged?.Invoke(this, delta);
             }
 
@@ -329,6 +338,12 @@ public class ChangeConnectorGutter : Control
             _dragging = false;
             e.Pointer.Capture(null);
             e.Handled = true;
+
+            // A press and a release with nothing between them moved no splitter, so it is no act.
+            if (_dragMoved)
+            {
+                ResizeEnded?.Invoke(this, EventArgs.Empty);
+            }
         }
     }
 

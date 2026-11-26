@@ -11,7 +11,8 @@ namespace Bennewitz.Ninja.DiffView;
 /// carries counts, line numbers, lengths, paths, codes and timings — never document text, not a
 /// line, not a match, not a piece, because the content under comparison may be a secret. Every
 /// state transition is <c>Information</c>, every warning <c>Warning</c>, every fault
-/// <c>Error</c> with the exception attached, cancellation and supersession <c>Debug</c>.
+/// <c>Error</c> with the exception attached, cancellation and supersession <c>Debug</c>, and every act
+/// of the control's user <c>Debug</c> under <see cref="DiffViewLogCategories.Interaction"/>.
 /// </summary>
 /// <remarks>
 /// A line is in the family's form, plan 00037's decision 2: a tag, <c>[Area.Kind]</c>, then
@@ -232,6 +233,258 @@ internal static class DiffViewLog
     {
         logger?.LogDebug("[Fold.Opened] firstRow={FirstRow} lastRow={LastRow}", firstRow + 1, firstRow + rowCount);
     }
+
+    /// <summary>
+    /// A command run from one of the library's own surfaces, written as it is about to run: by its name,
+    /// where it came from — <c>keyboard</c>, through the key map or the find bar's Enter, or
+    /// <c>button</c>, the view's own chrome — and what it acts on, where that is a selection or a block,
+    /// so a copy says which lines it sent. Never a key: a name survives a rebind and a German keyboard,
+    /// and a key is how typing would leak.
+    /// </summary>
+    public static void Command(ILogger? logger, string command, string source, CommandSubject subject)
+    {
+        if (subject is { Pane: { } pane, Lines: { } lines })
+        {
+            logger?.LogDebug(
+                "[Diff.Command] command={Command} source={Source} pane={Pane} firstLine={FirstLine} lastLine={LastLine}",
+                command, source, pane.ToString(), FirstLine(lines), LastLine(lines));
+        }
+        else if (subject.Block is { } block)
+        {
+            logger?.LogDebug("[Diff.Command] command={Command} source={Source} block={Block}", command, source, block + 1);
+        }
+        else
+        {
+            logger?.LogDebug("[Diff.Command] command={Command} source={Source}", command, source);
+        }
+    }
+
+    /// <summary>
+    /// A choice from one of the library's menus, written as it is about to run: by its verb, or the id an
+    /// entry with no verb carries, and failing both — a host's own entry — by its header; the menu it was
+    /// made in, <see cref="MenuName(DiffPaneContext)"/>; and what it acts on, as a command does.
+    /// </summary>
+    /// <remarks>
+    /// A host's entry is named by its header only when it gave the entry no id, so a host whose header
+    /// carries text it would not have logged gives the entry an id.
+    /// </remarks>
+    public static void MenuChoice(ILogger? logger, string? command, string? header, string menu, CommandSubject subject)
+    {
+        if (command is null)
+        {
+            logger?.LogDebug("[Diff.Command] header=\"{Header}\" source=menu menu=\"{Menu}\"", header ?? string.Empty, menu);
+        }
+        else if (subject is { Pane: { } pane, Lines: { } lines })
+        {
+            logger?.LogDebug(
+                "[Diff.Command] command={Command} source=menu menu=\"{Menu}\" pane={Pane} firstLine={FirstLine} lastLine={LastLine}",
+                command, menu, pane.ToString(), FirstLine(lines), LastLine(lines));
+        }
+        else if (subject.Block is { } block)
+        {
+            logger?.LogDebug("[Diff.Command] command={Command} source=menu menu=\"{Menu}\" block={Block}", command, menu, block + 1);
+        }
+        else
+        {
+            logger?.LogDebug("[Diff.Command] command={Command} source=menu menu=\"{Menu}\"", command, menu);
+        }
+    }
+
+    /// <summary>
+    /// Where a navigation left the view, after the line of the act that made it, and written whether or
+    /// not the change moved: Next at the last change moves nothing, and a line written only when the
+    /// index changed would say nothing there, which reads as a command that never ran. The number is the
+    /// one the status strip shows, counted from one.
+    /// </summary>
+    public static void Landed(ILogger? logger, int index, int count)
+    {
+        if (index < 0)
+        {
+            logger?.LogDebug("[Diff.Landed] change=none count={Count}", count);
+        }
+        else
+        {
+            logger?.LogDebug("[Diff.Landed] change={Change} count={Count}", index + 1, count);
+        }
+    }
+
+    /// <summary>
+    /// What a command came to, after it ran from a key or a menu: where a navigation landed and which
+    /// match a step through the find's matches left current; nothing for a command whose outcome another
+    /// line already says or that has none to say. The one place that decides which commands land, so the
+    /// two views that run them cannot come to disagree.
+    /// </summary>
+    public static void CommandRan(ILogger? logger, DiffCommand command, int changeIndex, int changeCount, int matchIndex, int matchCount)
+    {
+        if (command is DiffCommand.NextChange or DiffCommand.PreviousChange or DiffCommand.GoToChange)
+        {
+            Landed(logger, changeIndex, changeCount);
+        }
+        else if (command is DiffCommand.FindNext or DiffCommand.FindPrevious)
+        {
+            FindLanded(logger, matchIndex, matchCount);
+        }
+    }
+
+    /// <summary>The match a step through the find's matches left current, as <see cref="Landed"/> is for a change, counted from one.</summary>
+    public static void FindLanded(ILogger? logger, int index, int count)
+    {
+        if (index < 0)
+        {
+            logger?.LogDebug("[Find.Landed] match=none count={Count}", count);
+        }
+        else
+        {
+            logger?.LogDebug("[Find.Landed] match={Match} count={Count}", index + 1, count);
+        }
+    }
+
+    /// <summary>
+    /// A query typed into the find bar, once the typing has rested: its length and never its text, which
+    /// may be a piece of the document under comparison.
+    /// </summary>
+    public static void FindQueryRested(ILogger? logger, int queryLength)
+    {
+        logger?.LogDebug("[Find.Query] queryLength={QueryLength}", queryLength);
+    }
+
+    /// <summary>A toggle of the find bar's, as the options it left: one line for each one the reader switched.</summary>
+    public static void FindOptionsChosen(ILogger? logger, FindOptions options)
+    {
+        logger?.LogDebug(
+            "[Find.Options] matchCase={MatchCase} wholeWord={WholeWord} regex={Regex} changedRowsOnly={ChangedRowsOnly} scope={Scope} source=button",
+            Flag(options.MatchCase), Flag(options.WholeWord), Flag(options.UseRegex), Flag(options.ChangedRowsOnly), options.Scope.ToString());
+    }
+
+    /// <summary>
+    /// A copy a pane's copy arrow asked for, as it asked: the block an arrow beside a block sends, or the
+    /// lines the selection's arrow sends, read as the request is raised.
+    /// </summary>
+    public static void PaneCopy(ILogger? logger, DiffSide from, CommandSubject subject)
+    {
+        string to = (from == DiffSide.Left ? DiffSide.Right : DiffSide.Left).ToString();
+        if (subject.Block is { } block)
+        {
+            logger?.LogDebug("[Pane.Copy] pane={Pane} to={To} block={Block} source=pointer", from.ToString(), to, block + 1);
+        }
+        else if (subject.Lines is { } lines)
+        {
+            logger?.LogDebug(
+                "[Pane.Copy] pane={Pane} to={To} firstLine={FirstLine} lastLine={LastLine} source=pointer",
+                from.ToString(), to, FirstLine(lines), LastLine(lines));
+        }
+        else
+        {
+            logger?.LogDebug("[Pane.Copy] pane={Pane} to={To} lines=none source=pointer", from.ToString(), to);
+        }
+    }
+
+    /// <summary>
+    /// A side's edits since its last line, once they rest: the lines they touched and how many line
+    /// breaks they added and took away, counted and never kept. A keystroke, a paste, a copy from the
+    /// other side and a revert are each a change to the document, so each is written.
+    /// </summary>
+    public static void PaneEdited(ILogger? logger, DiffSide side, int firstLine, int lastLine, int linesAdded, int linesRemoved)
+    {
+        logger?.LogDebug(
+            "[Pane.Edit] pane={Pane} firstLine={FirstLine} lastLine={LastLine} linesAdded={LinesAdded} linesRemoved={LinesRemoved}",
+            side.ToString(), firstLine, lastLine, linesAdded, linesRemoved);
+    }
+
+    /// <summary>What a save chosen from a menu came to, after the line of the choice.</summary>
+    public static void PaneSaved(ILogger? logger, DiffSide side, SaveOutcome outcome)
+    {
+        logger?.LogDebug("[Pane.Save] pane={Pane} outcome={Outcome}", side.ToString(), outcome.ToString());
+    }
+
+    /// <summary>A click on one of the connector's polygons: the block it draws, counted from one.</summary>
+    public static void ConnectorClick(ILogger? logger, int blockIndex)
+    {
+        logger?.LogDebug("[Connector.Click] block={Block}", blockIndex + 1);
+    }
+
+    /// <summary>A drag of the splitter, once, where it ended: the share of the panes' width the left pane was left with.</summary>
+    public static void ConnectorDrag(ILogger? logger, double splitRatio)
+    {
+        logger?.LogDebug("[Connector.Drag] split={Split}", splitRatio.ToString("0.###", CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>A click on the overview map outside its viewport box: the row it jumped to, counted from one.</summary>
+    public static void MapClick(ILogger? logger, int row)
+    {
+        logger?.LogDebug("[Map.Click] row={Row}", row + 1);
+    }
+
+    /// <summary>A drag of the map's viewport box, once, where it ended: the row it last scrolled to, counted from one.</summary>
+    public static void MapDrag(ILogger? logger, int row)
+    {
+        logger?.LogDebug("[Map.Drag] row={Row}", row + 1);
+    }
+
+    /// <summary>
+    /// The menu a choice was made in, by the surface it opened on and the side that surface belongs to:
+    /// <c>left pane</c>, <c>right number margin</c>, <c>left change markers</c>, <c>connector</c>,
+    /// <c>right overview map</c> — the map's side being the lane under the pointer, and none over the
+    /// marker column between them — <c>unified pane</c>.
+    /// </summary>
+    internal static string MenuName(DiffPaneContext context)
+    {
+        string surface = context.Region switch
+        {
+            DiffPaneRegion.LineNumberMargin => "number margin",
+            DiffPaneRegion.ChangeMarkerMargin => "change markers",
+            DiffPaneRegion.ConnectorGutter => "connector",
+            DiffPaneRegion.OverviewMap => "overview map",
+            _ => "pane",
+        };
+        string? side = context.Side is { } known ? Lower(known) : context.IsUnified ? "unified" : null;
+        return side is null ? surface : $"{side} {surface}";
+    }
+
+    /// <summary>A header's menu: <c>left header</c> or <c>right header</c>.</summary>
+    internal static string MenuName(DiffHeaderContext context) => $"{Lower(context.Side)} header";
+
+    /// <summary>A command's source as a line writes it: the keyboard, through the key map or the find bar's Enter.</summary>
+    internal const string Keyboard = "keyboard";
+
+    /// <summary>A command's source: a button of the view's own chrome — the find bar's, the banner's, the strip's.</summary>
+    internal const string Button = "button";
+
+    /// <summary>
+    /// What a command acts on, where a line can say: a pane's selected lines, or a block by its index;
+    /// <see cref="None"/> for a command that acts on neither.
+    /// </summary>
+    internal readonly record struct CommandSubject(DiffSide? Pane, LineRange? Lines, int? Block)
+    {
+        public static CommandSubject None => default;
+
+        public static CommandSubject Selection(DiffSide pane, LineRange lines) => new(pane, lines, null);
+
+        /// <summary>A block; an index below zero, the current change where there is none, is no subject at all.</summary>
+        public static CommandSubject OfBlock(int index) => index >= 0 ? new(null, null, index) : default;
+
+        /// <summary>
+        /// What a menu's entry for <paramref name="verb"/> acts on: a copy of the selection, the lines the
+        /// menu's pane held selected as it opened; a block verb, the block under the pointer, or
+        /// <paramref name="currentChange"/> where there is none — the rule the entries themselves follow.
+        /// </summary>
+        public static CommandSubject OfMenuEntry(DiffPaneContext context, DiffCommand? verb, int currentChange) => verb switch
+        {
+            DiffCommand.CopyToLeft or DiffCommand.CopyToRight when context.Side is { } side && context.SelectedLines is { } lines
+                => Selection(side, lines),
+            DiffCommand.CopyBlockToLeft or DiffCommand.CopyBlockToRight or DiffCommand.GoToChange or DiffCommand.SelectBlock
+                => OfBlock(context.Block?.Index ?? currentChange),
+            _ => None,
+        };
+    }
+
+    private static string Lower(DiffSide side) => side == DiffSide.Left ? "left" : "right";
+
+    /// <summary>The first line of a range, 1-based as a reader counts them.</summary>
+    private static int FirstLine(LineRange range) => range.Start + 1;
+
+    /// <summary>The last line of a range, 1-based; a range of no lines ends where it starts.</summary>
+    private static int LastLine(LineRange range) => range.Start + Math.Max(range.Count, 1);
 
     /// <summary>
     /// A position in a pane as the interaction lines write it: <c>12:9</c>, or <c>12</c> with no

@@ -70,6 +70,7 @@ public class DiffMinimap : Control
     private int _bucketCountCached;
     private bool[]? _matchBuckets;
     private bool _dragging;
+    private int _dragRow;
     private IReadOnlyList<int>? _matchRowsCached;
     private int _matchBucketCountCached;
 
@@ -90,6 +91,15 @@ public class DiffMinimap : Control
 
     /// <summary>A click asked to jump to this row: the first changed row of the clicked bucket, or its first row.</summary>
     public event EventHandler<int>? JumpRequested;
+
+    /// <summary>
+    /// A press outside the viewport box jumped to this row. <see cref="JumpRequested"/> is raised by a
+    /// click, by every move of a drag and by the wheel alike, so the act a press made is said apart.
+    /// </summary>
+    internal event EventHandler<int>? Clicked;
+
+    /// <summary>A drag of the viewport box was released: the row it last scrolled to, which is where the drag is written once.</summary>
+    internal event EventHandler<int>? DragEnded;
 
     /// <summary>The model the overview summarises.</summary>
     public SideBySideDocument? Document
@@ -472,7 +482,9 @@ public class DiffMinimap : Control
             return;
         }
 
-        JumpRequested?.Invoke(this, RowForClick(point.Y));
+        int row = RowForClick(point.Y);
+        JumpRequested?.Invoke(this, row);
+        Clicked?.Invoke(this, row);
         e.Handled = true;
     }
 
@@ -485,6 +497,7 @@ public class DiffMinimap : Control
             _dragging = false;
             e.Pointer.Capture(null);
             e.Handled = true;
+            DragEnded?.Invoke(this, _dragRow);
         }
     }
 
@@ -517,7 +530,8 @@ public class DiffMinimap : Control
         }
 
         int visible = VisibleRowOf(RowAtPixel(y)) - (int)Math.Round(ViewportRowCount / 2);
-        JumpRequested?.Invoke(this, ModelRowOf(Math.Clamp(visible, 0, Math.Max(0, VisibleRowCount - 1))));
+        _dragRow = ModelRowOf(Math.Clamp(visible, 0, Math.Max(0, VisibleRowCount - 1)));
+        JumpRequested?.Invoke(this, _dragRow);
     }
 
     /// <inheritdoc/>

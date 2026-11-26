@@ -1,0 +1,380 @@
+{
+  // Plan 00037 step 4: the library writes every act of its user's on its own surfaces, at Debug under the
+  // interaction category, by the surface the act was made on — the key map, a menu's entry, the find bar,
+  // a copy arrow, the connector, the map, the banner's and the strip's buttons — with a side's edits and a
+  // typed query once they rest, and a navigation's landing after it; and plan 00029's pane seams, a click,
+  // a selection and a fold, beside them. InteractionLogTests reads every line, holds a host at Information
+  // to none of them, and the text under comparison to no line at all.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/interaction-log.json
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds
+  // MutateBehaviourTests, which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.Composite.InteractionLogTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/Composite/InteractionLogTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "a selection is written a character long",
+      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "old": "LogPositionOf(to.Line, to.Column), selection.Length);",
+      "new": "LogPositionOf(to.Line, to.Column), selection.Length + 1);",
+      "killer": "A_drag_is_logged_once_at_release_as_the_selection_it_made",
+      "says": "Assert.Equal() Failure"
+    },
+    {
+      "name": "a click in the marker margin is written as one in the number margin",
+      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "old": "_ when ReferenceEquals(source, _changeMarkerMargin) => DiffPaneRegion.ChangeMarkerMargin,",
+      "new": "_ when ReferenceEquals(source, _changeMarkerMargin) => DiffPaneRegion.LineNumberMargin,",
+      "killer": "A_click_says_which_surface_of_the_pane_it_landed_on",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a unified position forgets the file it belongs to",
+      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "old": "? new(context.SourceSide, source, column) : new(null, line, column);",
+      "new": "? new(null, source, column) : new(null, line, column);",
+      "killer": "The_unified_pane_names_the_file_each_end_of_a_selection_belongs_to",
+      "says": "Assert.Equal() Failure"
+    },
+    {
+      "name": "an opened fold is written a row late",
+      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "old": "        DiffViewLog.FoldOpened(_interactionLogger, run.FirstRow, run.RowCount);",
+      "new": "        DiffViewLog.FoldOpened(_interactionLogger, run.FirstRow + 1, run.RowCount);",
+      "killer": "Opening_a_fold_is_logged_with_the_rows_it_gives_back",
+      "says": "Assert.Equal() Failure"
+    },
+    {
+      "name": "a landing is written at the level a host keeps",
+      "file": "src/DiffView.Avalonia/DiffViewLog.cs",
+      "old": "logger?.LogDebug(\"[Diff.Landed] change={Change} count={Count}\", index + 1, count);",
+      "new": "logger?.LogInformation(\"[Diff.Landed] change={Change} count={Count}\", index + 1, count);",
+      "killer": "A_host_logging_at_Information_is_told_nothing",
+      "says": "Assert.Empty() Failure"
+    },
+    {
+      "name": "a typed query is written as itself",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "_queryLine.Arm(TimeProvider, ActRest, () => DiffViewLog.FindQueryRested(_controller.InteractionLogger, FindQuery.Length));",
+      "new": "_queryLine.Arm(TimeProvider, ActRest, () => _controller.InteractionLogger?.LogDebug(\"[Find.Query] query={Query}\", FindQuery));",
+      "killer": "No_interaction_line_carries_document_text",
+      "says": "Assert.DoesNotContain() Failure"
+    },
+    {
+      "name": "a selection a click found and left is written again",
+      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "old": "if (!selection.IsEmpty && SpanOf(selection) != _pressedSelection)",
+      "new": "if (!selection.IsEmpty)",
+      "killer": "A_click_that_leaves_a_selection_as_it_was_is_written_as_the_click",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a click is written at the caret it never moved",
+      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "old": "if (TextArea.Caret.Offset != _pressedCaret)",
+      "new": "if (TextArea.Caret.Offset >= 0)",
+      "killer": "A_right_click_is_written_where_the_pointer_was_because_it_leaves_the_caret",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a placeholder's click opens no fold",
+      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "old": "if (sender is DiffPanePresenter pane && FoldNamed(pane.Side, identity) is { } run)",
+      "new": "if (sender is DiffPanePresenter pane && FoldNamed(pane.Side, identity) is { } run && run.RowCount < 0)",
+      "killer": "A_click_on_a_fold_placeholder_is_written_at_its_line_after_the_fold_it_opened",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the key map hands out its commands unwritten",
+      "file": "src/DiffView.Avalonia/DiffKeyBindings.cs",
+      "old": "{ Gesture = gesture, Command = handed }",
+      "new": "{ Gesture = gesture, Command = bound }",
+      "killer": "A_key_map_command_is_written_by_its_name_and_a_navigation_by_where_it_landed",
+      "says": "Collections differ"
+    },
+    {
+      "name": "Next writes no landing",
+      "file": "src/DiffView.Avalonia/DiffViewLog.cs",
+      "old": "if (command is DiffCommand.NextChange or DiffCommand.PreviousChange or DiffCommand.GoToChange)",
+      "new": "if (command is DiffCommand.PreviousChange or DiffCommand.GoToChange)",
+      "killer": "A_key_map_command_is_written_by_its_name_and_a_navigation_by_where_it_landed",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a copy from the keys reads the selection of the side it copies to",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "DiffSide from = command == DiffCommand.CopyToLeft ? DiffSide.Right : DiffSide.Left;",
+      "new": "DiffSide from = command == DiffCommand.CopyToLeft ? DiffSide.Left : DiffSide.Right;",
+      "killer": "A_copy_from_the_keyboard_says_the_lines_it_sends_or_else_the_block",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a copy from the keys with nothing selected names no block",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": ": DiffViewLog.CommandSubject.OfBlock(CurrentChangeIndex);",
+      "new": ": DiffViewLog.CommandSubject.None;",
+      "killer": "A_copy_from_the_keyboard_says_the_lines_it_sends_or_else_the_block",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a built menu hands out its entries unwritten",
+      "file": "src/DiffView.Avalonia/DiffPaneMenu.cs",
+      "old": "? new LoggedCommand(command, () => chosen(item), done is null ? null : () => done(item))",
+      "new": "? command",
+      "killer": "A_choice_from_a_menu_is_written_by_its_verb_or_its_header_and_by_the_menu_it_was_made_in",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a menu's block verb names the current change rather than the block under the pointer",
+      "file": "src/DiffView.Avalonia/DiffViewLog.cs",
+      "old": "=> OfBlock(context.Block?.Index ?? currentChange),",
+      "new": "=> OfBlock(currentChange),",
+      "killer": "A_choice_from_a_menu_is_written_by_its_verb_or_its_header_and_by_the_menu_it_was_made_in",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the connector's menu is named for a gutter",
+      "file": "src/DiffView.Avalonia/DiffViewLog.cs",
+      "old": "DiffPaneRegion.ConnectorGutter => \"connector\",",
+      "new": "DiffPaneRegion.ConnectorGutter => \"gutter\",",
+      "killer": "A_menu_is_named_by_the_surface_it_opened_on_and_the_side_it_belongs_to",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a header's menu is named for a title",
+      "file": "src/DiffView.Avalonia/DiffViewLog.cs",
+      "old": "$\"{Lower(context.Side)} header\";",
+      "new": "$\"{Lower(context.Side)} title\";",
+      "killer": "A_menu_is_named_by_the_surface_it_opened_on_and_the_side_it_belongs_to",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a save chosen from a menu does not say what came of it",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "Command = new DelegateCommand(() => DiffViewLog.PaneSaved(_controller.InteractionLogger, side, Save(side)), () => CanSave(side)),",
+      "new": "Command = new DelegateCommand(() => _ = Save(side), () => CanSave(side)),",
+      "killer": "A_save_chosen_from_a_header_menu_says_what_came_of_it_after_the_edit_it_saved",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a header's menu writes its choice ahead of the edit it saves",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "    private void BeforeMenuChoice(DiffHeaderContext context, DiffMenuItem item)\n    {\n        FlushRestingLines();\n",
+      "new": "    private void BeforeMenuChoice(DiffHeaderContext context, DiffMenuItem item)\n    {\n",
+      "killer": "A_save_chosen_from_a_header_menu_says_what_came_of_it_after_the_edit_it_saved",
+      "says": "Collections differ"
+    },
+    {
+      "name": "an edit is written without waiting for its rest",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "pending.Line.Arm(TimeProvider, ActRest, () => pending.Write(_controller.InteractionLogger, side));",
+      "new": "pending.Line.Arm(TimeProvider, TimeSpan.Zero, () => pending.Write(_controller.InteractionLogger, side));",
+      "killer": "An_edit_is_written_once_it_rests_and_ahead_of_a_command_made_before_it_rested",
+      "says": "Assert.Empty() Failure"
+    },
+    {
+      "name": "a key's command is written ahead of the edit made before it",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "        FlushRestingLines();\n        DiffViewLog.Command(_controller.InteractionLogger, command.ToString(), DiffViewLog.Keyboard, KeySubject(command));",
+      "new": "        DiffViewLog.Command(_controller.InteractionLogger, command.ToString(), DiffViewLog.Keyboard, KeySubject(command));",
+      "killer": "An_edit_is_written_once_it_rests_and_ahead_of_a_command_made_before_it_rested",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a rest that came due writes the line armed after it",
+      "file": "src/DiffView.Avalonia/RestingLine.cs",
+      "old": "if (generation == _generation)",
+      "new": "if (generation <= _generation)",
+      "killer": "A_rest_that_came_due_as_a_newer_line_was_armed_writes_nothing_of_its_own",
+      "says": "Assert.Empty() Failure"
+    },
+    {
+      "name": "a block's arrow names the block after it",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "DiffViewLog.PaneCopy(_controller.InteractionLogger, from, DiffViewLog.CommandSubject.OfBlock(blockIndex));",
+      "new": "DiffViewLog.PaneCopy(_controller.InteractionLogger, from, DiffViewLog.CommandSubject.OfBlock(blockIndex + 1));",
+      "killer": "A_copy_arrow_is_written_as_what_it_asked_to_send",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the selection's arrow names a block for the lines it sends",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "? DiffViewLog.CommandSubject.Selection(pane.Side, lines)",
+      "new": "? DiffViewLog.CommandSubject.OfBlock(lines.Start)",
+      "killer": "A_copy_arrow_is_written_as_what_it_asked_to_send",
+      "says": "Collections differ"
+    },
+    {
+      "name": "Enter in the query box is written as the Next button",
+      "file": "src/DiffView.Avalonia/DiffFindBar.cs",
+      "old": "RequestSource = DiffViewLog.Keyboard;",
+      "new": "RequestSource = DiffViewLog.Button;",
+      "killer": "The_find_bars_acts_are_written_and_its_query_only_as_its_length",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the options are written with match case and whole word crossed",
+      "file": "src/DiffView.Avalonia/DiffViewLog.cs",
+      "old": "            Flag(options.MatchCase), Flag(options.WholeWord), Flag(options.UseRegex), Flag(options.ChangedRowsOnly), options.Scope.ToString());",
+      "new": "            Flag(options.WholeWord), Flag(options.MatchCase), Flag(options.UseRegex), Flag(options.ChangedRowsOnly), options.Scope.ToString());",
+      "killer": "The_find_bars_acts_are_written_and_its_query_only_as_its_length",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a click on the connector names the block after it",
+      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "old": "DiffViewLog.ConnectorClick(_interactionLogger, blockIndex);",
+      "new": "DiffViewLog.ConnectorClick(_interactionLogger, blockIndex + 1);",
+      "killer": "The_connector_writes_a_click_on_a_change_and_a_drag_of_the_splitter_once_where_it_ended",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a press on the splitter that moved nothing is written as a drag",
+      "file": "src/DiffView.Avalonia/ChangeConnectorGutter.cs",
+      "old": "            if (_dragMoved)",
+      "new": "            if (_dragMoved || e.InitialPressMouseButton == MouseButton.Left)",
+      "killer": "The_connector_writes_a_click_on_a_change_and_a_drag_of_the_splitter_once_where_it_ended",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a click on the map names the row after the one it jumped to",
+      "file": "src/DiffView.Avalonia/DiffMinimap.cs",
+      "old": "        Clicked?.Invoke(this, row);",
+      "new": "        Clicked?.Invoke(this, row + 1);",
+      "killer": "The_map_writes_a_click_where_it_jumped_and_a_drag_once_where_it_ended_and_nothing_for_the_wheel",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the end of a map's drag reaches nothing",
+      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "old": "            _minimap.DragEnded += OnMinimapDragEnded;",
+      "new": "            _minimap.DragEnded -= OnMinimapDragEnded;",
+      "killer": "The_map_writes_a_click_where_it_jumped_and_a_drag_once_where_it_ended_and_nothing_for_the_wheel",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the banner's Retry is written under another name",
+      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "old": "\"Retry\", DiffViewLog.Button",
+      "new": "\"Rerun\", DiffViewLog.Button",
+      "killer": "The_banners_and_the_strips_buttons_are_written_as_the_commands_they_ran",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the strip's dismiss is written under another name",
+      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "old": "\"Dismiss\", DiffViewLog.Button",
+      "new": "\"Close\", DiffViewLog.Button",
+      "killer": "The_banners_and_the_strips_buttons_are_written_as_the_commands_they_ran",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the banner's Force alignment is written under another name",
+      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "old": "\"ForceAlign\", DiffViewLog.Button",
+      "new": "\"Force\", DiffViewLog.Button",
+      "killer": "The_banners_and_the_strips_buttons_are_written_as_the_commands_they_ran",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the unified view's key map hands out its commands unwritten",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "_bindings = new DiffKeyBindings(this, CommandOrNull, BeforeKeyCommand, AfterCommand);",
+      "new": "_bindings = new DiffKeyBindings(this, CommandOrNull);",
+      "killer": "The_unified_view_writes_its_keys_its_menu_and_its_find_bar_as_the_side_by_side_view_does",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the unified view's menu hands out its entries unwritten",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "                items => RaisePaneMenuOpening(e.Context, items),\n                item => BeforeMenuChoice(e.Context, item),\n                AfterMenuChoice);",
+      "new": "                items => RaisePaneMenuOpening(e.Context, items));",
+      "killer": "The_unified_view_writes_its_keys_its_menu_and_its_find_bar_as_the_side_by_side_view_does",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the unified view's typed query is written as itself",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "() => DiffViewLog.FindQueryRested(_interactionLogger, FindQuery.Length));",
+      "new": "() => _interactionLogger?.LogDebug(\"[Find.Query] query={Query}\", FindQuery));",
+      "killer": "The_unified_views_find_bar_writes_its_acts_as_the_side_by_side_views_does",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the unified view's options go unwritten",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "        DiffViewLog.FindOptionsChosen(_interactionLogger, FindOptions);",
+      "new": "        // the options chosen are not written",
+      "killer": "The_unified_views_find_bar_writes_its_acts_as_the_side_by_side_views_does",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the unified view writes Enter in its query box as the Next button",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "_findBar?.RequestSource ?? DiffViewLog.Button",
+      "new": "DiffViewLog.Button",
+      "killer": "The_unified_views_find_bar_writes_its_acts_as_the_side_by_side_views_does",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the unified view's step through the matches is written ahead of the query typed before it",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "        _queryLine.Flush();\n        DiffViewLog.Command(_interactionLogger, command.ToString(), _findBar?.RequestSource",
+      "new": "        DiffViewLog.Command(_interactionLogger, command.ToString(), _findBar?.RequestSource",
+      "killer": "The_unified_views_find_bar_writes_its_acts_as_the_side_by_side_views_does",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the unified view's Previous button is written as Next",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "StepFind(DiffCommand.FindPrevious, FindPrevious);",
+      "new": "StepFind(DiffCommand.FindNext, FindPrevious);",
+      "killer": "The_unified_views_find_bar_writes_its_acts_as_the_side_by_side_views_does",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the unified view's Close button is written as the keyboard's",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "nameof(DiffCommand.CloseFind), DiffViewLog.Button",
+      "new": "nameof(DiffCommand.CloseFind), DiffViewLog.Keyboard",
+      "killer": "The_unified_views_find_bar_writes_its_acts_as_the_side_by_side_views_does",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the unified banner's Retry is written under another name",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "\"Retry\", DiffViewLog.Button",
+      "new": "\"Rerun\", DiffViewLog.Button",
+      "killer": "The_unified_views_banner_and_strip_are_written_as_the_side_by_side_views_are",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the unified banner's Force alignment is written under another name",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "\"ForceAlign\", DiffViewLog.Button",
+      "new": "\"Force\", DiffViewLog.Button",
+      "killer": "The_unified_views_banner_and_strip_are_written_as_the_side_by_side_views_are",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the unified strip's dismiss is written under another name",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "\"Dismiss\", DiffViewLog.Button",
+      "new": "\"Close\", DiffViewLog.Button",
+      "killer": "The_unified_views_banner_and_strip_are_written_as_the_side_by_side_views_are",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the matches are counted through the conditional the null-conditional abbreviates",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "CurrentFindMatchIndex, FindResult?.Matches.Count ?? 0);",
+      "new": "CurrentFindMatchIndex, FindResult is { } found ? found.Matches.Count : 0);",
+      "expect": "green",
+      "because": "a null-conditional count with a default is the conditional it abbreviates"
+    }
+  ]
+}

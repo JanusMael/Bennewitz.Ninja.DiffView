@@ -21,18 +21,34 @@ internal sealed class DiffKeyBindings
 
     private readonly InputElement _target;
     private readonly Func<DiffCommand, ICommand?> _resolve;
+    private readonly Action<DiffCommand>? _before;
+    private readonly Action<DiffCommand>? _after;
 
     /// <summary>
     /// Binds into <paramref name="target"/>'s collection, asking <paramref name="resolve"/> for the
     /// command behind each verb. A resolver answering <c>null</c> says the control has no such
     /// verb — the unified view and the two-sided commands.
     /// </summary>
-    public DiffKeyBindings(InputElement target, Func<DiffCommand, ICommand?> resolve)
+    /// <param name="target">The control whose bindings these are.</param>
+    /// <param name="resolve">The command behind a verb, or <c>null</c> where the control has none.</param>
+    /// <param name="before">
+    /// Told each verb a binding is about to run, which is where the view writes the command's line. A
+    /// binding runs its command only when the command can run, so a chord that ran nothing — Escape
+    /// with no find bar open — writes nothing.
+    /// </param>
+    /// <param name="after">Told each verb a binding has run, which is where a navigation's landing is written.</param>
+    public DiffKeyBindings(
+        InputElement target,
+        Func<DiffCommand, ICommand?> resolve,
+        Action<DiffCommand>? before = null,
+        Action<DiffCommand>? after = null)
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(resolve);
         _target = target;
         _resolve = resolve;
+        _before = before;
+        _after = after;
     }
 
     /// <summary>
@@ -76,7 +92,11 @@ internal sealed class DiffKeyBindings
                 seen[gesture] = command;
             }
 
-            KeyBinding binding = new() { Gesture = gesture, Command = bound };
+            DiffCommand verb = command;
+            ICommand handed = _before is null
+                ? bound
+                : new LoggedCommand(bound, () => _before(verb), _after is null ? null : () => _after(verb));
+            KeyBinding binding = new() { Gesture = gesture, Command = handed };
             _owned.Add(binding);
             _target.KeyBindings.Add(binding);
         }

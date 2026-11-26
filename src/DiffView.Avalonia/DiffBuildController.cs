@@ -773,6 +773,7 @@ internal sealed class DiffBuildController
 
     private void OnDismissRequested(object? sender, EventArgs e)
     {
+        DiffViewLog.Command(_interactionLogger, "Dismiss", DiffViewLog.Button, DiffViewLog.CommandSubject.None);
         Status.Dismiss();
     }
 
@@ -781,9 +782,11 @@ internal sealed class DiffBuildController
         switch (BannerKind)
         {
             case DiffBannerKind.Error:
+                DiffViewLog.Command(_interactionLogger, "Retry", DiffViewLog.Button, DiffViewLog.CommandSubject.None);
                 Retry();
                 break;
             case DiffBannerKind.TooDifferentToAlign:
+                DiffViewLog.Command(_interactionLogger, "ForceAlign", DiffViewLog.Button, DiffViewLog.CommandSubject.None);
                 ForceAlign();
                 break;
             default:
@@ -902,11 +905,14 @@ internal sealed class DiffBuildController
         {
             _gutter.BlockClicked -= OnGutterBlockClicked;
             _gutter.ResizeDragged -= OnGutterResizeDragged;
+            _gutter.ResizeEnded -= OnGutterResizeEnded;
         }
 
         if (_minimap is not null)
         {
             _minimap.JumpRequested -= OnMinimapJumpRequested;
+            _minimap.Clicked -= OnMinimapClicked;
+            _minimap.DragEnded -= OnMinimapDragEnded;
         }
 
         _surface.OnPartsDetaching();
@@ -1150,7 +1156,24 @@ internal sealed class DiffBuildController
 
     private void OnGutterBlockClicked(object? sender, int blockIndex)
     {
+        DiffViewLog.ConnectorClick(_interactionLogger, blockIndex);
         SetCurrentChange(blockIndex, scroll: true);
+        DiffViewLog.Landed(_interactionLogger, CurrentChangeIndex, ChangeCount);
+    }
+
+    private void OnGutterResizeEnded(object? sender, EventArgs e)
+    {
+        DiffViewLog.ConnectorDrag(_interactionLogger, SplitRatio);
+    }
+
+    private void OnMinimapClicked(object? sender, int row)
+    {
+        DiffViewLog.MapClick(_interactionLogger, row);
+    }
+
+    private void OnMinimapDragEnded(object? sender, int row)
+    {
+        DiffViewLog.MapDrag(_interactionLogger, row);
     }
 
     private void OnGutterResizeDragged(object? sender, double delta)
@@ -1660,6 +1683,9 @@ internal sealed class DiffBuildController
 
     internal ILogger? RenderLogger => _renderLogger;
 
+    /// <summary>Where the acts of the view's user are written, at <c>Debug</c>: the panes', and every surface of the view's.</summary>
+    internal ILogger? InteractionLogger => _interactionLogger;
+
     // ── The template's parts ───────────────────────────────────────────────────────────────
 
     internal DiffPanePresenter? LeftPane => _leftPane;
@@ -1898,6 +1924,7 @@ internal sealed class DiffBuildController
             _gutter.CurrentChangeIndex = CurrentChangeIndex;
             _gutter.BlockClicked += OnGutterBlockClicked;
             _gutter.ResizeDragged += OnGutterResizeDragged;
+            _gutter.ResizeEnded += OnGutterResizeEnded;
         }
 
         if (_minimap is not null)
@@ -1910,6 +1937,8 @@ internal sealed class DiffBuildController
             _minimap.IsVisible = ShowMinimap;
             ApplyMinimapPlacement();
             _minimap.JumpRequested += OnMinimapJumpRequested;
+            _minimap.Clicked += OnMinimapClicked;
+            _minimap.DragEnded += OnMinimapDragEnded;
         }
 
         _surface.OnPartsAttached(e);

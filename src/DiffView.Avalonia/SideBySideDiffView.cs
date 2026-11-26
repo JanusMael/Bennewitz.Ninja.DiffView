@@ -358,6 +358,9 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
     private (DateTime WriteTimeUtc, long Length)? _leftStamp;
     private (DateTime WriteTimeUtc, long Length)? _rightStamp;
     private bool _syncingFindBar;
+    private readonly PendingEdit _leftEdit = new();
+    private readonly PendingEdit _rightEdit = new();
+    private readonly RestingLine _queryLine = new();
 
     private readonly DiffKeyBindings _bindings;
 
@@ -407,7 +410,7 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
         // The default key bindings come from the map; a host rebinds, unbinds or clears them.
         // Escape and F3 execute only while the find bar is open, and a binding that does not
         // execute leaves the key unhandled, so Escape still reaches the rest of the application.
-        _bindings = new DiffKeyBindings(this, CommandFor);
+        _bindings = new DiffKeyBindings(this, CommandFor, BeforeKeyCommand, AfterCommand);
         KeyMap = DiffKeyMap.Default();
 
         _controller.Initialize();
@@ -1164,6 +1167,9 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
     /// </summary>
     private void OnDocumentChanged(DiffSide side, DocumentChangeEventArgs e)
     {
+        // Before the revert's early return below: putting the source's text back is a change to the
+        // document like any other, and the reader's line says what it did to it.
+        GatherEdit(side, e);
         if (_suppressTextChanged)
         {
             return;
@@ -1567,7 +1573,10 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
         items.Add(new DiffMenuItem
         {
             Header = DiffViewStrings.MenuSave(side),
-            Command = new DelegateCommand(() => Save(side), () => CanSave(side)),
+
+            // What came of it is said after the choice's own line: of the five outcomes, three can
+            // reach a save the menu offered, and only one of them wrote the file.
+            Command = new DelegateCommand(() => DiffViewLog.PaneSaved(_controller.InteractionLogger, side, Save(side)), () => CanSave(side)),
             IsEnabled = CanSave(side),
             AutomationId = "Save",
         });
@@ -2137,14 +2146,22 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
     {
         // The arrow is in the pane the block is copied *from*, so the target is the other side.
         DiffSide from = sender is DiffPanePresenter pane ? pane.Side : DiffSide.Left;
+        FlushRestingLines();
+        DiffViewLog.PaneCopy(_controller.InteractionLogger, from, DiffViewLog.CommandSubject.OfBlock(blockIndex));
         CopyBlock(blockIndex, from == DiffSide.Left ? DiffSide.Right : DiffSide.Left);
     }
 
     private void OnPaneCopySelectionRequested(object? sender, EventArgs e)
     {
-        // As with a block: the arrow is in the pane the lines are copied *from*.
+        // As with a block: the arrow is in the pane the lines are copied *from*. The lines are read as the
+        // request is raised, before the copy can move them.
         if (sender is DiffPanePresenter pane)
         {
+            FlushRestingLines();
+            DiffViewLog.PaneCopy(
+                _controller.InteractionLogger,
+                pane.Side,
+                pane.SelectedLines is { } lines ? DiffViewLog.CommandSubject.Selection(pane.Side, lines) : DiffViewLog.CommandSubject.None);
             CopySelection(pane.Side);
         }
     }
@@ -2255,7 +2272,9 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
             pointer,
             PaneContextMenu,
             () => MenuItemsFor(context),
-            items => RaisePaneMenuOpening(context, items));
+            items => RaisePaneMenuOpening(context, items),
+            item => BeforeMenuChoice(context, item),
+            AfterMenuChoice);
         return LastMenu is not null;
     }
 
@@ -2268,7 +2287,9 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
             pointer,
             HeaderContextMenu,
             () => HeaderMenuItems(context),
-            items => RaiseHeaderMenuOpening(context, items));
+            items => RaiseHeaderMenuOpening(context, items),
+            item => BeforeMenuChoice(context, item),
+            AfterMenuChoice);
         return LastMenu is not null;
     }
 
@@ -2701,6 +2722,9 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
         }
 
         FindQuery = bar.Query;
+
+        // Typed, so it is the reader's; a query a host or Ctrl+F's selection set arrives syncing, above.
+        _queryLine.Arm(TimeProvider, ActRest, () => DiffViewLog.FindQueryRested(_controller.InteractionLogger, FindQuery.Length));
     }
 
     private void OnFindBarOptionsChanged(object? sender, EventArgs e)
@@ -2710,6 +2734,7 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
             return;
         }
 
+        FlushRestingLines();
         FindOptions = FindOptions with
         {
             MatchCase = bar.MatchCase,
@@ -2718,23 +2743,163 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
             ChangedRowsOnly = bar.ChangedRowsOnly,
             Scope = bar.Scope,
         };
+        DiffViewLog.FindOptionsChosen(_controller.InteractionLogger, FindOptions);
     }
 
     private void OnFindBarNextRequested(object? sender, EventArgs e)
     {
-        FindNext();
+        StepFind(DiffCommand.FindNext, FindNext);
     }
 
     private void OnFindBarPreviousRequested(object? sender, EventArgs e)
     {
-        FindPrevious();
+        StepFind(DiffCommand.FindPrevious, FindPrevious);
     }
 
     private void OnFindBarCloseRequested(object? sender, EventArgs e)
     {
+        FlushRestingLines();
+        DiffViewLog.Command(_controller.InteractionLogger, nameof(DiffCommand.CloseFind), DiffViewLog.Button, DiffViewLog.CommandSubject.None);
         CloseFind();
     }
 
+
+    // ── What the reader did ────────────────────────────────────────────────────────────────
+
+    // Plan 00037's decision 6: every act of the reader's on this view's own surfaces is written, at Debug
+    // under the interaction category, by the surface it was made on — a key binding, a menu's entry, the
+    // find bar, a copy arrow — and never by the verb it ran, which a host may call from a surface of its
+    // own and write its own line for.
+
+    /// <summary>How long a side's edits, or a query typed into the find bar, rest before they are written as one line.</summary>
+    internal static readonly TimeSpan ActRest = TimeSpan.FromMilliseconds(500);
+
+    /// <summary>A key binding is about to run <paramref name="command"/>.</summary>
+    private void BeforeKeyCommand(DiffCommand command)
+    {
+        FlushRestingLines();
+        DiffViewLog.Command(_controller.InteractionLogger, command.ToString(), DiffViewLog.Keyboard, KeySubject(command));
+    }
+
+    /// <summary>
+    /// What a command from the keyboard acts on. A copy toward a side sends the other side's selected
+    /// lines where it can and the current block otherwise, as <see cref="CopyToward"/> decides; a block
+    /// verb acts on the current change.
+    /// </summary>
+    private DiffViewLog.CommandSubject KeySubject(DiffCommand command)
+    {
+        if (command is DiffCommand.CopyToLeft or DiffCommand.CopyToRight)
+        {
+            DiffSide from = command == DiffCommand.CopyToLeft ? DiffSide.Right : DiffSide.Left;
+            return CanCopySelection(from) && Pane(from)?.SelectedLines is { } lines
+                ? DiffViewLog.CommandSubject.Selection(from, lines)
+                : DiffViewLog.CommandSubject.OfBlock(CurrentChangeIndex);
+        }
+
+        return command is DiffCommand.CopyBlockToLeft or DiffCommand.CopyBlockToRight or DiffCommand.GoToChange or DiffCommand.SelectBlock
+            ? DiffViewLog.CommandSubject.OfBlock(CurrentChangeIndex)
+            : DiffViewLog.CommandSubject.None;
+    }
+
+    /// <summary>A command has run, from a key, a menu or the find bar: where it left the view, where that is something to say.</summary>
+    private void AfterCommand(DiffCommand command)
+    {
+        DiffViewLog.CommandRan(
+            _controller.InteractionLogger, command, CurrentChangeIndex, ChangeCount, CurrentFindMatchIndex, FindResult?.Matches.Count ?? 0);
+    }
+
+    /// <summary>An entry of a pane's, a gutter's, the connector's or the map's menu is about to run.</summary>
+    private void BeforeMenuChoice(DiffPaneContext context, DiffMenuItem item)
+    {
+        FlushRestingLines();
+        DiffViewLog.MenuChoice(
+            _controller.InteractionLogger,
+            item.Verb?.ToString() ?? item.AutomationId,
+            item.Header,
+            DiffViewLog.MenuName(context),
+            DiffViewLog.CommandSubject.OfMenuEntry(context, item.Verb, CurrentChangeIndex));
+    }
+
+    /// <summary>An entry of a header's menu is about to run.</summary>
+    private void BeforeMenuChoice(DiffHeaderContext context, DiffMenuItem item)
+    {
+        FlushRestingLines();
+        DiffViewLog.MenuChoice(
+            _controller.InteractionLogger, item.Verb?.ToString() ?? item.AutomationId, item.Header, DiffViewLog.MenuName(context), DiffViewLog.CommandSubject.None);
+    }
+
+    /// <summary>A menu's entry has run.</summary>
+    private void AfterMenuChoice(DiffMenuItem item)
+    {
+        if (item.Verb is { } verb)
+        {
+            AfterCommand(verb);
+        }
+    }
+
+    /// <summary>A step through the matches from the find bar: its button, or Enter in its query box.</summary>
+    private void StepFind(DiffCommand command, Action step)
+    {
+        FlushRestingLines();
+        DiffViewLog.Command(_controller.InteractionLogger, command.ToString(), _findBar?.RequestSource ?? DiffViewLog.Button, DiffViewLog.CommandSubject.None);
+        step();
+        AfterCommand(command);
+    }
+
+    /// <summary>
+    /// A change to a side's document, whatever made it — a keystroke, a paste, a copy from the other
+    /// side, a revert — gathered into that side's line until the edits rest.
+    /// </summary>
+    private void GatherEdit(DiffSide side, DocumentChangeEventArgs e)
+    {
+        TextDocument document = side == DiffSide.Left ? LeftDocument : RightDocument;
+        int first = document.GetLineByOffset(Math.Min(e.Offset, document.TextLength)).LineNumber;
+        int last = document.GetLineByOffset(Math.Min(e.Offset + e.InsertionLength, document.TextLength)).LineNumber;
+        PendingEdit pending = side == DiffSide.Left ? _leftEdit : _rightEdit;
+        pending.Add(first, last, CountLineBreaks(e.InsertedText?.Text), CountLineBreaks(e.RemovedText?.Text));
+        pending.Line.Arm(TimeProvider, ActRest, () => pending.Write(_controller.InteractionLogger, side));
+    }
+
+    /// <summary>Writes every line still waiting for its rest, ahead of the act about to be written.</summary>
+    private void FlushRestingLines()
+    {
+        _leftEdit.Line.Flush();
+        _rightEdit.Line.Flush();
+        _queryLine.Flush();
+    }
+
+    /// <summary>A side's edits since its last line: the lines they touched and the line breaks they added and took away.</summary>
+    private sealed class PendingEdit
+    {
+        private int _first = int.MaxValue;
+        private int _last;
+        private int _added;
+        private int _removed;
+
+        public RestingLine Line { get; } = new();
+
+        public void Add(int first, int last, int added, int removed)
+        {
+            _first = Math.Min(_first, first);
+            _last = Math.Max(_last, last);
+            _added += added;
+            _removed += removed;
+        }
+
+        public void Write(ILogger? logger, DiffSide side)
+        {
+            if (_first == int.MaxValue)
+            {
+                return;
+            }
+
+            DiffViewLog.PaneEdited(logger, side, _first, _last, _added, _removed);
+            _first = int.MaxValue;
+            _last = 0;
+            _added = 0;
+            _removed = 0;
+        }
+    }
 
     // ── The controller's seam ──────────────────────────────────────────────────────────────
 
@@ -2848,6 +3013,10 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
     /// <inheritdoc/>
     void IDiffSurface.OnSourceReplaced(DiffSide side, TextDocument document)
     {
+        // An edit still resting was made to the document being replaced, so its line is written now,
+        // while the lines it names are still the ones it touched.
+        FlushRestingLines();
+
         // A re-diff armed by an edit to the document being replaced describes text that is about
         // to stop existing; the build the controller requests supersedes it anyway.
         _reDiffTimer?.Dispose();

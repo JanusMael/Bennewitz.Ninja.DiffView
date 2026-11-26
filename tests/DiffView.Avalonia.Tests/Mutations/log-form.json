@@ -27,8 +27,8 @@
     {
       "name": "a demo line is a sentence again",
       "file": "src/DiffView.Demo/ActionLog.cs",
-      "old": "[Diff.Landed] change=none count={Count}",
-      "new": "Now at no change, of {Count}",
+      "old": "\"[Menu.Click] path=\\\"{Path}\\\"\", path",
+      "new": "\"Clicked {Path}\", path",
       "killer": "Every_template_a_project_under_src_hands_a_log_call_is_in_the_familys_form",
       "says": "not a tag and key=value pairs"
     },
