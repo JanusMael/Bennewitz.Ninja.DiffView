@@ -8,6 +8,19 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Added
 
+- **Every act on the library's own surfaces is logged** — plan 00037. Beside a pane's clicks, selections and folds,
+  `DiffViewLogCategories.Interaction` carries at `Debug` a command from the key map,
+  `[Diff.Command] command=NextChange source=keyboard`; a choice from one of the library's menus, by its verb or its
+  id and the menu it was made in; the find bar's acts, the query by its length alone, `[Find.Query] queryLength=4`; a
+  copy an arrow asked for, `[Pane.Copy]`; a side's edits once they rest, `[Pane.Edit]`, lines and counts and never
+  text; what a save chosen from a menu came to, `[Pane.Save]`; the connector's and the map's clicks and drags; the
+  banner's and the strip's buttons; and where each navigation landed, `[Diff.Landed]` and `[Find.Landed]`. Each is
+  written by the surface it was made on, so a verb a host runs from a button of its own writes nothing, and a host
+  that keeps `Information` is told none of it.
+- **AgentBaseline logs its review** — plan 00037. Through the demo's pipeline under its own name and directory: one
+  line for each move, press of the section walk, verb, save and theme switch, each saying what made it, and the
+  start-up's command line, corpus and what it left out. Its view is handed the same factory, so the library's
+  interaction lines land in the same file. No line carries a section's body.
 - **The review window walks the sections that differ** — plan 00038. *Previous section* and *Next section*, and
   Ctrl+P and Ctrl+N, Beyond Compare's keys for the same, go to the previous or the next section the baseline and the
   candidate do not hold alike, in the order the panes show their rows, each in the pane that has it and the right
@@ -52,6 +65,9 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Changed
 
+- **The demo writes only its own lines** — plan 00037. Its log keeps the machine, the window and the choices from
+  its menu bar; the chords, landings, menus' choices, copies and edits it used to reconstruct from outside come from
+  the library now, in the shapes the demo had given them.
 - **Every line the library logs is in the family's form** — plan 00037. A tag and `key=value` pairs replace the
   sentences: `[Diff.State] from=Building to=Ready`, `[Build.Completed] generation=3 elapsedMs=12.5 rows=40 …`,
   `[Pane.Click] pane=Left button=Left region=Text at=3:4`. Free text is quoted, a path among it, and every value is
