@@ -5903,6 +5903,14 @@ one let the window schedule a resize while it was still being built, which threw
 every test in the class, the named one on the wrong words, and the harness said so. F12, the fatal-error hooks and the start and exit lines run only under a platform lifetime, which no
 headless test starts, so step 6's pass through the tool is what judges them.
 
+**The section walk writes a line of its own**, `[Review.Walk]`, added once plan 00038 had landed first, as PR #62, and
+this branch was rebased onto it. A press that lands names the section by its heading path and the pane that has it,
+`outcome=found` or `cameRound`; one that goes nowhere says why, `atEnd`, `noneDiffers` or `notBuilt`; and each says its
+direction, the candidate and whether Ctrl+N, Ctrl+P or a button made it. It is written before the landing, so a
+landing that never returns still leaves its press in the log. In the rebase, plan 00038's two walk commands took the
+form step 3 had given every review command, an action told what ran it. `ReviewLogTests` reads the line, and seven
+mutations of it in `Mutations/review-log.json` each kill that test.
+
 ## The library writes every act on its own surfaces
 
 Plan 00037 steps 4 and 5, done on 2026-11-26. Every act of the user's on one of the library's own surfaces is written

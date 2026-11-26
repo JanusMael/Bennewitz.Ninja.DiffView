@@ -1,7 +1,8 @@
 {
   // Plan 00037 step 3: AgentBaseline logs its review, decisions 8 and 9, through the demo's pipeline under its own
-  // name. One line for each move, verb, save and theme switch, saying where a move came from, and none for a caret's
-  // move; the start-up's command line, corpus, seed, decision file and what it left out, or why it refused; the
+  // name. One line for each move, press of the section walk, verb, save and theme switch, saying where a move or a
+  // press came from, and none for a caret's move; the start-up's command line, corpus, seed, decision file and what it
+  // left out, or why it refused; the
   // window's size as it opens and once a resize rests; the view handed the factory, so its panes' acts land in the
   // same log with the library's interaction lines alone raised; and no line carrying the text under review.
   //
@@ -206,6 +207,62 @@
       "killer": "The_window_writes_its_size_as_it_opens_and_again_once_a_resize_has_rested",
       "says": "Assert.Single() Failure",
       "because": "a drag across the screen is a stream of sizes, and only the one it rests at is an act"
+    },
+    {
+      "name": "a walk's direction is written the other way round",
+      "file": "src/AgentBaseline/ReviewLog.cs",
+      "old": "string direction = forward ? \"next\" : \"previous\";",
+      "new": "string direction = forward ? \"previous\" : \"next\";",
+      "killer": "A_press_of_the_section_walk_writes_where_it_went_and_what_made_it",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a walk that came round is written as one that found its section short of the end",
+      "file": "src/AgentBaseline/ReviewLog.cs",
+      "old": "WalkOutcome.CameRound => \"cameRound\",",
+      "new": "WalkOutcome.CameRound => \"found\",",
+      "killer": "A_press_of_the_section_walk_writes_where_it_went_and_what_made_it",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a walk stopped at its end is written as one with nothing that differs",
+      "file": "src/AgentBaseline/ReviewLog.cs",
+      "old": "WalkOutcome.AtEnd => \"atEnd\",",
+      "new": "WalkOutcome.AtEnd => \"noneDiffers\",",
+      "killer": "A_press_of_the_section_walk_writes_where_it_went_and_what_made_it",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a walk's landing always names the right pane",
+      "file": "src/AgentBaseline/ReviewLog.cs",
+      "old": "step.Side.ToString(),",
+      "new": "\"Right\",",
+      "killer": "A_press_of_the_section_walk_writes_where_it_went_and_what_made_it",
+      "says": "Collections differ"
+    },
+    {
+      "name": "Ctrl+N is written as the next section button",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "Gesture = NextSectionGesture, Command = nextSection, CommandParameter = ReviewLog.Keyboard",
+      "new": "Gesture = NextSectionGesture, Command = nextSection",
+      "killer": "A_press_of_the_section_walk_writes_where_it_went_and_what_made_it",
+      "says": "Collections differ"
+    },
+    {
+      "name": "Ctrl+P is written as the previous section button",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "Gesture = PreviousSectionGesture, Command = previousSection, CommandParameter = ReviewLog.Keyboard",
+      "new": "Gesture = PreviousSectionGesture, Command = previousSection",
+      "killer": "A_press_of_the_section_walk_writes_where_it_went_and_what_made_it",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a press of the section walk writes nothing",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "        ReviewLog.Walked(ReviewLogging.Review, review, forward, step, source);\n",
+      "new": "",
+      "killer": "A_press_of_the_section_walk_writes_where_it_went_and_what_made_it",
+      "says": "Collections differ"
     },
     {
       "name": "the size written last is compared the other way round",

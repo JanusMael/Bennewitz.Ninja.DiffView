@@ -22,8 +22,8 @@ internal enum ReviewVerb
 /// <summary>
 /// Every line the review writes, and the one place each is formatted — plan 00037 decisions 2, 8 and 9: the
 /// start-up's command line, corpus, seed, decision file and what the corpus left out; each move, with the candidate
-/// it showed; each verb, with the section's heading path and what it did; each save's outcome; the theme switch; and
-/// the window's size.
+/// it showed; each press of the section walk, with where it went; each verb, with the section's heading path and what
+/// it did; each save's outcome; the theme switch; and the window's size.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -33,9 +33,9 @@ internal enum ReviewVerb
 /// labels and never quotes a body.
 /// </para>
 /// <para>
-/// Where an act came from is <c>source=</c>: a move is the keyboard's or a button's, and every verb, the save and the
-/// theme switch are buttons' alone, so their lines carry it as written. A caret's move writes nothing, typing
-/// included: a line is an act, never an event (decision 1).
+/// Where an act came from is <c>source=</c>: a move and a press of the section walk are the keyboard's or a button's,
+/// and every verb, the save and the theme switch are buttons' alone, so their lines carry it as written. A caret's
+/// move writes nothing, typing included: a line is an act, never an event (decision 1).
 /// </para>
 /// </remarks>
 internal static class ReviewLog
@@ -98,6 +98,45 @@ internal static class ReviewLog
             review.Queue.Items.Count,
             review.Current.Changes,
             source);
+
+    /// <summary>
+    /// A press of the section walk, plan 00038, and where it went: the section it landed on and the pane that has it,
+    /// or, where it went nowhere, why.
+    /// </summary>
+    internal static void Walked(ILogger logger, ReviewSession review, bool forward, WalkStep step, string source)
+    {
+        string direction = forward ? "next" : "previous";
+        string candidate = review.Current.Candidate.Label;
+        if (step.Section is { } section && step.Outcome is WalkOutcome.Found or WalkOutcome.CameRound)
+        {
+            logger.LogInformation(
+                "[Review.Walk] direction={Direction} outcome={Outcome} section=\"{Section}\" pane={Pane} candidate=\"{Candidate}\" source={Source}",
+                direction,
+                OutcomeOf(step.Outcome),
+                section.HeadingPath,
+                step.Side.ToString(),
+                candidate,
+                source);
+            return;
+        }
+
+        logger.LogInformation(
+            "[Review.Walk] direction={Direction} outcome={Outcome} candidate=\"{Candidate}\" source={Source}",
+            direction,
+            OutcomeOf(step.Outcome),
+            candidate,
+            source);
+    }
+
+    /// <summary>A walk's outcome as its line names it.</summary>
+    private static string OutcomeOf(WalkOutcome outcome) => outcome switch
+    {
+        WalkOutcome.Found => "found",
+        WalkOutcome.CameRound => "cameRound",
+        WalkOutcome.AtEnd => "atEnd",
+        WalkOutcome.NoneDiffers => "noneDiffers",
+        _ => "notBuilt",
+    };
 
     /// <summary>A take, and what it did to the baseline.</summary>
     internal static void Took(ILogger logger, string section, string candidate, TakeResult result) =>
