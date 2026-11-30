@@ -1,6 +1,8 @@
 using Bennewitz.Ninja.DiffView;
+using Bennewitz.Ninja.LayeredEditors.Avalonia.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Serilog.Events;
 using Serilog.Extensions.Logging;
 
 namespace Bennewitz.Ninja.AgentBaseline;
@@ -58,6 +60,26 @@ internal static class ReviewLogging
             return Path.Combine(state, "AgentBaseline", "logs");
         }
     }
+
+    /// <summary>
+    /// What the start-up hands the diagnostics package: the demo's pipeline under this tool's own name, directory and
+    /// file name, keeping <c>Information</c>, the level <see cref="Factory"/> raises the library's interaction lines to.
+    /// </summary>
+    /// <param name="logsDirectory">Where the log goes: <see cref="LogsDirectory"/>, outside the tests.</param>
+    /// <returns>The options <see cref="AvaloniaDiagnostics.ConfigureLogging"/> is handed.</returns>
+    /// <remarks>
+    /// The package names a log file by its prefix and the bucket's stamp after a <c>-</c>,
+    /// <c>agentbaseline-20261130-00.txt</c>, and reads the stamp back out of the name, so it refuses a prefix holding a
+    /// <c>-</c> of its own, and refuses it at start-up, before any window opens: <c>agent-baseline</c> did, on the first
+    /// run of plan 00037 step 6's build.
+    /// </remarks>
+    internal static AvaloniaDiagnosticsOptions Options(string logsDirectory) => new()
+    {
+        AppName = "Agent baseline",
+        LogsDirectory = logsDirectory,
+        MinimumLevel = LogEventLevel.Information,
+        FileNamePrefix = "agentbaseline",
+    };
 
     /// <summary>Writes through the process's Serilog logger, which the diagnostics package configures.</summary>
     internal static void Initialize() => Initialize(Serilog.Log.Logger);

@@ -5911,6 +5911,17 @@ landing that never returns still leaves its press in the log. In the rebase, pla
 form step 3 had given every review command, an action told what ran it. `ReviewLogTests` reads the line, and seven
 mutations of it in `Mutations/review-log.json` each kill that test.
 
+**The start-up hands the diagnostics package options it accepts, held to the package's own rule.** Step 6's first
+build died before its window opened: `Program.Main` named the log `agent-baseline`, and `BucketedRollingFileSink`
+refuses a prefix holding a `-`, because it reads a bucket's stamp back out of a file's name after one. It refused it
+from inside `AvaloniaDiagnostics.ConfigureLogging`, and the fatal-error hook's dialog was all the run showed. No test
+had handed the package those options: `Main` is the part of the start-up no test runs, and `ConfigureLogging` sets
+the process's logger once and for all, so no test may call it either. `ReviewLogging.Options` builds them now and
+`Main` hands them on; `ReviewLogTests` builds from them the sink `ConfigureLogging` would build, where the package
+applies its rules, and pins the log's name, `agentbaseline-<date>-<hour>.txt` in the demo's `diffview` form, and the
+`Information` it keeps. Three mutations in `Mutations/review-log.json` hold it, the dashed prefix first. This is what
+step 6's pass is for: the start-up runs only under a platform lifetime, which no headless test starts.
+
 ## The library writes every act on its own surfaces
 
 Plan 00037 steps 4 and 5, done on 2026-11-26. Every act of the user's on one of the library's own surfaces is written

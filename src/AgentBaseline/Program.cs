@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Bennewitz.Ninja.LayeredEditors.Avalonia.Diagnostics;
 using Serilog;
-using Serilog.Events;
 
 namespace Bennewitz.Ninja.AgentBaseline;
 
@@ -47,13 +46,7 @@ internal static class Program
         // the F12 live-log window, and Avalonia's own logger bridged. A line reaches the file as it is written, step 1
         // measured, so a process that dies outright leaves every line written before its death.
         string logsDirectory = ReviewLogging.LogsDirectory;
-        AvaloniaDiagnostics.ConfigureLogging(new AvaloniaDiagnosticsOptions
-        {
-            AppName = "Agent baseline",
-            LogsDirectory = logsDirectory,
-            MinimumLevel = LogEventLevel.Information,
-            FileNamePrefix = "agent-baseline",
-        });
+        AvaloniaDiagnostics.ConfigureLogging(ReviewLogging.Options(logsDirectory));
         ReviewLogging.Initialize();
 
         // The start and exit lines bracket a run, in the form AppServices' entry point will write them, so a

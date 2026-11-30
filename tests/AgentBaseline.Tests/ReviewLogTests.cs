@@ -15,6 +15,8 @@ using Bennewitz.Ninja.DiffView.Tests;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
+using AvaloniaDiagnosticsOptions = Bennewitz.Ninja.LayeredEditors.Avalonia.Diagnostics.AvaloniaDiagnosticsOptions;
+using BucketedRollingFileSink = Bennewitz.Ninja.LayeredEditors.Avalonia.Diagnostics.Logging.BucketedRollingFileSink;
 using MelLogger = Microsoft.Extensions.Logging.ILogger;
 using MelLogLevel = Microsoft.Extensions.Logging.LogLevel;
 
@@ -413,6 +415,22 @@ public sealed class ReviewLogTests
             Assert.True(logger.IsEnabled(MelLogLevel.Information), $"{category} is not written at the log's level");
             Assert.Equal(category == DiffViewLogCategories.Interaction, logger.IsEnabled(MelLogLevel.Debug));
         }
+    }
+
+    [Fact]
+    public void The_diagnostics_package_accepts_the_options_the_start_up_hands_it_and_names_the_file_after_the_tool()
+    {
+        // ConfigureLogging sets the process's logger once and for all, so the test builds the one thing it builds from
+        // the options that the package checks: the sink, which refuses a prefix that is empty or holds a '-' or a
+        // character no file name may. The directory is one that is not there, so the sink's sweep of it, which runs in
+        // the background, finds nothing to read, and the test leaves nothing behind.
+        string absent = Path.Combine(Path.GetTempPath(), $"agentbaseline-{Guid.NewGuid():N}");
+        AvaloniaDiagnosticsOptions options = ReviewLogging.Options(absent);
+
+        using BucketedRollingFileSink sink = new(options.LogsDirectory, options.BucketSize, options.Retention, options.FileNamePrefix);
+
+        Assert.Equal("agentbaseline-20261130-00.txt", sink.FileName(new DateTime(2026, 11, 30, 0, 30, 0, DateTimeKind.Utc)));
+        Assert.Equal(LogEventLevel.Information, options.MinimumLevel);
     }
 
     [AvaloniaFact]
