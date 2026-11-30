@@ -4,10 +4,10 @@
 
 **`main` carries everything through PR #62** — PR #62 merged on 2026-11-26 once all twelve of its checks had passed.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1115** here, `Passed!`,
-by a local run over plan 00037's branch rebased onto PR #62, its steps 1 to 5 and the walk's lines: plan 00035's
-1023, plan 00036's 35, item 48's 12, the walk's 17, step 2's 3, step 3's 10, steps 4 and 5's 14 and one for the
-walk's lines, none of them a frame.
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1116** here, `Passed!`,
+by a local run over plan 00037's branch rebased onto PR #62, its steps 1 to 5, the walk's lines and the repair to
+its start-up's log: plan 00035's 1023, plan 00036's 35, item 48's 12, the walk's 17, step 2's 3, step 3's 10,
+steps 4 and 5's 14, one for the walk's lines and one for the start-up's log options, none of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
@@ -2046,6 +2046,15 @@ wording.
     each of their 151 declared tests killed by one, `section-walk.json` and `review-window.json` among them. The suite
     ran 1115 of 1115 on Windows, `Passed!`, which `catch-crash` judged healthy. `DECISIONS.md`, *AgentBaseline logs its review*. Step 6 follows:
     the record and the pass through the tool.
+
+    ⛔ **Step 6's first build died before its window opened, 2026-11-30.** Brian ran it over the 2026-11-10 corpus and
+    met only the fatal-error hook's dialog: the start-up named the log `agent-baseline`, and the diagnostics package's
+    sink refuses a prefix holding a `-`, from inside `ConfigureLogging`. No test had handed the package the start-up's
+    options. `ReviewLogging.Options` builds them now, the log named `agentbaseline` as the demo's is `diffview`, and
+    `ReviewLogTests` builds the package's own sink from them. Three more mutations in `Mutations/review-log.json`, the
+    dashed prefix first, each kill that test in a run narrowed to them; the full run the change owes follows the pass.
+    The suite ran 1116 of 1116 on Windows, `Passed!`, which `catch-crash` judged healthy. `DECISIONS.md`,
+    *AgentBaseline logs its review*. The pass runs over a second build.
 
 50. **Two buttons walk the sections that differ — Brian, 2026-11-19.** Looking at JanusHalo's `CLAUDE.md` against the
     JANUSSER6 seed in the review window, finding each section's mark meant scrolling and clicking, and the drag that

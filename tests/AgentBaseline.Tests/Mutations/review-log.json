@@ -4,7 +4,8 @@
   // press came from, and none for a caret's move; the start-up's command line, corpus, seed, decision file and what it
   // left out, or why it refused; the
   // window's size as it opens and once a resize rests; the view handed the factory, so its panes' acts land in the
-  // same log with the library's interaction lines alone raised; and no line carrying the text under review.
+  // same log with the library's interaction lines alone raised; the options the start-up hands the diagnostics
+  // package, which must accept them; and no line carrying the text under review.
   //
   //   dotnet run scripts/mutate-behaviour.cs -- --set tests/AgentBaseline.Tests/Mutations/review-log.json
   "project": "tests/AgentBaseline.Tests/AgentBaseline.Tests.csproj",
@@ -263,6 +264,33 @@
       "new": "",
       "killer": "A_press_of_the_section_walk_writes_where_it_went_and_what_made_it",
       "says": "Collections differ"
+    },
+    {
+      "name": "the log's file name prefix holds a dash, as the first cut's did",
+      "file": "src/AgentBaseline/ReviewLogging.cs",
+      "old": "FileNamePrefix = \"agentbaseline\",",
+      "new": "FileNamePrefix = \"agent-baseline\",",
+      "killer": "The_diagnostics_package_accepts_the_options_the_start_up_hands_it_and_names_the_file_after_the_tool",
+      "says": "File name prefix must be non-empty",
+      "because": "the package reads the bucket's stamp back out of the file name after a dash, so it refuses the prefix at start-up, before any window: plan 00037 step 6's first build died so"
+    },
+    {
+      "name": "the log is named after the tool's title rather than its file",
+      "file": "src/AgentBaseline/ReviewLogging.cs",
+      "old": "FileNamePrefix = \"agentbaseline\",",
+      "new": "FileNamePrefix = \"AgentBaseline\",",
+      "killer": "The_diagnostics_package_accepts_the_options_the_start_up_hands_it_and_names_the_file_after_the_tool",
+      "says": "Strings differ",
+      "because": "a post-mortem looks for the file by its name"
+    },
+    {
+      "name": "the log keeps only warnings",
+      "file": "src/AgentBaseline/ReviewLogging.cs",
+      "old": "MinimumLevel = LogEventLevel.Information,",
+      "new": "MinimumLevel = LogEventLevel.Warning,",
+      "killer": "The_diagnostics_package_accepts_the_options_the_start_up_hands_it_and_names_the_file_after_the_tool",
+      "says": "Values differ",
+      "because": "the file would drop every line the review writes, and the library's interaction lines the factory raises to Information"
     },
     {
       "name": "the size written last is compared the other way round",
