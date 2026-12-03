@@ -361,6 +361,7 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
     private readonly PendingEdit _leftEdit = new();
     private readonly PendingEdit _rightEdit = new();
     private readonly RestingLine _queryLine = new();
+    private int _hostEditDepth;
 
     private readonly DiffKeyBindings _bindings;
 
@@ -1155,6 +1156,39 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
 
     /// <summary>Whether <paramref name="side"/> has been edited since its source was assigned.</summary>
     public bool IsEdited(DiffSide side) => side == DiffSide.Left ? _leftEdited : _rightEdited;
+
+    /// <summary>
+    /// Opens a scope inside which every change to either side's document is the host's own: an edit the
+    /// host makes in code, not one a reader made. The interaction line such an edit is written as,
+    /// <c>[Pane.Edit]</c>, then carries <c>source=host</c>, and is never one line with a reader's edit on
+    /// either side of it.
+    /// </summary>
+    /// <returns>The scope, which ends when it is disposed.</returns>
+    /// <remarks>
+    /// Whatever line is still waiting for its rest as the scope opens is written first, so the scope's edits
+    /// are a line of their own. That line waits for its rest as a reader's edit does, so the host can write
+    /// its own line for the act first. A scope opened inside another is the outer one's. It is the edit that
+    /// counts, not the verb that made it: a copy or a revert the host runs inside the scope is the host's
+    /// edit too.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// using (view.BeginHostEdit())
+    /// {
+    ///     view.LeftDocument.Replace(offset, length, text);
+    /// }
+    /// </code>
+    /// </example>
+    public IDisposable BeginHostEdit()
+    {
+        VerifyAccess();
+        if (_hostEditDepth++ == 0)
+        {
+            FlushRestingLines();
+        }
+
+        return new HostEditScope(this);
+    }
 
     private void OnLeftDocumentChanged(object? sender, DocumentChangeEventArgs e) => OnDocumentChanged(DiffSide.Left, e);
 
@@ -2848,7 +2882,8 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
 
     /// <summary>
     /// A change to a side's document, whatever made it — a keystroke, a paste, a copy from the other
-    /// side, a revert — gathered into that side's line until the edits rest.
+    /// side, a revert — gathered into that side's line until the edits rest; one made inside
+    /// <see cref="BeginHostEdit"/> into a line of its own, the host's.
     /// </summary>
     private void GatherEdit(DiffSide side, DocumentChangeEventArgs e)
     {
@@ -2856,7 +2891,14 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
         int first = document.GetLineByOffset(Math.Min(e.Offset, document.TextLength)).LineNumber;
         int last = document.GetLineByOffset(Math.Min(e.Offset + e.InsertionLength, document.TextLength)).LineNumber;
         PendingEdit pending = side == DiffSide.Left ? _leftEdit : _rightEdit;
-        pending.Add(first, last, CountLineBreaks(e.InsertedText?.Text), CountLineBreaks(e.RemovedText?.Text));
+        bool byHost = _hostEditDepth > 0;
+        if (pending.ByHost != byHost)
+        {
+            // A host's edit and a reader's are never one line: the one waiting is written first.
+            pending.Line.Flush();
+        }
+
+        pending.Add(first, last, CountLineBreaks(e.InsertedText?.Text), CountLineBreaks(e.RemovedText?.Text), byHost);
         pending.Line.Arm(TimeProvider, ActRest, () => pending.Write(_controller.InteractionLogger, side));
     }
 
@@ -2878,12 +2920,16 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
 
         public RestingLine Line { get; } = new();
 
-        public void Add(int first, int last, int added, int removed)
+        /// <summary>Whether the edits gathered are the host's own, made inside <see cref="BeginHostEdit"/>.</summary>
+        public bool ByHost { get; private set; }
+
+        public void Add(int first, int last, int added, int removed, bool byHost)
         {
             _first = Math.Min(_first, first);
             _last = Math.Max(_last, last);
             _added += added;
             _removed += removed;
+            ByHost = byHost;
         }
 
         public void Write(ILogger? logger, DiffSide side)
@@ -2893,11 +2939,29 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
                 return;
             }
 
-            DiffViewLog.PaneEdited(logger, side, _first, _last, _added, _removed);
+            DiffViewLog.PaneEdited(logger, side, _first, _last, _added, _removed, ByHost);
             _first = int.MaxValue;
             _last = 0;
             _added = 0;
             _removed = 0;
+            ByHost = false;
+        }
+    }
+
+    /// <summary>The scope <see cref="BeginHostEdit"/> hands out, which ends once, when it is first disposed.</summary>
+    private sealed class HostEditScope(SideBySideDiffView view) : IDisposable
+    {
+        private bool _ended;
+
+        public void Dispose()
+        {
+            if (_ended)
+            {
+                return;
+            }
+
+            _ended = true;
+            view._hostEditDepth--;
         }
     }
 

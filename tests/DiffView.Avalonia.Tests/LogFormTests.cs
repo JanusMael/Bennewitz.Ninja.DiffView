@@ -193,7 +193,8 @@ public sealed partial class LogFormTests
         yield return (nameof(DiffViewLog.PaneCopy), l => DiffViewLog.PaneCopy(l, DiffSide.Left, block));
         yield return (nameof(DiffViewLog.PaneCopy), l => DiffViewLog.PaneCopy(l, DiffSide.Right, selected));
         yield return (nameof(DiffViewLog.PaneCopy), l => DiffViewLog.PaneCopy(l, DiffSide.Left, none));
-        yield return (nameof(DiffViewLog.PaneEdited), l => DiffViewLog.PaneEdited(l, DiffSide.Left, 3, 5, 1, 0));
+        yield return (nameof(DiffViewLog.PaneEdited), l => DiffViewLog.PaneEdited(l, DiffSide.Left, 3, 5, 1, 0, byHost: false));
+        yield return (nameof(DiffViewLog.PaneEdited), l => DiffViewLog.PaneEdited(l, DiffSide.Left, 3, 5, 1, 0, byHost: true));
         yield return (nameof(DiffViewLog.PaneSaved), l => DiffViewLog.PaneSaved(l, DiffSide.Right, SaveOutcome.ChangedOnDisk));
         yield return (nameof(DiffViewLog.ConnectorClick), l => DiffViewLog.ConnectorClick(l, 2));
         yield return (nameof(DiffViewLog.ConnectorDrag), l => DiffViewLog.ConnectorDrag(l, 0.625));

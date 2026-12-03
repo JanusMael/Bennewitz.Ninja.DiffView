@@ -232,7 +232,11 @@ internal sealed class ReviewSession
         (TextEdit edit, TakeResult result) = AccumulatorEdits.Take(left.Text, Shown.Outline, index);
         if (result != TakeResult.Unchanged)
         {
-            left.Replace(edit.Offset, edit.Length, edit.Text);
+            // The tool's edit, not the reader's typing: the library's line for it says source=host.
+            using (view.BeginHostEdit())
+            {
+                left.Replace(edit.Offset, edit.Length, edit.Text);
+            }
         }
 
         Decide(new SectionDecision(DecisionKind.Taken, SectionIdentity.Of(section), Current.Candidate.Label, section.Content));
@@ -305,7 +309,10 @@ internal sealed class ReviewSession
     {
         TextDocument left = view.LeftDocument;
         (TextEdit removal, MarkdownSection dropped) = AccumulatorEdits.Drop(left.Text, headingPath);
-        left.Replace(removal.Offset, removal.Length, removal.Text);
+        using (view.BeginHostEdit())
+        {
+            left.Replace(removal.Offset, removal.Length, removal.Text);
+        }
         Decide(new SectionDecision(DecisionKind.Dropped, SectionIdentity.Of(dropped), null, null));
     }
 

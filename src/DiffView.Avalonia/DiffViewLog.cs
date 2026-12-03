@@ -382,10 +382,19 @@ internal static class DiffViewLog
     /// <summary>
     /// A side's edits since its last line, once they rest: the lines they touched and how many line
     /// breaks they added and took away, counted and never kept. A keystroke, a paste, a copy from the
-    /// other side and a revert are each a change to the document, so each is written.
+    /// other side and a revert are each a change to the document, so each is written; one the host made
+    /// inside <see cref="SideBySideDiffView.BeginHostEdit"/> says so, <c>source=host</c>.
     /// </summary>
-    public static void PaneEdited(ILogger? logger, DiffSide side, int firstLine, int lastLine, int linesAdded, int linesRemoved)
+    public static void PaneEdited(ILogger? logger, DiffSide side, int firstLine, int lastLine, int linesAdded, int linesRemoved, bool byHost)
     {
+        if (byHost)
+        {
+            logger?.LogDebug(
+                "[Pane.Edit] pane={Pane} firstLine={FirstLine} lastLine={LastLine} linesAdded={LinesAdded} linesRemoved={LinesRemoved} source={Source}",
+                side.ToString(), firstLine, lastLine, linesAdded, linesRemoved, Host);
+            return;
+        }
+
         logger?.LogDebug(
             "[Pane.Edit] pane={Pane} firstLine={FirstLine} lastLine={LastLine} linesAdded={LinesAdded} linesRemoved={LinesRemoved}",
             side.ToString(), firstLine, lastLine, linesAdded, linesRemoved);
@@ -449,6 +458,9 @@ internal static class DiffViewLog
 
     /// <summary>A command's source: a button of the view's own chrome — the find bar's, the banner's, the strip's.</summary>
     internal const string Button = "button";
+
+    /// <summary>An edit's source, where the host made it inside <see cref="SideBySideDiffView.BeginHostEdit"/>.</summary>
+    internal const string Host = "host";
 
     /// <summary>
     /// What a command acts on, where a line can say: a pane's selected lines, or a block by its index;

@@ -5993,3 +5993,36 @@ read. The four sets the change owes then ran as declared in four worktrees, each
 `interaction-log.json`'s 45 mutations over its 24 tests and `demo-action-log.json`'s 12 over its 11, the repaired
 two among them; `log-form.json`'s 13 over its 3; and `view-emphasis.json`'s 6 over its 5, owed by `DiffBuildController.cs`.
 The suite ran 1097 of 1097 on Windows, which `catch-crash` judged healthy.
+
+## A host's own edit is written as the host's
+
+Plan 00037 step 6, on Brian's word of 2026-12-03, in the `/choices` that followed the first pass through the tool. A
+take or a drop rewrites AgentBaseline's baseline through its `TextDocument`, and the library wrote that edit as it
+writes any change to a side's document: a `[Pane.Edit]` half a second after the verb's own line, which a reader of the
+log could tell from the operator's typing by its timing alone. Of keeping the line as it was, labelling it, or
+dropping it, he chose the label, with the three side by side: the edit line is the only one that says where in the
+baseline a take landed, and the label says who made it.
+
+**A scope the host opens.** `SideBySideDiffView.BeginHostEdit()` hands out an `IDisposable`, and every change to either
+side's document while one is open is the host's: its line ends `source=host`. A host edits the document it already
+holds, through AvaloniaEdit's own calls, so a scope is the one shape that covers however many of them an act makes,
+as `DiffViewStrings.Override` covers a test. It is the edit that counts and not the verb that made it: a copy or a
+revert a host runs inside a scope is the host's edit too.
+
+**Never one line with a reader's edit.** Opening the outermost scope writes whatever line is still resting, so a
+scope's edits are a line of their own and two scopes are two lines; and a reader's edit made while the host's line
+rests writes the host's first. A scope opened inside another is the outer one's. The host's line rests as any edit's
+does, so the act's own line comes before it, `[Review.Take]` before a take's edit as `[Pane.Copy]` before a copy's.
+
+**In AgentBaseline** a take and a drop each open one, and nothing else there edits a document; typing in the baseline
+stays the reader's.
+
+**Proved.** `InteractionLogTests.An_edit_the_host_makes_is_written_as_its_own_and_never_one_line_with_the_readers`
+interleaves typing and scopes, two scopes back to back and one inside another, and reads every line; six mutations in
+`Mutations/interaction-log.json` each kill it: the flag, each of the two flushes, the nesting, a scope that never ends
+and the writer. `ReviewLogTests.A_take_and_a_drop_write_their_edits_as_the_hosts_and_typing_stays_the_readers` reads a
+take's, a drop's and a typed edit's lines, and two mutations in `Mutations/review-log.json`, each unwrapping one verb,
+kill it. `LogFormTests` reads the labelled line in a family sink and under `Microsoft.Extensions.Logging`, and
+`fixtures/api/sidebyside.txt` gains the one member. The ten sets the change owes ran 389 mutations as declared in four
+worktrees, each of their 153 declared tests killed by one, and the suite ran 1118 of 1118 on Windows, which
+`catch-crash` judged healthy.

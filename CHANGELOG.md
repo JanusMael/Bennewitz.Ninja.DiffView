@@ -21,6 +21,9 @@ All notable changes to DiffView are recorded here. The format follows
   line for each move, press of the section walk, verb, save and theme switch, each saying what made it, and the
   start-up's command line, corpus and what it left out. Its view is handed the same factory, so the library's
   interaction lines land in the same file. No line carries a section's body.
+- **`SideBySideDiffView.BeginHostEdit`: a host's own edits are written as its own** — plan 00037. Every change to a
+  side's document made while the scope it hands out is open is written `[Pane.Edit] … source=host`, never one line
+  with a reader's edit. AgentBaseline's takes and drops make theirs inside one, so its log tells them from typing.
 - **The review window walks the sections that differ** — plan 00038. *Previous section* and *Next section*, and
   Ctrl+P and Ctrl+N, Beyond Compare's keys for the same, go to the previous or the next section the baseline and the
   candidate do not hold alike, in the order the panes show their rows, each in the pane that has it and the right

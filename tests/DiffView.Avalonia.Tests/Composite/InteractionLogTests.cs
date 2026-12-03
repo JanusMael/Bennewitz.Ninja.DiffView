@@ -3,6 +3,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media.TextFormatting;
+using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Avalonia.VisualTree;
 using AvaloniaEdit.Rendering;
@@ -512,6 +513,56 @@ public sealed class InteractionLogTests
         time.Advance(SideBySideDiffView.ActRest);
         CompositeHost.Layout();
         Assert.Equal(["second"], written);
+    }
+
+    [AvaloniaFact]
+    public async Task An_edit_the_host_makes_is_written_as_its_own_and_never_one_line_with_the_readers()
+    {
+        using CompositeHost host = await Loaded();
+        host.View.LeftReadOnly = false;
+        host.View.LiveReDiff = false;
+        CompositeHost.Layout();
+        TextDocument left = host.View.LeftDocument;
+
+        // The reader types, and the host edits inside the rest: the reader's line is written as the scope opens.
+        Type(host, host.Left, line: 2, "a");
+        using (host.View.BeginHostEdit())
+        {
+            left.Insert(left.GetLineByNumber(3).Offset, "b");
+        }
+
+        // The reader types inside the host's rest: the host's line is written first, never joined to the typing.
+        Type(host, host.Left, line: 4, "c");
+
+        // Two scopes one after the other are two lines, each scope's edits its own.
+        using (host.View.BeginHostEdit())
+        {
+            left.Insert(left.GetLineByNumber(5).Offset, "d");
+        }
+
+        using (host.View.BeginHostEdit())
+        {
+            left.Insert(left.GetLineByNumber(6).Offset, "e");
+
+            // A scope opened inside another is the outer one's, so its edit joins the outer scope's line.
+            using (host.View.BeginHostEdit())
+            {
+                left.Insert(left.GetLineByNumber(7).Offset, "f");
+            }
+        }
+
+        host.Time.Advance(SideBySideDiffView.ActRest);
+        CompositeHost.Layout();
+
+        Assert.Equal(
+            [
+                "[Pane.Edit] pane=Left firstLine=2 lastLine=2 linesAdded=0 linesRemoved=0",
+                "[Pane.Edit] pane=Left firstLine=3 lastLine=3 linesAdded=0 linesRemoved=0 source=host",
+                "[Pane.Edit] pane=Left firstLine=4 lastLine=4 linesAdded=0 linesRemoved=0",
+                "[Pane.Edit] pane=Left firstLine=5 lastLine=5 linesAdded=0 linesRemoved=0 source=host",
+                "[Pane.Edit] pane=Left firstLine=6 lastLine=7 linesAdded=0 linesRemoved=0 source=host",
+            ],
+            Interactions(host.Logs).Select(r => r.Message));
     }
 
     [AvaloniaFact]
