@@ -4,10 +4,11 @@
 
 **`main` carries everything through PR #62** — PR #62 merged on 2026-11-26 once all twelve of its checks had passed.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1116** here, `Passed!`,
-by a local run over plan 00037's branch rebased onto PR #62, its steps 1 to 5, the walk's lines and the repair to
-its start-up's log: plan 00035's 1023, plan 00036's 35, item 48's 12, the walk's 17, step 2's 3, step 3's 10,
-steps 4 and 5's 14, one for the walk's lines and one for the start-up's log options, none of them a frame.
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1118** here, `Passed!`,
+by a local run over plan 00037's branch rebased onto PR #62, its steps 1 to 5, the walk's lines, the repair to its
+start-up's log and a host's own edits: plan 00035's 1023, plan 00036's 35, item 48's 12, the walk's 17, step 2's 3,
+step 3's 10, steps 4 and 5's 14, one for the walk's lines, one for the start-up's log options and two for a host's
+own edits, none of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
@@ -2052,9 +2053,19 @@ wording.
     sink refuses a prefix holding a `-`, from inside `ConfigureLogging`. No test had handed the package the start-up's
     options. `ReviewLogging.Options` builds them now, the log named `agentbaseline` as the demo's is `diffview`, and
     `ReviewLogTests` builds the package's own sink from them. Three more mutations in `Mutations/review-log.json`, the
-    dashed prefix first, each kill that test in a run narrowed to them; the full run the change owes follows the pass.
+    dashed prefix first, each kill that test in a run narrowed to them, and the full run the change owed, in four
+    worktrees the same evening, ran `review-log.json`'s 34 and `startup.json`'s 70 as declared, every declared test
+    killed.
     The suite ran 1116 of 1116 on Windows, `Passed!`, which `catch-crash` judged healthy. `DECISIONS.md`,
     *AgentBaseline logs its review*. The pass runs over a second build.
+
+    ✅ **A host's own edit is written as the host's, 2026-12-03.** Brian chose, over keeping the line as it was or
+    dropping it, that the library's line for an edit a host makes in code say so. `SideBySideDiffView.BeginHostEdit`
+    opens a scope in which every change to a side's document is written `[Pane.Edit] … source=host`, never one line
+    with a reader's edit, and AgentBaseline's take and drop each open one. `InteractionLogTests` and `ReviewLogTests`
+    each gained a test, held by six mutations and two. The ten sets the change owes ran 389 mutations as declared in
+    four worktrees, each of their 153 declared tests killed by one, and the suite ran 1118 of 1118 on Windows,
+    `Passed!`, which `catch-crash` judged healthy. `DECISIONS.md`, *A host's own edit is written as the host's*.
 
 50. **Two buttons walk the sections that differ — Brian, 2026-11-19.** Looking at JanusHalo's `CLAUDE.md` against the
     JANUSSER6 seed in the review window, finding each section's mark meant scrolling and clicking, and the drag that

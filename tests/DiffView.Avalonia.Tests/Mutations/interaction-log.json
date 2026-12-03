@@ -4,7 +4,8 @@
   // a copy arrow, the connector, the map, the banner's and the strip's buttons — with a side's edits and a
   // typed query once they rest, and a navigation's landing after it; and plan 00029's pane seams, a click,
   // a selection and a fold, beside them. InteractionLogTests reads every line, holds a host at Information
-  // to none of them, and the text under comparison to no line at all.
+  // to none of them, and the text under comparison to no line at all. An edit the host makes inside
+  // BeginHostEdit is a line of the host's, source=host, never one line with a reader's edit.
   //
   //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/interaction-log.json
   //
@@ -366,6 +367,54 @@
       "old": "\"Dismiss\", DiffViewLog.Button",
       "new": "\"Close\", DiffViewLog.Button",
       "killer": "The_unified_views_banner_and_strip_are_written_as_the_side_by_side_views_are",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a host's edit is gathered as the reader's",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "bool byHost = _hostEditDepth > 0;",
+      "new": "bool byHost = false;",
+      "killer": "An_edit_the_host_makes_is_written_as_its_own_and_never_one_line_with_the_readers",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the reader's typing joins the host's waiting line",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "        if (pending.ByHost != byHost)\n        {\n            // A host's edit and a reader's are never one line: the one waiting is written first.\n            pending.Line.Flush();\n        }\n",
+      "new": "        // the line waiting is not written first\n",
+      "killer": "An_edit_the_host_makes_is_written_as_its_own_and_never_one_line_with_the_readers",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a host's second scope joins the first one's line",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "        if (_hostEditDepth++ == 0)\n        {\n            FlushRestingLines();\n        }\n",
+      "new": "        _hostEditDepth++;\n",
+      "killer": "An_edit_the_host_makes_is_written_as_its_own_and_never_one_line_with_the_readers",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a scope opened inside another writes the outer one's line",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "if (_hostEditDepth++ == 0)",
+      "new": "if (_hostEditDepth++ >= 0)",
+      "killer": "An_edit_the_host_makes_is_written_as_its_own_and_never_one_line_with_the_readers",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a host's scope never ends",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "view._hostEditDepth--;",
+      "new": "view._hostEditDepth += 0;",
+      "killer": "An_edit_the_host_makes_is_written_as_its_own_and_never_one_line_with_the_readers",
+      "says": "Collections differ"
+    },
+    {
+      "name": "a host's edit is written as the reader's",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "DiffViewLog.PaneEdited(logger, side, _first, _last, _added, _removed, ByHost);",
+      "new": "DiffViewLog.PaneEdited(logger, side, _first, _last, _added, _removed, byHost: false);",
+      "killer": "An_edit_the_host_makes_is_written_as_its_own_and_never_one_line_with_the_readers",
       "says": "Collections differ"
     },
     {

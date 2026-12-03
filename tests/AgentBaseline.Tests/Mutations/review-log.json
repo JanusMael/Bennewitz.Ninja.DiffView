@@ -5,7 +5,8 @@
   // left out, or why it refused; the
   // window's size as it opens and once a resize rests; the view handed the factory, so its panes' acts land in the
   // same log with the library's interaction lines alone raised; the options the start-up hands the diagnostics
-  // package, which must accept them; and no line carrying the text under review.
+  // package, which must accept them; a take's and a drop's edits written as the tool's own, source=host, and typing
+  // as the reader's; and no line carrying the text under review.
   //
   //   dotnet run scripts/mutate-behaviour.cs -- --set tests/AgentBaseline.Tests/Mutations/review-log.json
   "project": "tests/AgentBaseline.Tests/AgentBaseline.Tests.csproj",
@@ -291,6 +292,24 @@
       "killer": "The_diagnostics_package_accepts_the_options_the_start_up_hands_it_and_names_the_file_after_the_tool",
       "says": "Values differ",
       "because": "the file would drop every line the review writes, and the library's interaction lines the factory raises to Information"
+    },
+    {
+      "name": "a take's edit is written as the reader's",
+      "file": "src/AgentBaseline/ReviewSession.cs",
+      "old": "            using (view.BeginHostEdit())\n            {\n                left.Replace(edit.Offset, edit.Length, edit.Text);\n            }",
+      "new": "            left.Replace(edit.Offset, edit.Length, edit.Text);",
+      "killer": "A_take_and_a_drop_write_their_edits_as_the_hosts_and_typing_stays_the_readers",
+      "says": "Collections differ",
+      "because": "a take's edit would read as the operator's typing, which is what Brian chose the label to tell apart"
+    },
+    {
+      "name": "a drop's edit is written as the reader's",
+      "file": "src/AgentBaseline/ReviewSession.cs",
+      "old": "        using (view.BeginHostEdit())\n        {\n            left.Replace(removal.Offset, removal.Length, removal.Text);\n        }",
+      "new": "        left.Replace(removal.Offset, removal.Length, removal.Text);",
+      "killer": "A_take_and_a_drop_write_their_edits_as_the_hosts_and_typing_stays_the_readers",
+      "says": "Collections differ",
+      "because": "a drop's edit would read as the operator's, and join the typing after it into one line"
     },
     {
       "name": "the size written last is compared the other way round",

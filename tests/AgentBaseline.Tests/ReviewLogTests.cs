@@ -223,6 +223,35 @@ public sealed class ReviewLogTests
     }
 
     [AvaloniaFact]
+    public async Task A_take_and_a_drop_write_their_edits_as_the_hosts_and_typing_stays_the_readers()
+    {
+        using FixtureTree tree = new();
+        using CapturedLog log = new();
+        ReviewQueue queue = QueueOf(tree, Seed, Machine1);
+        ReviewWindow window = new();
+        using ReviewHost host = new(window);
+        await host.AwaitBuildAsync(() => window.Review(queue));
+
+        // Machine 1's One taken over the seed's, the baseline's Two dropped, then a word typed at the baseline's end.
+        ReviewHost.PutCaret(host.Right, 5);
+        Click(window.TakeButton);
+        ReviewHost.PutCaret(host.Left, 9);
+        Click(window.DropButton);
+        host.Type(host.Left, host.Left.Document.TextLength, Typed);
+
+        // The rests come due, and with them the re-diff the edits armed.
+        await host.AwaitBuildAsync(() => host.Time.Advance(TimeSpan.FromSeconds(1)));
+
+        Assert.Equal(
+            [
+                "[Pane.Edit] pane=Left firstLine=3 lastLine=5 linesAdded=2 linesRemoved=2 source=host",
+                "[Pane.Edit] pane=Left firstLine=6 lastLine=6 linesAdded=0 linesRemoved=4 source=host",
+                "[Pane.Edit] pane=Left firstLine=6 lastLine=6 linesAdded=0 linesRemoved=0",
+            ],
+            log.Lines("[Pane.Edit]"));
+    }
+
+    [AvaloniaFact]
     public async Task A_verb_in_no_section_says_so_and_a_refused_one_says_why()
     {
         // The seed holds two Ones, so a take or a drop at One cannot tell which; and a line above its title, in no section.
