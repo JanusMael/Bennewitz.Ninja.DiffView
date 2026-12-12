@@ -596,7 +596,9 @@ public sealed class InteractionLogTests
     [AvaloniaFact]
     public async Task The_find_bars_acts_are_written_and_its_query_only_as_its_length()
     {
-        using CompositeHost host = await Loaded();
+        // Wide enough for the whole bar in every culture CI runs: its one row runs past 900 px in German under Linux's
+        // default font, its Close button starting at 933 px, and a click aimed there lands on nothing.
+        using CompositeHost host = await Loaded(width: 1280);
         host.Left.TextArea.Focus();
         CompositeHost.Layout();
         Press(host, Key.F, PhysicalKey.F, RawInputModifiers.Control);
@@ -888,10 +890,10 @@ public sealed class InteractionLogTests
             Interactions(host.Logs).Select(r => r.Message));
     }
 
-    private static async Task<CompositeHost> Loaded(CapturingLoggerFactory? logs = null)
+    private static async Task<CompositeHost> Loaded(CapturingLoggerFactory? logs = null, double width = 900)
     {
         (string left, string right) = CompositeHost.SmallFixture();
-        CompositeHost host = new(width: 900, height: 700, logs: logs);
+        CompositeHost host = new(width: width, height: 700, logs: logs);
         host.Show();
         await host.LoadAsync(left, right);
         CompositeHost.Layout();
@@ -1066,6 +1068,9 @@ public sealed class InteractionLogTests
             owner.GetVisualDescendants().OfType<Avalonia.Controls.Control>(), c => c.Name == part);
         Point at = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)
             ?? throw new InvalidOperationException("The control is not in the window.");
+        Assert.True(
+            new Rect(window.Bounds.Size).Contains(at),
+            $"{part} is centred at {at}, outside the {window.Bounds.Size} window, so a click there lands on nothing.");
         window.MouseDown(at, MouseButton.Left);
         window.MouseUp(at, MouseButton.Left);
         CompositeHost.Layout();

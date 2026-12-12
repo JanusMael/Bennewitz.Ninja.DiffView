@@ -1997,8 +1997,8 @@ wording.
     him and left no log, he asked for a log in ClaudeForge's style there, in the library and in the demo alike, and
     chose ClaudeForge's form for every line, a tag and `key=value` pairs, coordinated through the Templates session as
     the family's standard, Templates' plan 00014. Plan 00037 was revised to that standard, approved on 2026-11-21 and
-    committed alone; it is complete on `feat/each-surface-logs-what-its-user-did`, and goes up as one pull request
-    on Brian's word of 2026-12-03.
+    committed alone; it is complete on `feat/each-surface-logs-what-its-user-did`, and went up as PR #63 on
+    2026-12-11, on Brian's word of 2026-12-03.
 
     ✅ **Step 1 done 2026-11-21: the demo's pipeline writes each line through.** A process that logged 206 lines and
     died by `Environment.FailFast` left all 206 in the file, and both sinks render `{Message:lj}`, which writes an enum
@@ -2107,6 +2107,16 @@ wording.
     unexpectedly red, wrong-killer or aborted; all 97 guards were tripped first by one of them, and the worktrees
     were removed after it.
 
+    ⚠ **Up as PR #63 on 2026-12-11, where the German leg failed one test of 1184.** That leg runs on Linux, and
+    there, in German and with a count showing, the side-by-side view's find bar began its Close button past the
+    edge of a 900-pixel window, at 933 px in WSL's Ubuntu, so `InteractionLogTests`' click on it landed on nothing
+    and the bar stayed open. In English the row fits on Linux, and in German on Windows; the unified view's, which
+    has no scope group, fits in German on both; the overflow is item 53. The test now runs at 1280 px, and its
+    click helper refuses a point outside the window and names where the part was: under German in WSL it passes
+    at 1280 and, put back at 900, fails on that refusal, `PART_Close` centred at 944.5 px. On Windows
+    `InteractionLogTests` ran 25 of 25 in English and in German, and `Mutations/interaction-log.json`, which the
+    test file owes, gave all 51 as declared in four worktrees.
+
 50. **Two buttons walk the sections that differ — Brian, 2026-11-19.** Looking at JanusHalo's `CLAUDE.md` against the
     JANUSSER6 seed in the review window, finding each section's mark meant scrolling and clicking, and the drag that
     did it was item 48's crash. Plan 00038, approved the same day once his `/choices` had settled it: *Previous
@@ -2148,6 +2158,15 @@ wording.
     removed one the window had not named. The two ways out: *Drop* acts only while the line names the baseline's
     section, or the line names *Drop*'s section whichever caret moved last.
 
+53. **The find bar's one row runs past a narrow view — PR #63's German leg, 2026-12-11.** In German on Linux the
+    side-by-side view's find bar, with a count showing, is wider than 900 px: in a 900-pixel window the view
+    fills, its Close button begins at 933 px, past the window's edge, where it can be neither seen nor clicked,
+    though Escape still closes the bar. In English on Linux and in German on Windows the row fits, and the
+    unified view's, which hides the scope group, fits in German on both. The bar is one horizontal `StackPanel`
+    that neither wraps nor gives way (`Themes/DiffFindBar.axaml`), its query box a fixed 220 px, so a narrower
+    host or longer labels lose more of the row's end. The ways out found so far: the row wraps, the query box
+    gives way first, or what the row cannot hold goes behind a button of its own.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
@@ -2156,8 +2175,8 @@ same day, items 39, 26 and 40 landed as PRs #55, #56 and #57 on 2026-11-12, item
 2026-11-16 and item 46 as PR #59 the same day, item 48 landed as PR #60 on 2026-11-23, item 41 as PR #61 on
 2026-11-24 and item 50 as PR #62 on 2026-11-26, items 42, 43 and 47 wait for DiffView's next `repo-conventions` sync,
 which Brian put after plan 00037's merge on 2026-12-03, and item 44 for that merge too, AppKit's package being out,
-item 45 for the ClaudeForge session's verdict, item 49, plan 00037, is complete on its branch and goes up as one pull
-request, and items 51 and 52 came from its pass through the tool. **Every other open item was
+item 45 for the ClaudeForge session's verdict, item 49, plan 00037, is up as PR #63, items 51 and 52 came from its
+pass through the tool, and item 53 from its pull request's German leg. **Every other open item was
 scheduled by Brian on 2026-10-30**: item 24 conforms on its branch, `apply` and the new required check left to Brian, and item
 14 follows it; items 19, 20 and 21 are done together on `chore/the-small-items`, stacked on it, with item
 19's attended run at 200% made on 2026-11-06; and item 23's brief went to the Inspections repository. Item 25 came the
