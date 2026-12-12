@@ -566,6 +566,12 @@ no dates, no counts.
   `DiffViewStrings.Localization` once at start-up was measured and recovers 16 of 94:
   `LocalizationTests` assigns the seam and calls `ResetForTesting` in a `finally`, both by design,
   and the serial run reverts every test after it to the machine's language.
+- **A click a test aims at a part by its place is refused outside the window.** The culture leg runs German on
+  Linux, whose default font set the find bar's row wider than Windows did, and that row neither wraps nor gives
+  way: in a 900-pixel window there its Close button began past the edge, so a click aimed at it landed on nothing
+  and read as the bar ignoring it, while the same test passed on Windows in German and on Linux in English.
+  `InteractionLogTests.ClickPart` refuses such a point and names where the part was, and a test that clicks the
+  side-by-side find bar gives it a window wide enough for German on Linux.
 
 ## 6. The composite
 
