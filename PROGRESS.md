@@ -13,8 +13,8 @@ own edits, none of them a frame.
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
 `scripts/mutate-gates.sh` carries **141** mutations and derives **97** guards from the gate files; CI runs its
-`--guards` half and its `--check` on Linux, and the last full run — over item 48's branch, on 2026-11-19, in four
-worktrees — gave all 141 as declared: 130 killed by the test each names, 9 by the build and 2 green by
+`--guards` half and its `--check` on Linux, and the last full run — over plan 00037's branch, on 2026-12-11, in
+four worktrees — gave all 141 as declared: 130 killed by the test each names, 9 by the build and 2 green by
 design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 97 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
 has been off for every run since the first of item 14's two lost three mutations to `MSB4166`, an MSBuild
@@ -1871,6 +1871,10 @@ wording.
     DiffView pins CodeQuality at `2026.4.1104`; the move owes at least one suppression in `scripts/mutate-gates.cs`,
     its reason in `DECISIONS.md`, and a full gate run. With it goes item 30's mutation that moved a pin back, which
     the build refuses at XamlQuality `2026.4.1111`, rebuilt as a harness fixture that pins its own package.
+    On 2026-12-03 Brian put it with DiffView's next `repo-conventions` sync, which follows plan 00037's merge.
+    CodeQuality `2026.4.1202` and `2026.4.1203` have since added `BNCQ3004` to `BNCQ3006`, `BNCQ1011` and `BNCQ3003`;
+    Inspections' reading of `main` at `8e51345` finds `BNCQ3004` once in each test project and `BNCQ3003` at two
+    lookups, in `DiffPanePresenter.cs` and `DiffBrushes.cs`.
 
 43. **Templates' release-target rule — Brian, 2026-11-16: decided at DiffView's next `repo-conventions` sync.**
     Templates#90, merged 2026-11-11, has `check` require `scripts/release-target.cs` of a repository whose
@@ -1884,6 +1888,9 @@ wording.
     session was asked the same day to take ClaudeForge's switch into AppServices.Avalonia and publish it, the pattern
     being one every app of his needs. Adopting it here waits for that package. `DECISIONS.md`, *The review window's
     theme button is ClaudeForge's, until AppKit publishes one*.
+    AppServices `2026.4.1203` published it on 2026-12-03, `ThemeToggleButton` in
+    `Bennewitz.Ninja.AppServices.Avalonia`, so it waits now for plan 00037's merge, whose branch changes the window's
+    code.
 
 45. **A headless flake DiffView's test assemblies are open to — the Templates session, 2026-11-16, routing a finding
     of the ClaudeForge session's.** Under Avalonia's default `PerTest` isolation, a thread that reads
@@ -1990,7 +1997,8 @@ wording.
     him and left no log, he asked for a log in ClaudeForge's style there, in the library and in the demo alike, and
     chose ClaudeForge's form for every line, a tag and `key=value` pairs, coordinated through the Templates session as
     the family's standard, Templates' plan 00014. Plan 00037 was revised to that standard, approved on 2026-11-21 and
-    committed alone; it is under way on `feat/each-surface-logs-what-its-user-did`, local.
+    committed alone; it is complete on `feat/each-surface-logs-what-its-user-did`, and goes up as one pull request
+    on Brian's word of 2026-12-03.
 
     ✅ **Step 1 done 2026-11-21: the demo's pipeline writes each line through.** A process that logged 206 lines and
     died by `Environment.FailFast` left all 206 in the file, and both sinks render `{Message:lj}`, which writes an enum
@@ -2067,6 +2075,38 @@ wording.
     four worktrees, each of their 153 declared tests killed by one, and the suite ran 1118 of 1118 on Windows,
     `Passed!`, which `catch-crash` judged healthy. `DECISIONS.md`, *A host's own edit is written as the host's*.
 
+    ✅ **Step 6's pass through AgentBaseline, each log read back cold — 2026-11-30 and 2026-12-11.** Brian reviewed
+    the 2026-11-10 corpus's first pair, JanusHalo against the JANUSSER6 seed, and each log was read before anything
+    else was looked at. The first pass, over a build of `5efc4b6`, gave back his whole path: the window resized; the
+    walk's buttons pressed six times, the last three going back and coming round; one line copied by a copy arrow; a
+    take that came back `unchanged` because the copy had made it, and one that replaced 21 lines; the moves between
+    the two candidates; the theme switched to light; two saves dismissed and a third written; and the exit. He
+    corrected nothing in it, and asked for a second pass to get in the keys it said he had not pressed. Two windows
+    for that were lost before anything was done in them, the first closing with no exit line, most likely with its
+    terminal tab when this session restarted, and the second with the machine's restart, their logs holding nothing
+    after the start but the window's sizes and, at a change of scaling, one compositor error of Avalonia's own. The
+    second pass, over a build of `9642228`, gave back three presses of Ctrl+N and three of Ctrl+P, `source=keyboard`,
+    the last coming round; a take that inserted a section the seed lacks, its edit written
+    `[Pane.Edit] … linesAdded=22 … source=host`; a drop refused with its reason and nothing written, which is item 52;
+    a selection of 207 characters in the taken section and one edit over it, written with no source; clicks in both
+    panes and two more selections; a save dismissed and a save written; and the exit. The one thing the log could
+    not say is that the edit was typing over the selection rather than deleting it, which the saved file shows, an
+    edit's line counting lines and not characters. Between them the two passes made both of the walk's sources, all
+    three things a take can do to the baseline, a copy, a refused drop, a reader's edit beside the tool's, the theme
+    switch and both ends of a save; F8, leave, defer and a drop that removes are `ReviewLogTests`' alone.
+
+    ⭐ **Brian's choices of 2026-12-03, after the first pass**: a take's and a drop's edits are written as
+    the host's, which `9642228` built; the copy arrows the review window still offers are item 51, for later; plan
+    00037 goes up as one pull request once this record is written; DiffView's next `repo-conventions` sync, which
+    items 42, 43 and 47 wait for, follows its merge; and plan 00038's session, idle since PR #62, is archived.
+
+    ✅ **The full gate run the branch owed, 2026-12-11.** It edits five files the gates' mutations edit,
+    `SideBySideDiffView.cs`, `DiffBuildController.cs`, `InlineDiffView.cs`, `DiffFindBar.cs` and `DiffPaneMenu.cs`,
+    and no run had been made over it. In four worktrees and 16 minutes, over `9642228`, it gave all 141 as declared:
+    130 killed by the test each names, 9 by the build and 2 green by design, with nothing survived, no-op,
+    unexpectedly red, wrong-killer or aborted; all 97 guards were tripped first by one of them, and the worktrees
+    were removed after it.
+
 50. **Two buttons walk the sections that differ — Brian, 2026-11-19.** Looking at JanusHalo's `CLAUDE.md` against the
     JANUSSER6 seed in the review window, finding each section's mark meant scrolling and clicking, and the drag that
     did it was item 48's crash. Plan 00038, approved the same day once his `/choices` had settled it: *Previous
@@ -2090,15 +2130,34 @@ wording.
     ahead of plan 00037, which was rebased onto it and writes the walk's lines; his look at the walk over the first
     pair, which no test gives, comes with plan 00037's pass through the tool.
 
+51. **The review window still offers the library's copy arrows — the first pass, 2026-11-30, and Brian's choice of
+    2026-12-03 to leave it for later.** Brian copied one line into the baseline with a right pane's arrow, then took
+    the section that held it, which came back `unchanged`. A take never copies by the diff's alignment, which over a
+    reordered candidate writes one rule over another (`AccumulatorEdits`); an arrow copies exactly that way and
+    records no decision, so here one was recorded only because the take followed. No decision covers whether the
+    window offers the arrows at all. The two ways out found so far: the save reports the baseline's lines that no
+    take, drop or decision accounts for, or the library gains a switch that hides the arrows and AgentBaseline sets
+    it.
+
+52. **A drop takes the section under the left pane's caret, which the window may not be naming — the second pass,
+    2026-12-11.** Brian walked the right pane with the keys, took the section the walk had reached, and pressed
+    *Drop* two seconds later. The drop went to the section under the left pane's caret, which nothing had moved from
+    the top of the seed: *Working preferences*, the whole of the first heading. It was refused, every other section
+    under that heading changing with it, so nothing was written; but at the press the line under the panes stood on
+    the take and the mark on the right pane's section, and from a caret in a section of its own the drop would have
+    removed one the window had not named. The two ways out: *Drop* acts only while the line names the baseline's
+    section, or the line names *Drop*'s section whichever caret moved last.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
 and 34 as PRs #51 and #52 the same day, items 35 and 37 landed as PR #53 on 2026-11-11 and item 38 as PR #54 the
 same day, items 39, 26 and 40 landed as PRs #55, #56 and #57 on 2026-11-12, item 36 landed as PR #58 on
 2026-11-16 and item 46 as PR #59 the same day, item 48 landed as PR #60 on 2026-11-23, item 41 as PR #61 on
-2026-11-24 and item 50 as PR #62 on 2026-11-26, item 42 follows it, items 43 and 47 wait for DiffView's next
-`repo-conventions` sync, item 44 for AppKit's package, item 45 for the ClaudeForge session's verdict, and item 49, plan
-00037, is under way on its branch, its steps 1 to 5 done. **Every other open item was
+2026-11-24 and item 50 as PR #62 on 2026-11-26, items 42, 43 and 47 wait for DiffView's next `repo-conventions` sync,
+which Brian put after plan 00037's merge on 2026-12-03, and item 44 for that merge too, AppKit's package being out,
+item 45 for the ClaudeForge session's verdict, item 49, plan 00037, is complete on its branch and goes up as one pull
+request, and items 51 and 52 came from its pass through the tool. **Every other open item was
 scheduled by Brian on 2026-10-30**: item 24 conforms on its branch, `apply` and the new required check left to Brian, and item
 14 follows it; items 19, 20 and 21 are done together on `chore/the-small-items`, stacked on it, with item
 19's attended run at 200% made on 2026-11-06; and item 23's brief went to the Inspections repository. Item 25 came the
