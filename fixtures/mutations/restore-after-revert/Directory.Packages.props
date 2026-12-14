@@ -1,0 +1,16 @@
+<Project>
+  <!-- The fixture's own pins, the first of which its set's first mutation moves. Being the first Directory.Packages.props
+       found walking up from the project, this is the only one it reads.
+
+       DiffPlex for its assembly, which says which version it is and depends on nothing, so a pin moved changes that
+       version and nothing else. xunit.v3 runs the fixture's tests as the repository's run, on Microsoft.Testing.Platform;
+       its pin need not follow the repository's. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="DiffPlex" Version="1.9.0" />
+    <PackageVersion Include="xunit.v3" Version="3.2.2" />
+  </ItemGroup>
+</Project>

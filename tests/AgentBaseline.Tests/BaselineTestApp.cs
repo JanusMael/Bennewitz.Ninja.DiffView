@@ -13,6 +13,11 @@ using Semi.Avalonia;
 // parallelization off so they run serially.
 [assembly: AvaloniaTestApplication(typeof(BaselineTestApp))]
 
+// The isolation every test here has always run under, stated as BNCQ3004 asks: ordinary tests share this assembly
+// with the headless ones, and PerAssembly would hand them all one application. Whether the headless tests move to an
+// assembly of their own is open item 45's question.
+[assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerTest)]
+
 namespace Bennewitz.Ninja.AgentBaseline.Tests;
 
 /// <summary>

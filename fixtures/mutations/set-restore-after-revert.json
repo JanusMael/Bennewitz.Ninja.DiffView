@@ -1,0 +1,39 @@
+{
+  // A run's restore after a pin it moved, end to end. RestoreAfterRevertTests runs the harness with this set over a
+  // copy of restore-after-revert/ beside it, made a checkout of its own, so every path here is the copy's.
+  //
+  // The second mutation is the one a run gets wrong when it skips the restore after the first one's revert: built
+  // against the version the first moved the pin to, its test names that version, where the declared words name the
+  // pinned one, and the run reads wrong-assertion.
+  "project": "Probe.Tests.csproj",
+  "class": "Fixture.VersionTests",
+  "tests": [
+    "VersionTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "the pin moves to another version",
+      "file": "Directory.Packages.props",
+      "old": "<PackageVersion Include=\"DiffPlex\" Version=\"1.9.0\" />",
+      "new": "<PackageVersion Include=\"DiffPlex\" Version=\"1.7.2\" />",
+      "killer": "The_assembly_loaded_is_the_version_the_fixture_pins",
+      "says": "DiffPlex 1.7.2.0 is loaded"
+    },
+    {
+      "name": "a test fails in words that carry the version the build compiled against",
+      "file": "VersionTests.cs",
+      "old": "Assert.True(compiled is not null,",
+      "new": "Assert.True(compiled is null,",
+      "killer": "A_failure_here_says_which_version_the_build_compiled_against",
+      "says": "The build compiled against DiffPlex 1.9.0.0."
+    },
+    {
+      "name": "the pins are listed the other way round",
+      "file": "Directory.Packages.props",
+      "old": "    <PackageVersion Include=\"DiffPlex\" Version=\"1.9.0\" />\n    <PackageVersion Include=\"xunit.v3\" Version=\"3.2.2\" />\n",
+      "new": "    <PackageVersion Include=\"xunit.v3\" Version=\"3.2.2\" />\n    <PackageVersion Include=\"DiffPlex\" Version=\"1.9.0\" />\n",
+      "expect": "green",
+      "because": "a pin is found by its package's id, so the order of the pins says nothing"
+    }
+  ]
+}

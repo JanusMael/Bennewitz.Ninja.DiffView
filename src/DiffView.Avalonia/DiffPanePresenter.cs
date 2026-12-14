@@ -114,7 +114,12 @@ public class DiffPanePresenter : TextEditor
         // hard fallbacks in the palette. The compiled dictionary class keeps the merge trim-safe:
         // a runtime ResourceInclude loads by reflection and the trimmer refuses it (IL2026).
         Resources.MergedDictionaries.Add(new DiffPanePresenterTheme());
+        // BNCQ3003 is suppressed here, and only here: the key is the presenter's own constant, and a lookup that finds
+        // nothing throws on the next line, so a misspelt key fails every test that makes a pane rather than going
+        // unnoticed. DECISIONS.md, *CodeQuality moves to 2026.4.1211*.
+#pragma warning disable BNCQ3003
         if (!this.TryFindResource(TextAreaThemeKey, out object? theme) || theme is not ControlTheme textAreaTheme)
+#pragma warning restore BNCQ3003
         {
             throw new InvalidOperationException($"{nameof(DiffPanePresenterTheme)} does not define {TextAreaThemeKey}.");
         }

@@ -1,0 +1,7 @@
+<Project>
+  <!-- A shield. This test project is the proof harness's own fixture, never part of the solution, and run only from a
+       copy made a checkout of its own under the temp directory. MSBuild imports the first Directory.Build.props it
+       finds walking up from a project, so built where it is kept it would import the repository's, with its
+       packages, its analyzers and warnings as errors. It finds this empty one first, and imports nothing: the project
+       states its own settings. -->
+</Project>

@@ -157,7 +157,12 @@ internal sealed class DiffBrushes
         bool changed = false;
         for (int i = 0; i < Tokens.Length; i++)
         {
+            // BNCQ3003 is suppressed here, and only here: every key of the table is one both variants of the palette
+            // define, which BrushKeyTests holds, so a misspelt key fails that test rather than falling back to the
+            // Light palette's colour without a word. DECISIONS.md, *CodeQuality moves to 2026.4.1211*.
+#pragma warning disable BNCQ3003
             IBrush brush = host.TryFindResource(Tokens[i].Key, host.ActualThemeVariant, out object? value) && value is IBrush resolved
+#pragma warning restore BNCQ3003
                 ? resolved
                 : new ImmutableSolidColorBrush(Tokens[i].Fallback);
             if (!Equals(brush, _brushes[i]))

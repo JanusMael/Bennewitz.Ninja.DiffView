@@ -1,0 +1,5 @@
+<Project>
+  <!-- A shield. MSBuild imports the first Directory.Build.targets it finds walking up from a project, so built where it
+       is kept this fixture would import the repository's, and the items and targets it adds. It finds this empty one
+       first, and imports nothing. -->
+</Project>
