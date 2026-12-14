@@ -1,0 +1,35 @@
+{
+  // The run's restore after a revert, held end to end: RestoreAfterRevertTests runs this harness over a copy of
+  // fixtures/mutations/restore-after-revert/ and its set, and asserts every verdict as declared.
+  //
+  // ⛔ Run it with --parallel or from a COPY of the harness, never from scripts/mutate-behaviour.cs itself, which
+  // refuses: its test runs `dotnet run --file scripts/mutate-behaviour.cs`, which rebuilds that file's own cached
+  // build — the one a harness started from that path is running from, and which Windows holds locked.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --parallel 2 --set tests/DiffView.Avalonia.Tests/Mutations/restore-after-revert.json
+  //   or copy scripts/mutate-behaviour.cs to a directory outside the repository, then from the root:
+  //   dotnet run <copy>/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/restore-after-revert.json
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.RestoreAfterRevertTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/RestoreAfterRevertTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "the run no longer remembers the mutation before it",
+      "file": "scripts/mutate-behaviour.cs",
+      "old": "            applied = mutation;\n",
+      "new": "",
+      "killer": "After_a_mutation_that_moved_a_pin_the_next_build_restores_against_the_pin_again",
+      "says": "got wrong-assertion"
+    },
+    {
+      "name": "the two reasons to restore are asked the other way round",
+      "file": "scripts/mutate-behaviour.cs",
+      "old": "public bool RestoresAfter(Mutation? previous) => EditsTheBuild || previous?.EditsTheBuild == true;",
+      "new": "public bool RestoresAfter(Mutation? previous) => previous?.EditsTheBuild == true || EditsTheBuild;",
+      "expect": "green",
+      "because": "a disjunction of two reads that change nothing commutes"
+    }
+  ]
+}

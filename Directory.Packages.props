@@ -50,13 +50,13 @@
     <!-- Bennewitz.Ninja.CodeQuality, every rule at its default but BNCQ1001, which .editorconfig switches
          on; Directory.Build.props references it.
          A move re-opens every rule, as the quality packages' moves do, and scripts/mutate-gates holds a
-         build kill for each rule that can fire in a shipped assembly, so the full run a move owes says
+         build kill for each rule that can fire in a project of this solution, so the full run a move owes says
          whether each still fires. -->
-    <PackageVersion Include="Bennewitz.Ninja.CodeQuality" Version="2026.4.1104" />
+    <PackageVersion Include="Bennewitz.Ninja.CodeQuality" Version="2026.4.1211" />
   </ItemGroup>
 
   <ItemGroup Label="Tooling">
-    <PackageVersion Include="Bennewitz.Ninja.AutoVersioning" Version="2026.3.916" />
+    <PackageVersion Include="Bennewitz.Ninja.AutoVersioning" Version="2026.4.1202" />
     <!-- The theme and contrast analysis this repository's audit runs on. It used to be
          src/ThemeAudit here; it now lives in Bennewitz.Ninja.XamlQuality, which is where it is
          developed and tested. Test-only: ReferenceAuditTests and ThemeResolutionTests read it,
@@ -76,10 +76,14 @@
          process's default context, which is not collectible. Open item 40 moved XamlQuality to
          2026.4.1111, whose rules differ from 1109's by one new rule, BNXQ1011, which TooltipCoverageTests
          runs in place of its own scan; its theme audit now resolves an alias where Avalonia does, which
-         moved one key of the Fluent compat dictionary to Fluent's own value. DECISIONS.md has the
-         readings. -->
+         moved one key of the Fluent compat dictionary to Fluent's own value. Plan 00039 moved
+         AssemblyQuality to 2026.4.1126, whose sources add BNAQ1010 and BNAQ1011, an IL reader the two
+         share with ICSharpCode.Decompiler beneath it, and an optional AssemblyFinding.Source that ToString
+         writes only when a rule sets one: no rule the gates construct changed, nor Subject, which their
+         anchors read, and neither new rule runs here, the gates constructing each rule they run.
+         DECISIONS.md has the readings. -->
     <PackageVersion Include="Bennewitz.Ninja.XamlQuality" Version="2026.4.1111" />
-    <PackageVersion Include="Bennewitz.Ninja.AssemblyQuality" Version="2026.4.1031" />
+    <PackageVersion Include="Bennewitz.Ninja.AssemblyQuality" Version="2026.4.1126" />
     <!-- Unicode's East Asian Width, for scripts/measure-menu-width.cs: a CJK glyph takes two columns,
          and .NET carries no such table. Script-only: nothing the solution builds references it. -->
     <PackageVersion Include="Wcwidth" Version="4.0.1" />

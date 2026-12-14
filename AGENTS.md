@@ -95,7 +95,12 @@ no dates, no counts.
   `Resources` and applies `DiffPanePresenter.TextAreaThemeKey` to its text area. A runtime
   `ResourceInclude` in code is IL2026 under the trim-check; the `x:Class` dictionary is not. The `DiffView.*` tokens come from the host's `DiffViewResources.ThemeUri`
   include; `DiffBrushes.Resolve` reads them on attach, `ResourcesChanged` and
-  `ActualThemeVariantChanged`, with a hard fallback per token.
+  `ActualThemeVariantChanged`, with a hard fallback per token. ⚠ **A key the table misspells falls back to the Light
+  palette's colour without a word**, so `BrushKeyTests.Every_key_of_the_brush_table_is_one_both_variants_of_the_palette_define`
+  holds every key `DiffBrushes.KeyOf` gives to both variants of `DiffView.Tokens.axaml`: the table's keys among the
+  palette's, never the palette's whole set, which the chrome's own keys widen. That test is why `Resolve`'s lookup
+  carries `BNCQ3003`'s suppression, as the presenter's lookup of `TextAreaThemeKey` does because it throws on a key it
+  does not find.
 - **Each control of this library has its theme in a compiled dictionary of its own, merged by that
   control and holding nothing else**: `SideBySideDiffViewTheme`, `InlineDiffViewTheme`,
   `DiffViewerTheme`, `DiffPaneHeaderTheme`, `DiffStatusStripTheme` and `DiffFindBarTheme`, each
@@ -206,6 +211,11 @@ no dates, no counts.
   `TestLogSink.AssertNoWarnings` afterwards; a new headless test is proven able to fail before
   it is committed; `Perf` tests are excluded by default and `Reference` tests need the checkouts
   the `EnsureReferenceSources` target fetches.
+- **Both headless test assemblies state the isolation they run under**, `[assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerTest)]`
+  beside `AvaloniaTestApplication` in `HeadlessTestApp.cs` and `BaselineTestApp.cs`, because `BNCQ3004` asks that the
+  choice be written. `PerTest` is the level both always ran under: ordinary tests share each assembly with the
+  headless ones, and `PerAssembly` would hand them all one application. `PROGRESS.md` tracks whether the headless
+  tests move to an assembly of their own.
 - **The static-analysis gates' mutations are committed, not scratch: `scripts/mutate-gates.sh`.**
   Each mutation declares what must happen to it — a **named test** must fail, the **build** must
   reject it with a **named diagnostic**, or it must stay **green** because it encodes a gate's blind
@@ -221,8 +231,12 @@ no dates, no counts.
   "the filtered class went not-`Passed!`".
 - **A rule the compiler applies is proven by a build kill naming its id.** The XAML compiler's `AVLN1001` is
   what the accessibility gate's decision to assert no parse rests on; CodeQuality's rules that can fire in a
-  shipped assembly each plant their shape where the test project's build compiles it, so a release that silenced
-  one shows as a survivor rather than as a build that stayed quiet. Where a rule has a counterpart a gate applies
+  project of this solution each plant their shape where the test project's build compiles it, so a release that
+  silenced one shows as a survivor rather than as a build that stayed quiet. A rule for test code is planted in the
+  test project and the rest in a shipped assembly, the UI assembly for a rule that is inert wherever xunit is
+  referenced, as `BNCQ1014` and `BNCQ3003` are. A kill aimed at a suppression or an attribute the rule asks for
+  plants by taking it away, as `BNCQ3003`'s and `BNCQ3004`'s do. A rule with nothing here to read has no kill, and
+  `scripts/mutate-gates.cs` says beside the kills what each would need. Where a rule has a counterpart a gate applies
   to the compiled assembly, `BNCQ1004` beside `BNAQ1004` and `BNCQ1001` beside `BNAQ1001`, the plain shape is the
   build's kill and the same shape behind a `#pragma` that suppresses the rule is the gate's, because a suppression
   is how one would ship.
@@ -297,9 +311,12 @@ no dates, no counts.
 - ⭐ **Both harnesses keep their builds to themselves.** Each sets three things over the environment of
   every build and test run it starts. Avalonia's telemetry off and MSBuild's node reuse off: a reused worker node is handed to
   whichever build asks next, in any session, so anything that ends it ends the build holding it, and one run lost
-  three mutations to `MSB4166` that way. And one `BuildTimestamp` for the run, because
-  `Bennewitz.Ninja.AutoVersioning` otherwise takes one afresh at each evaluation and hands it to the compiler, so no
-  two builds of a project agree and every build recompiles every project however little changed. ⛔ **That last one
+  three mutations to `MSB4166` that way. And one `BuildTimestamp` for the run, which `Bennewitz.Ninja.AutoVersioning`
+  hands to the compiler: before `2026.4.1116` it took one afresh at each evaluation, so no two builds of a project
+  agreed and every build recompiled every project however little changed. Since then a Debug build holds its stamp to
+  the day, and the harnesses' builds are Debug builds, but a run that crosses midnight would still spread it and every
+  other configuration still takes one per evaluation. A stamp passed explicitly overrides the hold, so at `2026.4.1202`
+  the harnesses keep theirs, their builds are as they were, and the figures below stand as measured. ⛔ **That last one
   makes their builds truly incremental**, which `mutate-gates`' never were, so a stale output could change a verdict
   where recompiling everything used to hide it: a full run compared against its declarations is what says none does.
 - **A gate mutation builds the test project, not the solution**, because every gate is a class of it and it takes
@@ -352,15 +369,17 @@ no dates, no counts.
   marked test a mutation killed anyway fails the run and names the mutation; `--kills` judges recorded
   kills in place of runs, which is how that judgement is proven. ⛔ **The harness's own set,
   `tests/DiffView.Avalonia.Tests/Mutations/mutate-behaviour.json`, never runs from
-  `scripts/mutate-behaviour.cs` itself**: the tests it judges run `dotnet run` on that file, which
-  rebuilds the binary a harness started from it is running from — locked on Windows — so every test
-  would go red and every mutation read as killed. A dry run notes it and a run refuses it; run that set
-  with `--parallel` or from a copy of the script. ⛔ **And no test of the harness reads that set**: while
+  `scripts/mutate-behaviour.cs` itself, and nor does `restore-after-revert.json` beside it**: the tests
+  each judges run `dotnet run` on that file, which rebuilds the binary a harness started from it is
+  running from — locked on Windows — so every test would go red and every mutation read as killed. A dry
+  run notes it and a run refuses it; run either set with `--parallel` or from a copy of the script.
+  ⛔ **And no test of the harness reads that set**: while
   one of its mutations is in place that mutation's own edit no longer applies, so a check of the set
   fails and a test reading it is killed by every mutation of it, its declared kill proving nothing.
   `MutateBehaviourTests` reads no committed set, only `fixtures/mutations/` and the script's built-in
   one — `set-edits-its-runner.json` is the shape of the harness's own set without its edits — and it was
-  the set's one green mutation, going red, that found the test which did not. ⭐ **Every committed set
+  the set's one green mutation, going red, that found the test which did not. `RestoreAfterRevertTests`
+  reads no committed set either, only `restore-after-revert/` there and its set. ⭐ **Every committed set
   carries a green mutation**, an edit equivalent by a stated law — addition or `Math.Max` commuting, an
   interpolation as the concatenation it is — in the file most of the set's mutations edit, because a
   green run is the only one in which a test failing under every mutation shows — **and the harness
@@ -401,6 +420,11 @@ no dates, no counts.
   set's whole filter so that narrowing can relabel a failure and never pass one; `--list` prints what
   each run filters to and whether its build restores, which is how both rules are held
   (`MutateBehaviourTests.A_listed_mutation_says_what_its_run_filters_to_and_whether_its_build_restores`).
+  ⛔ **A listing cannot hold the run that asks the rule**, so
+  `RestoreAfterRevertTests.After_a_mutation_that_moved_a_pin_the_next_build_restores_against_the_pin_again` runs the
+  harness end to end over `fixtures/mutations/restore-after-revert/`, a test project pinning a package of its own,
+  in a copy made a checkout of its own: one mutation moves the pin, and the next fails in words naming the version
+  the build compiled against, which is the pinned one only when the build after the pin's revert restored.
   Measured on the Windows box over the five AgentBaseline sets, the same 176 mutations each time: **40.2
   min** one at a time in this checkout before the trims, **32.8** in one worktree with them and **16.5**
   in four, every run's verdicts the sequential run's mutation for mutation — the trims worth about a

@@ -1,0 +1,39 @@
+{
+  // DiffBrushes' table against the palette it looks its keys up in.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/brush-keys.json
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds
+  // MutateBehaviourTests, which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.BrushKeyTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/BrushKeyTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "a key of the table is misspelt",
+      "file": "src/DiffView.Avalonia/Rendering/DiffBrushes.cs",
+      "old": "(\"DiffView.EmphasisBarBrush\", Color.Parse(\"#3949AB\"))",
+      "new": "(\"DiffView.EmphasisBarBrsh\", Color.Parse(\"#3949AB\"))",
+      "killer": "Every_key_of_the_brush_table_is_one_both_variants_of_the_palette_define",
+      "says": "'Default' variant does not define DiffView.EmphasisBarBrsh"
+    },
+    {
+      "name": "a key of the table is gone from the palette's Dark variant",
+      "file": "src/DiffView.Avalonia/Themes/DiffView.Tokens.axaml",
+      "old": "      <SolidColorBrush x:Key=\"DiffView.EmphasisBarBrush\" Color=\"#7986CB\" />\n",
+      "new": "",
+      "killer": "Every_key_of_the_brush_table_is_one_both_variants_of_the_palette_define",
+      "says": "'Dark' variant does not define DiffView.EmphasisBarBrush"
+    },
+    {
+      "name": "the table's key is read by its element's position rather than its name",
+      "file": "src/DiffView.Avalonia/Rendering/DiffBrushes.cs",
+      "old": "Tokens[(int)brush].Key;",
+      "new": "Tokens[(int)brush].Item1;",
+      "expect": "green",
+      "because": "a tuple's named element is its first positional one, so the table gives the same key for every brush"
+    }
+  ]
+}

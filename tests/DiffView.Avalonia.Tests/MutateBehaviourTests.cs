@@ -297,8 +297,9 @@ public sealed class MutateBehaviourTests
     {
         (int exitCode, string output) = Run(["--set", SetFixture("set-clean.json"), "--check"]);
 
-        // AutoVersioning otherwise takes a timestamp afresh at each evaluation and hands it to the compiler, so
-        // every build recompiles every project however little changed.
+        // AutoVersioning hands a timestamp to the compiler, holding a Debug build's to the day and taking one afresh
+        // at each evaluation in any other configuration: without one stamp, a run crossing midnight would recompile
+        // every project however little changed.
         Assert.True(exitCode == 0, output);
         Assert.Matches(@"every build and test run is given BuildTimestamp=\d{14}\b", output);
     }

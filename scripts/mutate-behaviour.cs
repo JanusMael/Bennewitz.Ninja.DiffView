@@ -1698,9 +1698,10 @@ internal static class Dotnet
     /// before each compile outlived a build by three quarters of an hour and kept the worktree it ran in.
     /// MSBuild's node reuse off: a worker node outlives its build and is handed to the next, whichever
     /// session starts it, so anything that ends a node ends the build holding it, and one run of the gates
-    /// lost three mutations to MSB4166 that way. One build timestamp: AutoVersioning otherwise takes one afresh
-    /// at each evaluation and hands it to the compiler, so every build recompiles every project however
-    /// little changed.
+    /// lost three mutations to MSB4166 that way. One build timestamp: AutoVersioning hands one to the compiler,
+    /// holding a Debug build's to the day and taking one afresh at each evaluation in any other configuration,
+    /// so a run crossing midnight would recompile every project however little changed. A stamp passed
+    /// explicitly overrides the hold.
     /// </summary>
     public static IReadOnlyDictionary<string, string> BuildEnvironment { get; } =
         new Dictionary<string, string>(StringComparer.Ordinal)

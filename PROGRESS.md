@@ -1876,6 +1876,18 @@ wording.
     Inspections' reading of `main` at `8e51345` finds `BNCQ3004` once in each test project and `BNCQ3003` at two
     lookups, in `DiffPanePresenter.cs` and `DiffBrushes.cs`.
 
+    ✅ **Built 2026-12-14 as plan 00039's step 3, on `build/the-familys-releases`.** CodeQuality is pinned at
+    `2026.4.1211`, AssemblyQuality at `2026.4.1126` and AutoVersioning at `2026.4.1202`, the plan's targets, and what
+    they found is answered as its decisions have it: `BNCQ3004` by both headless test assemblies stating `PerTest`, the
+    level they ran under; `BNCQ3003` by suppressing its two lookups where they stand, the table's lookup held by
+    `BrushKeyTests`, whose set ran its three mutations as declared; and `BNCQ1009` at the two lines of
+    `mutate-gates.cs`'s shard handler by the suppression its twin in `mutate-behaviour.cs` carries. The seven new
+    rules that can fire here each have a build kill in `mutate-gates.cs`. The pin-revert proof is a fixture of the
+    harness's own again: `fixtures/mutations/restore-after-revert/` pins DiffPlex for itself, and
+    `RestoreAfterRevertTests` runs the harness over a copy of it in 28 s on the Windows box, its set run from a copy of
+    the script with both of its mutations as declared. The item closes with the plan's record, once each kill has run
+    alone and step 5's full runs have passed.
+
 43. **Templates' release-target rule — Brian, 2026-11-16: decided at DiffView's next `repo-conventions` sync.**
     Templates#90, merged 2026-11-11, has `check` require `scripts/release-target.cs` of a repository whose
     `packages.push` names ids, and every release resolved through it, against Brian's choice that DiffView's release
@@ -1916,6 +1928,11 @@ wording.
     `PerAssembly` isolation is no drop-in fix, one shared application breaking code that reads a null
     `Application.Current` and leaking queued dispatcher work between tests. What DiffView does waits for the finder's
     verdict once ClaudeForge's CI has run, and is then Brian's.
+
+    Since plan 00039's step 3, 2026-12-14, each assembly states
+    `[assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerTest)]`, the level it ran under, because
+    CodeQuality's `BNCQ3004` asks that the choice be written: nothing changed at run time, and each is as open to the
+    flake as before.
 
 46. **The reference sources, fetched by AppKit's shared script — the AppKit session, 2026-11-16, on Brian's direction
     that day.** One way across his repositories: AppKit's `reference/fetch-reference.cs`, which merges DiffView's,

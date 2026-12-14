@@ -14,7 +14,7 @@ for text is LF.
 | `locales/` | A neutral and a made-up locale's `.resx`, for the parity checks | `LocaleParityTests` |
 | `test-runs/` | A healthy test run's log and an aborted one's | `CatchCrashTests` |
 | `windows/`, `x11/` | What UI Automation and the X11 tools printed, captured from the real tools | `DriveDemoTests` |
-| `mutations/` | The proof harness's own fixtures: sets, pins and test files shaped like a real set's | `MutateBehaviourTests` |
+| `mutations/` | The proof harness's own fixtures: sets, pins and test files shaped like a real set's; and `restore-after-revert/`, a test project outside the solution that pins a package of its own, behind shields of its own as `reference/`'s checkouts are, run with `set-restore-after-revert.json` in a copy whose root the set's paths name | `MutateBehaviourTests`; `RestoreAfterRevertTests` for `restore-after-revert/` and its set |
 
 ## Rules
 
@@ -22,4 +22,4 @@ for text is LF.
 |---|---|---|
 | A change to a control's public surface made on purpose regenerates its `api/` file in the same change | After the first publish, a member that vanishes with the gate green is the break | `SurfaceGateTests` |
 | An `AutomationId` renamed, added or removed edits `automation-ids.txt` in the same change | A renamed id passes every other gate while every harness searching for the old one finds nothing | root `AGENTS.md` §1 |
-| ⛔ `mutations/` holds fixtures and never a committed set: `MutateBehaviourTests` reads this directory and the script's built-in set, and no set under `tests/` | A test reading the harness's own set is killed by every mutation of it, and its declared kill proves nothing | root `AGENTS.md` §5 |
+| ⛔ `mutations/` holds fixtures and never a committed set: `MutateBehaviourTests` reads this directory and the script's built-in set, `RestoreAfterRevertTests` reads `restore-after-revert/` and its set, and neither reads a set under `tests/` | A test reading the harness's own set is killed by every mutation of it, and its declared kill proves nothing | root `AGENTS.md` §5 |

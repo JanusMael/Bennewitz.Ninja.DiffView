@@ -94,6 +94,9 @@ const string NumberMargin = "src/DiffView.Avalonia/Margins/DiffLineNumberMargin.
 const string FindBarTheme = "src/DiffView.Avalonia/Themes/DiffFindBar.axaml";
 const string UiProbe = "src/DiffView.Avalonia/MutationProbe.cs";
 const string CoreProbe = "src/DiffView.Core/MutationProbe.cs";
+const string TestProbe = "tests/DiffView.Avalonia.Tests/MutationProbe.cs";
+const string PresenterSource = "src/DiffView.Avalonia/DiffPanePresenter.cs";
+const string HeadlessApp = "tests/DiffView.Avalonia.Tests/HeadlessTestApp.cs";
 const string ShadowControlFile = "tests/DiffView.Avalonia.Tests/ShadowControl.cs";
 const string CompatDictionary = "src/DiffView.Avalonia/Themes/Compat/FluentKeys.Semi.axaml";
 const string PackagingGate = "tests/DiffView.Avalonia.Tests/PackagingTests.cs";
@@ -1251,10 +1254,15 @@ List<Mutation> mutations =
         "No_library_grants_its_internals_beyond_its_own_tests"),
 
     // ---- CodeQuality, a rule the build applies rather than a gate the suite runs: each rule on here that can
-    // fire in a shipped assembly, planted where the test project's build compiles it, must be what refuses it.
-    // A rule gone quiet lets its shape build, and the mutation then survives, which is how a pin move that
-    // silenced one would show. BNCQ1004 and BNCQ1001 are held above, beside BNAQ1004 and BNAQ1001, and
-    // BNCQ1005 to BNCQ1007 are inert, no compilation here being able to name System.Reactive.
+    // fire in a project of this solution, planted where the test project's build compiles it, must be what
+    // refuses it. A rule gone quiet lets its shape build, and the mutation then survives, which is how a pin move
+    // that silenced one would show. A rule that reads only a compilation naming Avalonia.Headless, BNCQ3002 and
+    // BNCQ3004, is planted in the test project, and one a reference to xunit makes inert, BNCQ1014 and BNCQ3003,
+    // in the UI assembly. BNCQ1004 and BNCQ1001 are held above, beside BNAQ1004 and BNAQ1001. Inert here:
+    // BNCQ1005 to BNCQ1007, no compilation here being able to name System.Reactive; BNCQ1011, which reads a key
+    // parameter marked with ResourceKeyAttribute, which nothing here declares; BNCQ1013, which reads an app built
+    // on AppServices' entry point, which neither app is yet; and BNCQ1015, which reads a generated resource class,
+    // which no project declares.
     new("a JsonNode appears on the model's public surface", AssemblyClass,
         () => AddPublicMember("    /// <summary>Planted.</summary>\n    public static System.Text.Json.Nodes.JsonNode? Leak() => null;"),
         "BNCQ1002", Expect.Build),
@@ -1282,6 +1290,71 @@ List<Mutation> mutations =
             + "        timer.Tick += (_, _) => System.Console.WriteLine();\n"
             + "        return timer;\n    }\n}\n"),
         "BNCQ3001", Expect.Build),
+
+    new("a log template in the UI assembly is not in the family's form", AssemblyClass,
+        () => Write(UiProbe,
+            "namespace Bennewitz.Ninja.DiffView;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal static class MutationProbe\n{\n"
+            + "    internal static void Probe(global::Microsoft.Extensions.Logging.ILogger logger) =>\n"
+            + "        global::Microsoft.Extensions.Logging.LoggerExtensions.LogInformation(logger, \"planted, not in the form\");\n"
+            + "}\n"),
+        "BNCQ1012", Expect.Build),
+
+    new("a view-model in the UI assembly names a colour", AssemblyClass,
+        () => Write(UiProbe,
+            "namespace Bennewitz.Ninja.DiffView;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal sealed class MutationProbeViewModel\n{\n"
+            + "    public string KindBackground => \"#F57C00\";\n"
+            + "}\n"),
+        "BNCQ1014", Expect.Build),
+
+    new("a wait in the test project blocks on the task a headless dispatch returns", AssemblyClass,
+        () => Write(TestProbe,
+            "namespace Bennewitz.Ninja.DiffView.Tests;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal static class MutationProbe\n{\n"
+            + "    internal static void Probe(global::Avalonia.Headless.HeadlessUnitTestSession session) =>\n"
+            + "        session.Dispatch(() => { }, System.Threading.CancellationToken.None).Wait();\n"
+            + "}\n"),
+        "BNCQ3002", Expect.Build),
+
+    // Plan 00039's decision 6 suppressed BNCQ3003 at the presenter's one lookup, with its reason: taken away, the
+    // build must refuse the lookup again.
+    new("the presenter's lookup of its text area's theme loses its suppression", AssemblyClass,
+        () => Sub(PresenterSource, @"#pragma warning disable BNCQ3003\n", ""),
+        "BNCQ3003", Expect.Build),
+
+    // And its decision 5 stated the test assembly's isolation: taken away, the build must ask for it again.
+    new("the headless test assembly stops stating its isolation", AssemblyClass,
+        () => Sub(HeadlessApp, @"\[assembly: AvaloniaTestIsolation\(AvaloniaTestIsolationLevel\.PerTest\)\]\n", ""),
+        "BNCQ3004", Expect.Build),
+
+    new("whether an application exists decides where work in the UI assembly runs", AssemblyClass,
+        () => Write(UiProbe,
+            "namespace Bennewitz.Ninja.DiffView;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal static class MutationProbe\n{\n"
+            + "    internal static void Probe(System.Action work)\n    {\n"
+            + "        if (global::Avalonia.Application.Current is null)\n        {\n"
+            + "            work();\n        }\n"
+            + "        else\n        {\n"
+            + "            global::Avalonia.Threading.Dispatcher.UIThread.Post(work);\n        }\n"
+            + "    }\n}\n"),
+        "BNCQ3005", Expect.Build),
+
+    new("a converter in the UI assembly reads the application's theme", AssemblyClass,
+        () => Write(UiProbe,
+            "namespace Bennewitz.Ninja.DiffView;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal sealed class MutationProbeConverter : global::Avalonia.Data.Converters.IValueConverter\n{\n"
+            + "    public object? Convert(object? value, System.Type targetType, object? parameter, System.Globalization.CultureInfo culture) =>\n"
+            + "        global::Avalonia.Application.Current?.ActualThemeVariant;\n\n"
+            + "    public object? ConvertBack(object? value, System.Type targetType, object? parameter, System.Globalization.CultureInfo culture) =>\n"
+            + "        value;\n"
+            + "}\n"),
+        "BNCQ3006", Expect.Build),
 ];
 
 // The whole declared set: what a shard is cut from, and what a merge checks its shards against.
@@ -1334,10 +1407,12 @@ if (!File.Exists(Solution))
 Environment.SetEnvironmentVariable("AVALONIA_TELEMETRY_OPTOUT", "1");
 Environment.SetEnvironmentVariable("MSBUILDDISABLENODEREUSE", "1");
 
-// ⭐ One build timestamp for the run. AutoVersioning otherwise takes one afresh at each evaluation and hands it
-// to the compiler, so no two builds of a project agree and every build recompiles every project, however little
-// changed. Held still, a mutation's build compiles what the mutation touched. ⛔ So a build here is incremental, as
-// a mutate-gates build never was before this: a revert must leave nothing a later build fails to notice.
+// ⭐ One build timestamp for the run, which AutoVersioning hands to the compiler. It holds a Debug build's to the
+// day, so a run crossing midnight would spread it, and takes one afresh at each evaluation in any other
+// configuration, so no two builds of a project would agree and every build would recompile every project, however
+// little changed. A stamp passed explicitly overrides the hold: root AGENTS.md §5. Held still, a mutation's build
+// compiles what the mutation touched. ⛔ So a build here is incremental, as a mutate-gates build never was before
+// this: a revert must leave nothing a later build fails to notice.
 Environment.SetEnvironmentVariable("BuildTimestamp", DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture));
 
 // Read once, at the start: a judgement made after a long run reads the pins the run began with, and
@@ -2175,8 +2250,14 @@ int RunInWorktrees(int count, string head)
                     Interlocked.Increment(ref started[shardIndex]);
                 }
             };
+
+            // BNCQ1009 is suppressed for these two alone, as it is for their twins in scripts/mutate-behaviour.cs:
+            // record writes the line to the shard's log under a lock and counts the lines that open with "--- ", and
+            // neither throws on any line a shard prints. DECISIONS.md, *CodeQuality moves to 2026.4.1211*.
+#pragma warning disable BNCQ1009
             process.OutputDataReceived += record;
             process.ErrorDataReceived += record;
+#pragma warning restore BNCQ1009
             process.Start();
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
