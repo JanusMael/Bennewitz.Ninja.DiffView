@@ -31,7 +31,7 @@ and the cross-file contracts an agent must not break in [AGENTS.md](AGENTS.md).
 | `src/DiffView.Demo` | Desktop demo — Semi.Avalonia by default, Fluent or Simple by flag |
 | `src/AgentBaseline` | A tool, not a package: consolidates many machines' `CLAUDE.md` or `AGENTS.md` into one baseline — plan 00034 |
 | `tests/` | Unit, headless UI and rendered-snapshot tiers |
-| `reference/` | Read-only upstream checkouts, fetched on demand — see [reference/README.md](reference/README.md) |
+| `reference/` | The family's reference kit: read-only upstream checkouts in `reference/src/`, fetched on demand — see [reference/README.md](reference/README.md) |
 | `fixtures/` | Test inputs, including the bundled monospace font |
 | `mappings/` | The reviewed key tables the compat dictionaries are generated from — see [The theme audit](#the-theme-audit) |
 
@@ -186,7 +186,7 @@ the generated `Themes/Compat/*.Semi.axaml` dictionaries. The quick per-directory
 still there:
 
 ```bash
-theme-audit inventory reference/Semi.Avalonia/src/Semi.Avalonia/Themes/Light
+theme-audit inventory reference/src/Semi.Avalonia/src/Semi.Avalonia/Themes/Light
 ```
 
 ## The parts reference

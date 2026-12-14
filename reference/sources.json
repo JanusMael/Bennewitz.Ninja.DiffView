@@ -2,28 +2,28 @@
   "sources": [
     {
       "name": "Semi.Avalonia",
-      "dir": "reference/Semi.Avalonia",
+      "dir": "reference/src/Semi.Avalonia",
       "packages": ["Semi.Avalonia"]
     },
     {
       "name": "Avalonia",
-      "dir": "reference/Avalonia",
+      "dir": "reference/src/Avalonia",
       "packages": ["Avalonia.Themes.Fluent", "Avalonia.Themes.Simple"],
       "sparse": ["src/Avalonia.Themes.Fluent", "src/Avalonia.Themes.Simple"]
     },
     {
       "name": "AvaloniaEdit",
-      "dir": "reference/AvaloniaEdit",
+      "dir": "reference/src/AvaloniaEdit",
       "packages": ["Avalonia.AvaloniaEdit", "AvaloniaEdit.TextMate"]
     },
     {
       "name": "DiffPlex",
-      "dir": "reference/DiffPlex",
+      "dir": "reference/src/DiffPlex",
       "packages": ["DiffPlex"]
     },
     {
       "name": "ClaudeForge",
-      "dir": "reference/ClaudeForge",
+      "dir": "reference/src/ClaudeForge",
       "local": "../cl/ClaudeForge",
       "url": "https://github.com/JanusMael/ClaudeForge.git",
       "ref": "e0c4915a8da6e172d6a43e82b3333f24357b7794"

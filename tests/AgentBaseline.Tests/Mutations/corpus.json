@@ -215,7 +215,7 @@
     {
       "name": "a reference copy is taken for the holding repository's document",
       "file": "src/AgentBaseline/CorpusWalk.cs",
-      "old": ": below[holder + 1];",
+      "old": ": below[copyRoot];",
       "new": ": RepositoryHolding(root, below[..holder]);",
       "killer": "Each_copy_is_named_and_judged_by_the_document_it_copies_not_by_its_bytes"
     },
@@ -224,6 +224,20 @@
       "file": "src/AgentBaseline/CorpusWalk.cs",
       "old": "if (string.Equals(Path.GetFileName(directory), ClaudeDirectory, StringComparison.OrdinalIgnoreCase))",
       "new": "if (string.Equals(Path.GetFileName(directory), \"\\u0001\", StringComparison.OrdinalIgnoreCase))",
+      "killer": "Each_copy_is_named_and_judged_by_the_document_it_copies_not_by_its_bytes"
+    },
+    {
+      "name": "a copy in the reference kit's src is taken for a repository called src",
+      "file": "src/AgentBaseline/CorpusWalk.cs",
+      "old": "string.Equals(below[copyRoot], KitCheckouts, StringComparison.OrdinalIgnoreCase)",
+      "new": "string.Equals(below[copyRoot], \"\\u0001\", StringComparison.OrdinalIgnoreCase)",
+      "killer": "Each_copy_is_named_and_judged_by_the_document_it_copies_not_by_its_bytes"
+    },
+    {
+      "name": "the kit's src is stepped over under every copy directory, not under reference alone",
+      "file": "src/AgentBaseline/CorpusWalk.cs",
+      "old": "if (string.Equals(holderName, ReferenceDirectory, StringComparison.OrdinalIgnoreCase)",
+      "new": "if (holderName.Length > 0",
       "killer": "Each_copy_is_named_and_judged_by_the_document_it_copies_not_by_its_bytes"
     },
     {
@@ -490,6 +504,13 @@
       "file": "src/AgentBaseline/CorpusWalk.cs",
       "old": "return new CopyPlace(holderName, null);",
       "new": "return new CopyPlace(holderName, string.Join('/', below));",
+      "killer": "A_copy_sitting_directly_in_a_copy_directory_is_named_with_no_identity"
+    },
+    {
+      "name": "a file directly in the kit's src is taken for a document of a repository called src",
+      "file": "src/AgentBaseline/CorpusWalk.cs",
+      "old": "&& copyRoot < below.Length - 1",
+      "new": "&& copyRoot < below.Length - 2",
       "killer": "A_copy_sitting_directly_in_a_copy_directory_is_named_with_no_identity"
     },
     {
