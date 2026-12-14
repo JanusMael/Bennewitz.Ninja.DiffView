@@ -2,7 +2,7 @@
 //
 // Packs ClaudeForge's LayeredEditors.Avalonia.Diagnostics into the local NuGet feed that
 // NuGet.config lists as "../nuget-local", from the ClaudeForge checkout that
-// reference/fetch-reference.cs makes under reference/ at the manifest's pin (fetch it first).
+// reference/fetch-reference.cs makes under reference/src/ at the manifest's pin (fetch it first).
 // Run from the repository root; the .sh and .ps1 wrappers beside this file do that for you.
 //
 //   dotnet run scripts/pack-diagnostics.cs

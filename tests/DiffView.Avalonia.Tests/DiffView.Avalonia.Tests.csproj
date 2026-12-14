@@ -37,7 +37,7 @@
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!-- Reference-dependent tests read the checkouts under reference/. Fetch whatever is missing
+  <!-- Reference-dependent tests read the checkouts under reference/src/. Fetch whatever is missing
        before this project builds, so `dotnet test` on a fresh clone self-heals. The script is a
        no-op when everything is present. Skip with -p:SkipReferenceSources=true. -->
   <Target Name="EnsureReferenceSources" BeforeTargets="Build" Condition="'$(SkipReferenceSources)' != 'true'">

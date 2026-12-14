@@ -15,8 +15,8 @@
   "themes": [
     {
       "name": "Fluent",
-      "entry": "reference/Avalonia/src/Avalonia.Themes.Fluent/FluentTheme.xaml",
-      "baseDirectory": "reference/Avalonia/src/Avalonia.Themes.Fluent",
+      "entry": "reference/src/Avalonia/src/Avalonia.Themes.Fluent/FluentTheme.xaml",
+      "baseDirectory": "reference/src/Avalonia/src/Avalonia.Themes.Fluent",
       "assembly": "Avalonia.Themes.Fluent",
       "variants": ["Light", "Dark"],
       // SystemAccentColors is a ResourceProvider in C#: the platform accent, #0078D7 by default,
@@ -38,18 +38,18 @@
     },
     {
       "name": "Simple",
-      "entry": "reference/Avalonia/src/Avalonia.Themes.Simple/SimpleTheme.xaml",
-      "baseDirectory": "reference/Avalonia/src/Avalonia.Themes.Simple",
+      "entry": "reference/src/Avalonia/src/Avalonia.Themes.Simple/SimpleTheme.xaml",
+      "baseDirectory": "reference/src/Avalonia/src/Avalonia.Themes.Simple",
       "assembly": "Avalonia.Themes.Simple",
       "variants": ["Light", "Dark"],
       // Simple's project links Fluent's strings file in as /Strings/InvariantResources.xaml.
-      "links": { "/Strings/InvariantResources.xaml": "reference/Avalonia/src/Avalonia.Themes.Fluent/Strings/InvariantResources.xaml" },
+      "links": { "/Strings/InvariantResources.xaml": "reference/src/Avalonia/src/Avalonia.Themes.Fluent/Strings/InvariantResources.xaml" },
       "surfaces": { "Page": "ThemeBackgroundBrush", "Text": "ThemeForegroundBrush" }
     },
     {
       "name": "Semi",
-      "entry": "reference/Semi.Avalonia/src/Semi.Avalonia/Index.axaml",
-      "baseDirectory": "reference/Semi.Avalonia/src/Semi.Avalonia",
+      "entry": "reference/src/Semi.Avalonia/src/Semi.Avalonia/Index.axaml",
+      "baseDirectory": "reference/src/Semi.Avalonia/src/Semi.Avalonia",
       "assembly": "Semi.Avalonia",
       "variants": ["Light", "Dark", "Aquatic", "Desert", "Dusk", "NightSky"],
       // SemiTheme.axaml.cs: Desert inherits Light; Aquatic, Dusk and NightSky inherit Dark.
@@ -93,25 +93,25 @@
     {
       // AvaloniaEdit's theme files, each audited under the theme it targets and under Semi.
       "name": "AvaloniaEdit Fluent theme",
-      "paths": ["reference/AvaloniaEdit/src/AvaloniaEdit/Themes/Fluent"],
+      "paths": ["reference/src/AvaloniaEdit/src/AvaloniaEdit/Themes/Fluent"],
       "themes": ["Fluent", "Semi", "Semi + compat"]
     },
     {
       "name": "AvaloniaEdit Simple theme",
-      "paths": ["reference/AvaloniaEdit/src/AvaloniaEdit/Themes/Simple"],
+      "paths": ["reference/src/AvaloniaEdit/src/AvaloniaEdit/Themes/Simple"],
       "themes": ["Simple", "Semi", "Semi + compat"]
     },
     {
       "name": "Fluent controls",
-      "paths": ["reference/Avalonia/src/Avalonia.Themes.Fluent/Controls"],
+      "paths": ["reference/src/Avalonia/src/Avalonia.Themes.Fluent/Controls"],
       "themes": ["Fluent", "Semi", "Semi + compat"]
     },
     {
       "name": "ClaudeForge",
       "paths": [
-        "reference/ClaudeForge/src/ClaudeForge",
-        "reference/ClaudeForge/src/ClaudeForge.Avalonia",
-        "reference/ClaudeForge/src/LayeredEditors.Avalonia"
+        "reference/src/ClaudeForge/src/ClaudeForge",
+        "reference/src/ClaudeForge/src/ClaudeForge.Avalonia",
+        "reference/src/ClaudeForge/src/LayeredEditors.Avalonia"
       ],
       "themes": ["Semi", "Semi + compat"]
     }

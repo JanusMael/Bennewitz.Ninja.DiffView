@@ -181,7 +181,7 @@ public sealed class ThemeResolutionTests
     /// <summary>The keys an AvaloniaEdit theme file references and does not define itself.</summary>
     private static IReadOnlyList<string> AvaloniaEditKeys(string theme)
     {
-        string directory = RepoPaths.Source(Path.Combine("reference", "AvaloniaEdit", "src", "AvaloniaEdit", "Themes", theme));
+        string directory = RepoPaths.Source(Path.Combine("reference", "src", "AvaloniaEdit", "src", "AvaloniaEdit", "Themes", theme));
         HashSet<string> own = ThemeDefinitionScanner.Scan(directory).Select(d => d.Key).ToHashSet(StringComparer.Ordinal);
         return ResourceReferenceScanner.Scan(directory)
             .Select(r => r.Key)

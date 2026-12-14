@@ -1100,7 +1100,7 @@ which is the family's conventions in Bennewitz.Ninja.Templates, configured by `.
 | `fixtures` | The tests' inputs, compared byte for byte |
 | `mappings` | The theme audit's reviewed key tables |
 | `plans` | The plans, frozen once approved |
-| `reference` | ⛔ Upstream checkouts, fetched and never committed — **prune it from every search** |
+| `reference` | The family's reference kit, copied from Templates: ⛔ upstream checkouts in `reference/src/`, fetched and never committed — **prune it from every search** |
 | `scripts` | The tools, each a file-based app |
 | `src` | The libraries, the demo and AgentBaseline |
 | `tests` | The test projects and their proof sets |

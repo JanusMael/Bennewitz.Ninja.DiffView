@@ -65,6 +65,14 @@ internal sealed record WalkResult(
 /// <c>Beta/reference/Alpha/</c> is Alpha's document, not Beta's.
 /// </para>
 /// <para>
+/// The family's reference kit keeps its checkouts one folder deeper, in
+/// <c>reference/src/&lt;name&gt;/…</c>, and a copy there is the repository <c>&lt;name&gt;</c>'s too. A
+/// clone fetched before the kit moved them still holds <c>reference/&lt;name&gt;/…</c>, so both are read.
+/// The kit's <c>src</c> is read under <c>reference</c> alone: a worktree called <c>src</c> is a
+/// worktree of the repository holding it, and a bundle called <c>src</c> a copy of the repository
+/// called <c>src</c>.
+/// </para>
+/// <para>
 /// ⭐ The walk root itself is never tiered: decision 15 says pruning governs the traversal, never a
 /// path the operator wrote down, so only directories met <i>below</i> a root are judged.
 /// </para>
@@ -89,6 +97,12 @@ internal static class CorpusWalk
     /// The directory Claude Code keeps a repository's worktrees under, inside the repository itself.
     /// </summary>
     private const string ClaudeDirectory = ".claude";
+
+    /// <summary>The copy directory the family's reference kit keeps its checkouts under.</summary>
+    private const string ReferenceDirectory = "reference";
+
+    /// <summary>The folder inside <see cref="ReferenceDirectory"/> the kit puts every checkout in.</summary>
+    private const string KitCheckouts = "src";
 
     /// <summary>Walks <paramref name="root"/> for files named <paramref name="fileName"/>.</summary>
     internal static WalkResult Walk(ICorpusFileSystem files, string root, string fileName)
@@ -152,7 +166,8 @@ internal static class CorpusWalk
     /// <summary>
     /// Where <paramref name="file"/> sits relative to the copies below <paramref name="root"/>: the
     /// innermost copy directory wins, so a <c>reference</c> checkout inside a worktree is a copy of
-    /// what the reference holds.
+    /// what the reference holds, whether in <c>reference/&lt;name&gt;/</c> or the kit's
+    /// <c>reference/src/&lt;name&gt;/</c>.
     /// </summary>
     internal static CopyPlace? CopyPlaceOf(string root, string file)
     {
@@ -176,17 +191,26 @@ internal static class CorpusWalk
 
         string holderName = below[holder];
 
-        // The copy's own root is the directory just inside the holder; a file sitting directly in
-        // the holder has none, and its path says nothing about what it is a copy of.
-        if (holder + 1 >= below.Length - 1)
+        // The copy's own root is the directory just inside the holder, or, under reference, just
+        // inside the kit's src when the copy is there; a file sitting directly in the holder, or in
+        // the kit's src, has none, and its path says nothing about what it is a copy of.
+        int copyRoot = holder + 1;
+        if (string.Equals(holderName, ReferenceDirectory, StringComparison.OrdinalIgnoreCase)
+            && copyRoot < below.Length - 1
+            && string.Equals(below[copyRoot], KitCheckouts, StringComparison.OrdinalIgnoreCase))
+        {
+            copyRoot++;
+        }
+
+        if (copyRoot >= below.Length - 1)
         {
             return new CopyPlace(holderName, null);
         }
 
-        string[] within = below[(holder + 2)..];
+        string[] within = below[(copyRoot + 1)..];
         string? owner = string.Equals(holderName, "worktrees", StringComparison.OrdinalIgnoreCase)
             ? RepositoryHolding(root, below[..holder])
-            : below[holder + 1];
+            : below[copyRoot];
 
         return new CopyPlace(holderName, owner is null ? null : string.Join('/', [owner, .. within]));
     }

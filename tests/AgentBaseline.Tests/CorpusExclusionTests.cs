@@ -84,23 +84,32 @@ public sealed class CorpusExclusionTests
         // directory says what the file is a copy of.
         string nested = tree.Write("Alpha/.claude/worktrees/wt-two/reference/Delta/AGENTS.md", Version("Delta", 0));
 
+        // The family's reference kit keeps its checkouts one folder deeper, in reference/src/, and a
+        // clone fetched before the kit moved them keeps the old folder beside it. The kit's src is read
+        // under reference alone: a worktree called src is a worktree like any other.
+        string kitCopy = tree.Write("Beta/reference/src/Alpha/AGENTS.md", Version("Alpha", 0));
+        string srcWorktree = tree.Write("Alpha/.claude/worktrees/src/AGENTS.md", Version("Alpha", 1) + "\nIn a worktree called src.\n");
+
         // The premise, asserted so the test cannot pass on equal bytes: every copy is an OLDER VERSION
         // of the document it copies — the case a hash rule got wrong, and the common one.
         byte[] current = File.ReadAllBytes(alpha);
-        Assert.All([worktree, reference, bundle], copy => Assert.NotEqual(current, File.ReadAllBytes(copy)));
+        Assert.All([worktree, reference, bundle, kitCopy, srcWorktree], copy => Assert.NotEqual(current, File.ReadAllBytes(copy)));
 
         Corpus corpus = Corpus.Gather(Walking(tree, "AGENTS.md"));
 
         Assert.Equal([alpha, beta], corpus.Candidates.Select(c => c.Path));
 
         // ⭐ Named one by one, each with what it is a copy of and who holds that document now. The
-        // reference copy sits under Beta and is Alpha's; the orphan is Delta's, and nobody holds Delta,
-        // which is the line an operator reads to decide whether to include it.
+        // reference copies sit under Beta, in the kit's layout and the one before it, and are Alpha's;
+        // the orphan is Delta's, and nobody holds Delta, which is the line an operator reads to decide
+        // whether to include it.
         (string Path, string Holder, string? Identity, string? HeldAs)[] expected =
         [
+            (srcWorktree, "worktrees", "Alpha/AGENTS.md", "Alpha"),
             (worktree, "worktrees", "Alpha/AGENTS.md", "Alpha"),
             (nested, "reference", "Delta/AGENTS.md", null),
             (reference, "reference", "Alpha/AGENTS.md", "Alpha"),
+            (kitCopy, "reference", "Alpha/AGENTS.md", "Alpha"),
             (orphan, "reference", "Delta/AGENTS.md", null),
             (bundle, "bundles", "Alpha/AGENTS.md", "Alpha"),
         ];
@@ -118,11 +127,16 @@ public sealed class CorpusExclusionTests
         tree.Write("Alpha/AGENTS.md", Version("Alpha", 1));
         string loose = tree.Write("Alpha/reference/AGENTS.md", Version("something", 1));
 
+        // The reference kit's src holds checkouts and nothing else, so a file sitting directly in it
+        // is loose too, never a document of a repository called src.
+        string looseInKit = tree.Write("Alpha/reference/src/AGENTS.md", Version("something else", 1));
+
         Corpus corpus = Corpus.Gather(Walking(tree, "AGENTS.md"));
 
-        // No directory names what it is a copy of, so nothing can say it is held: the operator is told.
-        CopySkip copy = Assert.Single(corpus.Report.Copies);
-        Assert.Equal((loose, "reference", (string?)null, (string?)null), (copy.Path, copy.Holder, copy.Identity, copy.HeldAs));
+        // No directory names what either is a copy of, so nothing can say it is held: the operator is told.
+        Assert.Equal(
+            [(loose, "reference", (string?)null, (string?)null), (looseInKit, "reference", null, null)],
+            corpus.Report.Copies.Select(c => (c.Path, c.Holder, c.Identity, c.HeldAs)));
     }
 
     [Fact]

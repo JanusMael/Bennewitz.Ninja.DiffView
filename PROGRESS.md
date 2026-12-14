@@ -1885,8 +1885,8 @@ wording.
     rules that can fire here each have a build kill in `mutate-gates.cs`. The pin-revert proof is a fixture of the
     harness's own again: `fixtures/mutations/restore-after-revert/` pins DiffPlex for itself, and
     `RestoreAfterRevertTests` runs the harness over a copy of it in 28 s on the Windows box, its set run from a copy of
-    the script with both of its mutations as declared. The item closes with the plan's record, once each kill has run
-    alone and step 5's full runs have passed.
+    the script with both of its mutations as declared. Each of the seven kills has since run alone, each rejected by
+    the build with its own id; the item closes with the plan's record, once step 5's full runs have passed.
 
 43. **Templates' release-target rule — Brian, 2026-11-16: decided at DiffView's next `repo-conventions` sync.**
     Templates#90, merged 2026-11-11, has `check` require `scripts/release-target.cs` of a repository whose
@@ -1990,6 +1990,23 @@ wording.
     `reference/fetch-reference.cs` that differs from Templates' copy. So until DiffView syncs, Templates' `check --repo
     JanusMael/Bennewitz.Ninja.DiffView` reports `reference` and `drift` failing. DiffView's own `conventions` check
     runs this repository's copy of the script, and stays as it is until the sync brings the new one.
+
+    ✅ **Built 2026-12-14 as plan 00039's step 4, on `build/the-familys-releases`.** The kit is Templates'
+    `2026.4.1212`: `fetch-reference.cs`, its three shields, `AGENTS.md` and `CLAUDE.md` blob for blob, and `README.md`
+    the kit's with DiffView's own part where the kit says it lists no source. `.gitignore`'s nine lines for
+    `reference/` are `/reference/src`, every `dir` in `sources.json` is under `reference/src/`, and the five checkouts
+    on the Windows box were moved there rather than fetched again: each records the commit it was made at, so the new
+    script reads every one `present` at its pin. `theme-audit.json`, `ThemeResolutionTests` and the README's
+    theme-audit command read the new paths, and the regenerated `docs/theme-audit.md` differs in its paths and in one
+    digest, Semi + compat's, `d2eff5d2b9b0` to `61141963aac9`, every file it hashes byte for byte as it was:
+    XamlQuality `2026.4.1111` hashes each file's path from the deepest folder a row's files share, and that row's span
+    the checkout and `Themes/Compat`, so the folder is the repository's root and the checkout's move is in its paths.
+    AgentBaseline's walk names a copy under `reference/src/<name>/` as the repository `<name>`'s, as it names one under
+    `reference/<name>/`, reads the kit's `src` under `reference` alone, and names no document for a file sitting in
+    that `src` itself; `corpus.json`'s three new mutations, each run alone, are killed by
+    `CorpusExclusionTests.Each_copy_is_named_and_judged_by_the_document_it_copies_not_by_its_bytes` and
+    `CorpusExclusionTests.A_copy_sitting_directly_in_a_copy_directory_is_named_with_no_identity`. The item closes with
+    the plan's record.
 
 48. **A drag over a padded line taller than its pane overflowed the stack — Brian, 2026-11-19.** In AgentBaseline's
     review window, JanusHalo against the seed, a drag in the right pane killed the process with `0xc00000fd`:
