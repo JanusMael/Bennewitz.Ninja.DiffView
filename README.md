@@ -128,8 +128,11 @@ same caldate `Bennewitz.Ninja.AutoVersioning` uses — is the whole procedure:
 git tag v2026.3.914 && git push origin v2026.3.914
 ```
 
-`.github/workflows/release.yml` strips the `v`, carries the version into both the build and the
-pack, runs the suite under `en-US` and `de-DE`, publishes `Bennewitz.Ninja.DiffView.Core` and
+`.github/workflows/release.yml` resolves the version through `scripts/release-target.cs`, which
+refuses one whose quarter is not its date's, and one below the newest nuget.org lists for either
+package. It carries the version into both the build and the pack, runs the suite under `en-US` and
+`de-DE`, checks with `scripts/assert-packages.cs` that the pack produced exactly the packages
+`packages.push` names, publishes `Bennewitz.Ninja.DiffView.Core` and
 `Bennewitz.Ninja.DiffView.Avalonia` to nuget.org through Trusted Publishing, and creates the GitHub
 release. `workflow_dispatch` takes a version directly, for a first run that need not also be a tag.
 

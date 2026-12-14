@@ -1882,6 +1882,17 @@ wording.
     names its own ids. Nothing is red until the sync; before it, `release-target.cs` is read against
     `.github/workflows/release.yml` and the difference goes to him.
 
+    ✅ **Built 2026-12-14 as plan 00039's step 2, on `build/the-familys-releases`.** The plan put the difference to
+    Brian as its decision 3, and he approved it as written that day: the release resolves its version through
+    `scripts/release-target.cs` and goes on naming its two ids, and `scripts/assert-packages.cs` checks what it packed,
+    the preflight's pack included. Both scripts and `repo-conventions.cs` are Templates' `2026.4.1212` copies, blob for
+    blob, and `repo-conventions check` conforms at `--offline` and `--admin`. The resolving step, run in Git Bash on
+    Windows, wrote `2026.4.1215`, its tag and both ids for the tag `v2026.4.1215`, nuget.org listing neither, and
+    refused `v2026.4.915`, a dispatch with no version and a preflight with one. `assert-packages` passed over a pack of
+    the solution and refused the same folder with a package neither list names beside them. `PackagingTests` and
+    `PackagesPushTests` pass over the new `release.yml`, and every proof set still applies. The item closes with the
+    plan's record.
+
 44. **AgentBaseline's theme button gives way to AppKit's — Brian, 2026-11-16.** He asked for a switch between the
     light and dark themes while he looked at the marks, and on seeing its first cut for one in the shape of
     ClaudeForge's, which the window now has: its label names the theme a click switches to. On his word the AppKit

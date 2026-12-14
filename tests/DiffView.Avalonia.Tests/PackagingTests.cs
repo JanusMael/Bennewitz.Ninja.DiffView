@@ -128,9 +128,10 @@ public sealed class PackagingTests
         string[] lines = [.. File.ReadLines(path).Where(line => !line.TrimStart().StartsWith('#'))];
         string instructions = string.Join('\n', lines);
 
-        // The tag is the only source of the version, and --no-build on the pack means build and
-        // pack must be told the same thing or the pack quietly ships what the build made.
-        Assert.Contains("GITHUB_REF_NAME#v", instructions, StringComparison.Ordinal);
+        // The tag, or a dispatch's version, is the only source of the version, resolved by
+        // scripts/release-target.cs; and --no-build on the pack means build and pack must be told the
+        // same thing or the pack quietly ships what the build made.
+        Assert.Contains("scripts/release-target.cs -- resolve", instructions, StringComparison.Ordinal);
         Assert.Equal(2, lines.Count(line => line.Contains("/p:Version=", StringComparison.Ordinal)));
     }
 
