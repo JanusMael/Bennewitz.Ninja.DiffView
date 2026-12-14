@@ -1,9 +1,10 @@
 # Release: tag vYYYY.Q.MDD, and this publishes it.
 #
-# The tag is the version. A push of v2026.3.914 matches v*.*.*, the job strips the leading v, and
-# /p:Version= carries 2026.3.914 into both build and pack — both, because --no-build on the pack
-# means a mismatch would silently pack something else. The caldate is year, quarter, then month and
-# day run together, matching Bennewitz.Ninja.AutoVersioning and Bennewitz.Ninja.Chisel.
+# The tag is the version. A push of v2026.3.914 matches v*.*.*, scripts/release-target.cs resolves it
+# to 2026.3.914, and /p:Version= carries that into both build and pack — both, because --no-build on
+# the pack means a mismatch would silently pack something else. The caldate is year, quarter, then
+# month and day run together, matching Bennewitz.Ninja.AutoVersioning and Bennewitz.Ninja.Chisel, and
+# the script refuses one whose quarter is not its date's.
 #
 # Bennewitz.Ninja.AutoVersioning stamps the assembly attributes with its own caldate computed from
 # build time, so a tag written on a different day than the build disagrees with them. That is how
@@ -54,35 +55,40 @@ jobs:
           global-json-file: global.json
 
       - name: Resolve version and tag
-        # Tag push: strip leading 'v' from the tag (e.g. v2026.3.914 → 2026.3.914)
-        # Manual run: use the version input; derive tag by prepending 'v'
+        # A tag push, or a dispatch with a version, resolves through scripts/release-target.cs, as the
+        # family's template does: it refuses a version that is not YYYY.Q.MMDD with Q its date's
+        # quarter, and one below the newest nuget.org lists for either id unless nuget.org lists that
+        # very version, and it writes VERSION, TAG, IDS, FAMILY, PREVIOUS_TAG and LATEST to the job's
+        # environment, the last three empty here, where .github/repository.json declares no family.
+        # The two publishing steps below go on naming their ids rather than reading IDS, which the
+        # script takes from packages.push, the file PackagesPushTests holds those names to.
         #
         # The two dispatch modes are refused in each other's clothing, because both confusions are
         # expensive in the same direction: a version passed to a preflight reads as a release that
         # will publish and does not, and a release with no version is the empty /p:Version= that
         # packs 1.0.0. Neither is inferred from the other's absence.
+        #
+        # The run reads only its environment, so no input is pasted into the script as text.
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          PREFLIGHT: ${{ inputs.preflight }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ "${{ inputs.preflight }}" = "true" ]; then
-              if [ -n "${{ inputs.version }}" ]; then
-                echo "::error::A preflight takes no version: it publishes nothing. Omit the version, or clear the preflight box to release ${{ inputs.version }}."
-                exit 1
-              fi
-              # Named so it is unmistakable in a pack log, and never pushed: the two steps that
-              # would publish it are guarded on this same input.
-              echo "VERSION=0.0.0-preflight" >> $GITHUB_ENV
-              echo "TAG=" >> $GITHUB_ENV
-            else
-              if [ -z "${{ inputs.version }}" ]; then
-                echo "::error::A release needs a version. To test the NuGet credentials instead, dispatch with the preflight box ticked and no version."
-                exit 1
-              fi
-              echo "VERSION=${{ inputs.version }}" >> $GITHUB_ENV
-              echo "TAG=v${{ inputs.version }}" >> $GITHUB_ENV
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$PREFLIGHT" = "true" ]; then
+            if [ -n "$INPUT_VERSION" ]; then
+              echo "::error::A preflight takes no version: it publishes nothing. Omit the version, or clear the preflight box to release $INPUT_VERSION."
+              exit 1
             fi
+            # Named so it is unmistakable in a pack log, and never pushed: the two steps that
+            # would publish it are guarded on this same input.
+            echo "VERSION=0.0.0-preflight" >> "$GITHUB_ENV"
+            echo "TAG=" >> "$GITHUB_ENV"
+          elif [ "$EVENT" = "workflow_dispatch" ] && [ -z "$INPUT_VERSION" ]; then
+            echo "::error::A release needs a version. To test the NuGet credentials instead, dispatch with the preflight box ticked and no version."
+            exit 1
           else
-            echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_ENV
-            echo "TAG=${GITHUB_REF_NAME}" >> $GITHUB_ENV
+            dotnet run scripts/release-target.cs -- resolve --event "$EVENT" --ref "$REF" --version "$INPUT_VERSION" --github-env "$GITHUB_ENV"
           fi
 
       # The reference checkouts and the sibling feed, exactly as ci.yml needs them: the theme audit
@@ -121,6 +127,13 @@ jobs:
           dotnet pack DiffView.slnx -c Release --no-build --nologo
           /p:Version=${{ env.VERSION }}
           --output ./packages/Release
+
+      # What the pack produced, read from each package's own .nuspec, is exactly what packages.push
+      # declares, and the README each carries links only absolutely: on nuget.org a relative link
+      # resolves against nuget.org and goes nowhere. PackagesPushTests reads the project files and this
+      # reads what was packed, so the two fail on different mistakes. In the preflight too, which packs.
+      - name: Assert packed matches declared
+        run: dotnet run scripts/assert-packages.cs -- ./packages/Release
 
       - name: NuGet Login (Trusted Publishing)
         # Exchanges this job's GitHub OIDC token for a short-lived NuGet.org API key — no

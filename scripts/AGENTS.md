@@ -1,12 +1,14 @@
 # AGENTS.md — `scripts/`
 
 The tools. Each is a .NET file-based app, `<name>.cs`, with a `<name>.sh` and a `<name>.ps1` beside
-it that run it from either shell; `repo-conventions.cs` is run with `dotnet run --file`, as its
-template prescribes. They compile with the root `Directory.Build.props`, so warnings are errors here
+it that run it from either shell, but for the three copied from Templates, `assert-packages.cs`,
+`release-target.cs` and `repo-conventions.cs`, which have none and run as the template's workflows
+run them, `repo-conventions.cs` with `dotnet run --file`. They compile with the root `Directory.Build.props`, so warnings are errors here
 too, and the root `Directory.Build.targets` links no friend grants into them (`FileBasedProgram`).
 
 | Tool | What it does | Run by |
 |---|---|---|
+| `assert-packages` | Checks the packages a pack produced against `packages.push`, reading each id from its `.nuspec`: every declared id packed, nothing else, and the README each carries linking only absolutely | the release, after its pack, the preflight's included |
 | `catch-crash` | Judges a test run from its summary's outcome rather than its counts, or re-runs the suite until it catches an abort; `--expect auto` makes a short total a failure | anyone, after a test run |
 | `drive-demo` | Drives the running demo: launch, key, click, drag, capture, hover, probe. `drive-demo-uia.ps1` is its UI Automation reader and `drive-demo-interactive.ps1` the attended pass, both Windows-only | by hand; root `AGENTS.md` §9 |
 | `pack-diagnostics` | Packs ClaudeForge's diagnostics package into the local feed the demo restores from | CI, before every restore |
@@ -16,6 +18,7 @@ too, and the root `Directory.Build.targets` links no friend grants into them (`F
 | `measure-menu-width` | Each locale's widest menu entry against English's, in display columns | by hand |
 | `mutate-gates` | Proves the static-analysis gates able to fail, and each CodeQuality rule alive in the shipped assemblies; `--guards` is its standing half, and `--check` proves every mutation still applies | CI (`--guards`, `--check`), and a full run after any change to a gate file, a gated subject or a pin |
 | `mutate-behaviour` | Proves behaviour tests able to fail, from the sets under `tests/*/Mutations/` | CI (`--check` over every set), and after a change a set owes, `--owed <ref>` |
+| `release-target` | Resolves a release's version and tag from its tag or its dispatch, and its ids from `packages.push`, refusing a version that is not `YYYY.Q.MMDD` with its date's quarter, and one below the newest nuget.org lists for either id unless nuget.org lists that very version | the release, before it builds |
 | `repo-conventions` | Checks, and applies, the family's repository conventions | CI's `conventions` job, the release, and the maintainer |
 | `run-demo` | Runs the demo with its flags; `.sh` and `.ps1` only | by hand |
 
@@ -23,7 +26,7 @@ too, and the root `Directory.Build.targets` links no friend grants into them (`F
 
 | Rule | Why | Guarded by |
 |---|---|---|
-| **`repo-conventions.cs` is never edited here** | It is a copy of `templates/bbpkg/scripts/repo-conventions.cs` in Bennewitz.Ninja.Templates, identical in every family repository: a change is made there and copied back | `check --repo`, run from Templates |
+| **`repo-conventions.cs`, `release-target.cs` and `assert-packages.cs` are never edited here** | Each is a copy of the file of its name under `templates/bbpkg/scripts/` in Bennewitz.Ninja.Templates, where it is tested: a change is made there and copied back. `repo-conventions.cs` is identical in every family repository | `check --repo`, run from Templates, for `repo-conventions.cs`; review for the other two |
 | A `.sh` is committed executable, `100755` | `core.fileMode` is false on the Windows box, so a new one commits `100644` unless it is marked with `git update-index --chmod=+x`; `git ls-files -s scripts` shows the mode | review |
 | Nothing in the worktree is edited while `mutate-gates` runs, or `mutate-behaviour` outside `--parallel` | Each reverts what it mutates, and an edit outside its scope reads as a mutation's stray | root `AGENTS.md` §5 |
 | ⛔ The harness's own set never runs from `mutate-behaviour.cs` itself | Its tests `dotnet run` that file, which rebuilds the binary a harness started from it runs from — locked on Windows | root `AGENTS.md` §5 |
