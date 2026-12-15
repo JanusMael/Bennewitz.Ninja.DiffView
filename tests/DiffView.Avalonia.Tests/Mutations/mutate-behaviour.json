@@ -25,7 +25,7 @@
     {
       "name": "no run is ever read as passed",
       "file": "scripts/mutate-behaviour.cs",
-      "old": "bool passed = log.Contains(\"Test run summary: Passed!\", StringComparison.Ordinal);",
+      "old": "bool passed = text.Contains(\"Test run summary: Passed!\", StringComparison.Ordinal);",
       "new": "bool passed = false;",
       "killer": "A_run_that_stayed_green_is_read_as_green"
     },
@@ -67,9 +67,17 @@
     {
       "name": "the declared words are never checked",
       "file": "scripts/mutate-behaviour.cs",
-      "old": "return declared.Says is { } says && !log.Contains(says, StringComparison.Ordinal)",
-      "new": "return declared.Says is { } says && log.Contains(says, StringComparison.Ordinal) && says.Length < 0",
+      "old": "return declared.Says is { } says && !Plain(log).Contains(says, StringComparison.Ordinal)",
+      "new": "return declared.Says is { } says && Plain(log).Contains(says, StringComparison.Ordinal) && says.Length < 0",
       "killer": "The_declared_test_failing_in_other_words_is_a_wrong_assertion"
+    },
+    {
+      "name": "a run is read with its colour left in",
+      "file": "scripts/mutate-behaviour.cs",
+      "old": "public static string Plain(string log) => Escape().Replace(log, string.Empty);",
+      "new": "public static string Plain(string log) => log;",
+      "killer": "A_run_a_CI_runner_coloured_is_read_as_the_same_run_without_its_colour",
+      "says": "the coloured run is not read as the kill it records"
     },
     {
       "name": "what was there before the edit reads as a stray",

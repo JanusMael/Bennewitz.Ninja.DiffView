@@ -1,0 +1,20 @@
+Running tests from C:\Users\Janus\AppData\Local\Temp\colour-capture\Probe.Tests\bin\Debug\net10.0\Probe.Tests.dll (net10.0|x64)
+failed Fixture.VersionTests.A_failure_here_says_which_version_the_build_compiled_against (42ms)
+  The build compiled against DiffPlex 1.9.0.0.
+  from C:\Users\Janus\AppData\Local\Temp\colour-capture\Probe.Tests\bin\Debug\net10.0\Probe.Tests.dll (net10.0|x64)
+  The build compiled against DiffPlex 1.9.0.0.
+    at Fixture.VersionTests.A_failure_here_says_which_version_the_build_compiled_against() in C:\Users\Janus\AppData\Local\Temp\colour-capture\Probe.Tests\VersionTests.cs:26
+    at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+    at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+C:\Users\Janus\AppData\Local\Temp\colour-capture\Probe.Tests\bin\Debug\net10.0\Probe.Tests.dll (net10.0|x64) failed with 1 error(s) (714ms)
+Exit code: 2
+  Standard output: xUnit.net v3 Microsoft.Testing.Platform v1 Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.16)
+  
+
+Test run summary: Failed!
+  total: 2
+  failed: 1
+  succeeded: 1
+  skipped: 0
+  duration: 1s 010ms
+Test run completed with non-success exit code: 2 (see: https://aka.ms/testingplatform/exitcodes)
