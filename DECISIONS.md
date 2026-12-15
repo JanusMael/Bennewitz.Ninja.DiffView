@@ -6145,6 +6145,8 @@ BNCQ1014's backlog*, is tagged and on nuget.org. The plan's target is the kit's 
 there: `2026.4.1212` is unread here, and a move to it re-opens every rule as any pin move does, owing a full gate run of
 its own.
 
+**Superseded 2026-12-15 — it has been read, and the pin moved**: *CodeQuality moves to 2026.4.1212*.
+
 **The runs.** A full gate run over step 4's commit, `f822c96`, in four worktrees, gave all 148 mutations as
 declared, 130 killed by the test each names, 16 by the build and 2 green by design, and tripped all 97 guards first,
 in 13 minutes. Every behaviour set the branch owes, all 29, ran in four worktrees over `f822c96`, 774 mutations in 98
@@ -6473,3 +6475,21 @@ the window stood and what makes a second press of *Drop* take it.
 
 `NamedSectionTests` holds the rule, and `Mutations/named-section.json` takes it away one part at a time, the defect
 itself among them. `SectionWalkTests` holds the walk after a drop, with its edits in `Mutations/section-walk.json`.
+
+## CodeQuality moves to 2026.4.1212
+
+Brian, 2026-12-15, through `/choices`: the release plan 00039 left unread goes in with the next change that owes a full
+gate run, as a commit of its own, so that one run covers the two. Open item 52's is that change, the gates reading the
+markup of the window it edits.
+
+**It was read before it moved, and it changes one rule.** Inspections `412d7dc` completes `BNCQ1014`, which reports a
+colour named in a view-model. A hex string handed straight to a call the rule reports is now reported once, at the
+call, where it was reported twice; and two shapes it passed over are reported, an Avalonia brush made from a colour
+packed in a `uint` and a conversion a colour type declares into itself. A view-model is told by its name, its file, its
+folder or its bases, and nothing under `src` or `tests`, nor any script, is one. So the move could find nothing here,
+and a build of the solution and of each script at the new pin found nothing.
+
+**The rule's build kill stands as it was.** `scripts/mutate-gates.cs` plants a view-model whose property returns a hex
+string handed to no call, which the release reports as before.
+
+**The pins beside it stay** where *CodeQuality moves to 2026.4.1211* put them, none of them part of this release.

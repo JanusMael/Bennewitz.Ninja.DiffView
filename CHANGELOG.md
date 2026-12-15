@@ -68,6 +68,8 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Changed
 
+- **CodeQuality moves on to `2026.4.1212`.** The one rule the release changes, `BNCQ1014`, reads view-models, and
+  nothing here is one. Nothing that ships changes.
 - **CodeQuality moves to `2026.4.1211`, AssemblyQuality to `2026.4.1126` and AutoVersioning to `2026.4.1202`** —
   plan 00039, the family's kit's pins. CodeQuality's release found six sites, none of them a defect. `BNCQ3004` asks
   each headless test assembly to state its isolation, and both state `PerTest`, the level they ran under.
