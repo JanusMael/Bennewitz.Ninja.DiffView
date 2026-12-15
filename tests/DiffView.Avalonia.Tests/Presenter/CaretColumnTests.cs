@@ -250,7 +250,12 @@ public sealed class CaretColumnTests
         }
     }
 
-    /// <summary>The caret shows as dark pixels at its visual column, over its line's text band and not the line's padding.</summary>
+    /// <summary>
+    /// The caret is drawn at its visual column, over its line's text band and not the line's padding. It is read as
+    /// coverage over a band a pixel wider than the caret, which holds all of it wherever its edge falls. ⛔ <b>One dark
+    /// pixel there says nothing</b>: the caret stands against its line's next letter, whose own ink reaches the band, and
+    /// only the caret inks all of its rows.
+    /// </summary>
     private static void AssertCaretIsDrawnAtItsColumn(PresenterHost host, DiffPanePresenter pane, WriteableBitmap frame)
     {
         Caret caret = pane.TextArea.Caret;
@@ -260,10 +265,14 @@ public sealed class CaretColumnTests
         double top = line.GetTextLineVisualYPosition(line.TextLines[0], VisualYPosition.TextTop);
         double bottom = line.GetTextLineVisualYPosition(line.TextLines[0], VisualYPosition.TextBottom);
         Point origin = host.ToWindow(pane, new Point(left, top));
-        PixelRect band = new((int)origin.X, (int)Math.Ceiling(origin.Y) + 1, (int)DiffCaretRenderer.Width, (int)(bottom - top) - 2);
+        PixelRect band = new((int)origin.X, (int)Math.Ceiling(origin.Y) + 1, (int)DiffCaretRenderer.Width + 1, (int)(bottom - top) - 2);
+        double ink = PixelProbe.Coverage(
+            frame, band, PresenterHost.Token("DiffView.PaneBackgroundBrush"), PresenterHost.Token("DiffView.CaretBrush")).Mass;
+        double whole = DiffCaretRenderer.Width * band.Height;
         Assert.True(
-            PixelProbe.Count(frame, band, PixelProbe.IsDark) > 0,
-            $"No caret is drawn at visual column {caret.VisualColumn} of line {caret.Line}, where the caret is.");
+            ink > 0.75 * whole,
+            FormattableString.Invariant(
+                $"No caret is drawn at visual column {caret.VisualColumn} of line {caret.Line}, where the caret is: {ink:0.0} px of ink there, where a caret is {whole:0}."));
     }
 
     private static void RemoveLine(DiffPanePresenter pane, int lineNumber)

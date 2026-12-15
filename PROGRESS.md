@@ -2288,7 +2288,9 @@ wording.
     ✅ **Fixed 2026-12-15 on `feat/verbs-act-on-the-named-section`, a commit of its own after item 56's.** A frame works
     the column out from the caret's location and never asks the caret, save that a box selection, which can take it past
     the end of its line, has its column kept from the last move. Three more of `CaretColumnTests`, the first of them
-    failing on every run with the old read, and four more edits of `Mutations/caret-column.json`, as declared.
+    failing on every run with the old read, and four more edits of `Mutations/caret-column.json`, as declared. That
+    first one took the ink of the letter beside the caret for the caret's, and passed with no caret drawn. All three
+    measure the caret's own ink now, and a fifth edit, which draws the caret in no ink, fails it.
     `DECISIONS.md`, *A frame never moves the caret*.
 
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
