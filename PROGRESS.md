@@ -2,7 +2,7 @@
 
 ## Resume
 
-**`main` carries everything through PR #63** — PR #63 merged on 2026-12-11 once all twelve of its checks had passed.
+**`main` carries everything through PR #64** — PR #64 merged on 2026-12-15 once all twelve of its checks had passed.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
 merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1121** here, `Passed!` in
 `en-US` and again in `de-DE`, by local runs over plan 00039's branch: plan 00037's 1118, one test each in step 3's
@@ -1947,7 +1947,8 @@ wording.
     thread reading the dispatcher, 1,815 of 2,000 dispatches failed under `PerTest` and none under `PerAssembly` behind
     the fixture. Templates' Avalonia template took the same shape in `c0c74fe`, with `TestProjectTests` failing any
     other project that references `Avalonia.Headless`. Brian put DiffView's move to a plan of its own on 2026-12-13,
-    since it moves every headless test, and plan 00039 left it out of its scope.
+    since it moves every headless test, and plan 00039 left it out of its scope. On 2026-12-15 he chose, through
+    `/choices`, when it is written: after items 52, 53, 44 and 55.
 
 46. **The reference sources, fetched by AppKit's shared script — the AppKit session, 2026-11-16, on Brian's direction
     that day.** One way across his repositories: AppKit's `reference/fetch-reference.cs`, which merges DiffView's,
@@ -2259,7 +2260,9 @@ wording.
     every guard; and `catch-crash`'s `Count` reads each count of the summary from its line's start, so a coloured run
     that passed would be judged to be missing its counts. CI runs neither over a run, `mutate-gates` only for
     `--guards` and `--check` and `catch-crash` not at all, so neither has misread one. The repair is `Judge.Plain`'s,
-    with a coloured fixture for each reader: a change of its own, after plan 00039, waiting for Brian's word.
+    with a coloured fixture for each reader.
+
+    **Brian chose on 2026-12-15, through `/choices`: a change of its own, after items 52, 53 and 44.**
 
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
@@ -2268,12 +2271,13 @@ and 34 as PRs #51 and #52 the same day, items 35 and 37 landed as PR #53 on 2026
 same day, items 39, 26 and 40 landed as PRs #55, #56 and #57 on 2026-11-12, item 36 landed as PR #58 on
 2026-11-16 and item 46 as PR #59 the same day, item 48 landed as PR #60 on 2026-11-23, item 41 as PR #61 on
 2026-11-24, item 50 as PR #62 on 2026-11-26 and item 49, plan 00037, as PR #63 on 2026-12-11. Items 42, 43 and 47
-closed with plan 00039, DiffView's `repo-conventions` sync, which Brian put after that merge on 2026-12-03; items 44,
-52 and 53 each follow it as a change of its own, Brian having settled 52 and 53 on 2026-12-14; item 45 waits for a
-plan of its own, his answer of 2026-12-13; items 51 and 52 came from plan 00037's pass through the tool, 51 left for
-later on 2026-12-03; item 53 came from PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11,
-for the change that next touches `AGENTS.md` §9, and item 55 from PR #64's first CI run, a change of its own that waits
-for Brian's word. **Every other open item was
+closed with plan 00039, DiffView's `repo-conventions` sync, which Brian put after that merge on 2026-12-03 and which
+landed as PR #64 on 2026-12-15. **The queue, as his answers of 2026-12-14 and 2026-12-15 leave it, each a change of
+its own:** items 52, 53, 44 and 55 in that order, then item 45's plan. CodeQuality `2026.4.1212`, which plan 00039
+left unread, goes in with the first of them that owes a full gate run, item 53 at the latest, as a commit of its own.
+Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from
+PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11, for the change that next touches
+`AGENTS.md` §9, and item 55 from PR #64's first CI run. **Every other open item was
 scheduled by Brian on 2026-10-30**: item 24 conforms on its branch, `apply` and the new required check left to Brian, and item
 14 follows it; items 19, 20 and 21 are done together on `chore/the-small-items`, stacked on it, with item
 19's attended run at 200% made on 2026-11-06; and item 23's brief went to the Inspections repository. Item 25 came the
