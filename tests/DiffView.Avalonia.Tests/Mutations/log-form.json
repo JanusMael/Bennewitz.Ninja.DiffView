@@ -19,18 +19,20 @@
     {
       "name": "a library hole carries :l again",
       "file": "src/DiffView.Avalonia/DiffViewLog.cs",
-      "old": "pane={Pane} button={Button} region={Region} at={At}",
-      "new": "pane={Pane:l} button={Button} region={Region} at={At}",
+      "old": "logger?.LogDebug(\"[Pane.Click] pane={Pane} button={Button} region={Region} at={At}\", PaneName(side), button.ToString(), surface, At(at));",
+      "new": "#pragma warning disable BNCQ1012\n            logger?.LogDebug(\"[Pane.Click] pane={Pane:l} button={Button} region={Region} at={At}\", PaneName(side), button.ToString(), surface, At(at));\n#pragma warning restore BNCQ1012",
       "killer": "Every_template_a_project_under_src_hands_a_log_call_is_in_the_familys_form",
-      "says": "a hole that is not a bare name, {Pane:l}"
+      "says": "a hole that is not a bare name, {Pane:l}",
+      "because": "BNCQ1012 refuses the shape at the build since CodeQuality 2026.4.1211, so it is planted behind a suppression of the rule, which is how it would ship"
     },
     {
       "name": "a demo line is a sentence again",
       "file": "src/DiffView.Demo/ActionLog.cs",
-      "old": "\"[Menu.Click] path=\\\"{Path}\\\"\", path",
-      "new": "\"Clicked {Path}\", path",
+      "old": "Log.Information(\"[Menu.Click] path=\\\"{Path}\\\"\", path);",
+      "new": "#pragma warning disable BNCQ1012\n            Log.Information(\"Clicked {Path}\", path);\n#pragma warning restore BNCQ1012",
       "killer": "Every_template_a_project_under_src_hands_a_log_call_is_in_the_familys_form",
-      "says": "not a tag and key=value pairs"
+      "says": "not a tag and key=value pairs",
+      "because": "BNCQ1012 refuses the shape at the build since CodeQuality 2026.4.1211, so it is planted behind a suppression of the rule, which is how it would ship"
     },
     {
       "name": "a warning stops saying why",
@@ -43,10 +45,11 @@
     {
       "name": "a demo template is built at the call",
       "file": "src/DiffView.Demo/Program.cs",
-      "old": "\"[App.Session] kind={Kind}\", SessionKind()",
-      "new": "\"[App.Session] kind=\" + SessionKind()",
+      "old": "Log.Information(\"[App.Session] kind={Kind}\", SessionKind());",
+      "new": "#pragma warning disable BNCQ1012\n                Log.Information(\"[App.Session] kind=\" + SessionKind());\n#pragma warning restore BNCQ1012",
       "killer": "Every_template_a_project_under_src_hands_a_log_call_is_in_the_familys_form",
-      "says": "a template built at the call rather than written"
+      "says": "a template built at the call rather than written",
+      "because": "BNCQ1012 refuses the shape at the build since CodeQuality 2026.4.1211, so it is planted behind a suppression of the rule, which is how it would ship"
     },
     {
       "name": "a demo line writes one key twice",
@@ -93,11 +96,11 @@
     {
       "name": "an enum reaches a library hole as itself",
       "file": "src/DiffView.Avalonia/DiffViewLog.cs",
-      "old": "PaneName(side), button.ToString(), surface, At(at));",
-      "new": "PaneName(side), button, surface, At(at));",
+      "old": "logger?.LogDebug(\"[Pane.Click] pane={Pane} button={Button} region={Region} at={At}\", PaneName(side), button.ToString(), surface, At(at));",
+      "new": "#pragma warning disable BNCQ1012\n            logger?.LogDebug(\"[Pane.Click] pane={Pane} button={Button} region={Region} at={At}\", PaneName(side), button, surface, At(at));\n#pragma warning restore BNCQ1012",
       "killer": "Every_line_the_library_writes_reads_the_same_in_a_family_sink_as_under_Microsoft_Extensions_Logging",
       "says": "Collections differ",
-      "because": "Microsoft.Extensions.Logging writes the enum bare, so every test reading the library through it passes, and the demo's log would say button=\"Left\""
+      "because": "Microsoft.Extensions.Logging writes the enum bare, so every test reading the library through it passes, and the demo's log would say button=\"Left\"; BNCQ1012 refuses the shape at the build since CodeQuality 2026.4.1211, so it is planted behind a suppression of the rule, which is how it would ship"
     },
     {
       "name": "a flag reaches a library hole as itself",

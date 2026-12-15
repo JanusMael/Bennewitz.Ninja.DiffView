@@ -90,11 +90,11 @@
     {
       "name": "an enum reaches a library hole as itself",
       "file": "src/DiffView.Avalonia/DiffViewLog.cs",
-      "old": "PaneName(side), button.ToString(), surface, At(at));",
-      "new": "PaneName(side), button, surface, At(at));",
+      "old": "logger?.LogDebug(\"[Pane.Click] pane={Pane} button={Button} region={Region} at={At}\", PaneName(side), button.ToString(), surface, At(at));",
+      "new": "#pragma warning disable BNCQ1012\n            logger?.LogDebug(\"[Pane.Click] pane={Pane} button={Button} region={Region} at={At}\", PaneName(side), button, surface, At(at));\n#pragma warning restore BNCQ1012",
       "killer": "The_library_s_interaction_lines_reach_the_demo_s_log_at_the_level_it_keeps",
       "says": "Collections differ",
-      "because": "Microsoft.Extensions.Logging writes the enum bare, so the library's own tests pass, and the demo's sink quotes it"
+      "because": "Microsoft.Extensions.Logging writes the enum bare, so the library's own tests pass, and the demo's sink quotes it; BNCQ1012 refuses the shape at the build since CodeQuality 2026.4.1211, so it is planted behind a suppression of the rule, which is how it would ship"
     },
     {
       "name": "an edit writes the text it typed",

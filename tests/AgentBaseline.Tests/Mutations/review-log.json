@@ -61,11 +61,11 @@
     {
       "name": "a take's outcome reaches its hole as the enum",
       "file": "src/AgentBaseline/ReviewLog.cs",
-      "old": "result switch\n            {\n                TakeResult.Unchanged => \"unchanged\",\n                TakeResult.Inserted => \"inserted\",\n                _ => \"replaced\",\n            });",
-      "new": "result);",
+      "old": "logger.LogInformation(\n            \"[Review.Take] section=\\\"{Section}\\\" candidate=\\\"{Candidate}\\\" outcome={Outcome} source=button\",\n            section,\n            candidate,\n            result switch\n            {\n                TakeResult.Unchanged => \"unchanged\",\n                TakeResult.Inserted => \"inserted\",\n                _ => \"replaced\",\n            });",
+      "new": "#pragma warning disable BNCQ1012\n        logger.LogInformation(\n            \"[Review.Take] section=\\\"{Section}\\\" candidate=\\\"{Candidate}\\\" outcome={Outcome} source=button\",\n            section,\n            candidate,\n            result);\n#pragma warning restore BNCQ1012",
       "killer": "A_scripted_review_writes_one_line_per_move_verb_save_and_theme_switch_and_none_for_a_caret_move",
       "says": "Collections differ",
-      "because": "a family sink renders {Message:lj}, which writes an enum quoted, so a test reading through Microsoft.Extensions.Logging's own formatter would pass it"
+      "because": "a family sink renders {Message:lj}, which writes an enum quoted, so a test reading through Microsoft.Extensions.Logging's own formatter would pass it; BNCQ1012 refuses the shape at the build since CodeQuality 2026.4.1211, so it is planted behind a suppression of the rule, which is how it would ship"
     },
     {
       "name": "a take is named by its body",
