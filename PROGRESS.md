@@ -2264,6 +2264,19 @@ wording.
 
     **Brian chose on 2026-12-15, through `/choices`: a change of its own, after items 52, 53 and 44.**
 
+56. **An edit above the caret overflowed the stack — found 2026-12-15 by item 52's own tests.** A pane set its caret's
+    column to 1 on any line the model pads. Until a re-diff lands, a line an edit moved to such a number is still the
+    one built without padding, so AvaloniaEdit put the column back to 0, the pane set 1 again, and the process died
+    with `0xC00000FD`. It needed no timing: one *Take* in AgentBaseline's review window ended the process, the unsaved
+    baseline going with it, and one block copied in the editor runs away the same. Any editable pane was exposed, and
+    a pane whose padding generator had faulted; the unified view, which has no padding, was not.
+
+    ✅ **Fixed 2026-12-15 on `feat/verbs-act-on-the-named-section`, a commit of its own ahead of item 52's.** The pane
+    reads the column, which has AvaloniaEdit settle it, and sets none. Four of `CaretColumnTests`' five fail with the
+    set put back, stopped by `CaretTripwire` so that a regression fails its test and not the test host, and the fifth
+    with the read taken out; `Mutations/caret-column.json` came out as declared, its control green. `DECISIONS.md`,
+    *The caret's column on a padded line is read and never set*.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31

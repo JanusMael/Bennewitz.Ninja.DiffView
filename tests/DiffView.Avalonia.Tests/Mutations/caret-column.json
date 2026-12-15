@@ -1,0 +1,43 @@
+{
+  // The caret's visual column as it lands on a line the model pads — the stack overflow of 2026-12-15, found while open
+  // item 52 was tested: CaretColumnTests. The first edit puts the defect back, the column set on any line the model pads,
+  // and the three tests of a line built without that padding stop at CaretTripwire. The second leaves the column for
+  // whatever reads the caret next, which raises the caret's event again once the edit is over. The green one asks the
+  // same question of the padding in other words.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/caret-column.json
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds
+  // MutateBehaviourTests, which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.Presenter.CaretColumnTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/Presenter/CaretColumnTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "the column is set on a line the model pads, whatever that line was built with",
+      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "old": "            _ = caret.VisualColumn;\n",
+      "new": "            if (caret.VisualColumn == 0)\n            {\n                caret.VisualColumn = 1;\n            }\n",
+      "killer": "An_edit_above_the_caret_that_moves_its_line_to_a_number_the_model_pads_leaves_the_column_alone",
+      "says": "it is being moved back and forth"
+    },
+    {
+      "name": "the column is left for whatever reads the caret next",
+      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "old": "            _ = caret.VisualColumn;\n",
+      "new": "",
+      "killer": "A_caret_an_edit_leaves_on_a_padded_line_is_at_the_first_column_of_its_text_before_the_edit_returns",
+      "says": "once the edit was over"
+    },
+    {
+      "name": "the padding is asked whether it is empty by comparison",
+      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "old": "        if (!PaddingForLine(caret.Line).IsEmpty)\n",
+      "new": "        if (PaddingForLine(caret.Line).IsEmpty == false)\n",
+      "expect": "green",
+      "because": "a negation and a comparison with false are one test, so the same lines have their column read"
+    }
+  ]
+}

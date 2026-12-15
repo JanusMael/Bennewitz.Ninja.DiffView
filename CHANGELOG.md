@@ -829,6 +829,12 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Fixed
 
+- **An edit above the caret no longer kills the process.** A pane set the caret's column past the padding of a line
+  the model pads. Between an edit and its re-diff, a line the edit had moved to such a number is still drawn without
+  any, so AvaloniaEdit put the column back, the pane set it again, and the stack overflowed. One block copied from the
+  other side could do it, or one *Take* in AgentBaseline's review window, the unsaved baseline lost with the process.
+  The pane has AvaloniaEdit settle the column now and sets none itself.
+
 - **`mutate-behaviour` reads a run a CI runner coloured.** On a runner `dotnet test` writes colour codes into a pipe
   as well, starting each line it colours with one, so the harness found no failed test in a run there and read every
   kill as a host that died: `RestoreAfterRevertTests` failed on every leg of plan 00039's pull request that way. It

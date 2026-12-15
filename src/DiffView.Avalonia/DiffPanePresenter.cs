@@ -1126,24 +1126,25 @@ public class DiffPanePresenter : TextEditor
     }
 
     /// <summary>
-    /// <c>Home</c> pressed twice — AvalonEdit's toggle to "column 0, before the indentation" —
-    /// puts the caret on the padding element's column: same offset, same x, and the next
-    /// <c>Right</c> is a no-op. The first text column of a padded line is column 1 at the same
-    /// offset, so the caret is moved there. Setting the position raises the event again with
-    /// column 1, which is a no-op here.
+    /// Settles the caret's visual column as the caret lands on a line the model pads. Column 0 of a
+    /// padded line is the padding element's and holds no caret stop, so AvaloniaEdit moves a caret
+    /// there — <c>Home</c> pressed twice, or an edit that left it at a line's start — to the first
+    /// column of the text, 1, when its position is next read, and raises this event again. Reading it
+    /// here makes that one move with the one that landed the caret, where a later read would raise the
+    /// event for a move nobody made.
     /// </summary>
+    /// <remarks>
+    /// ⛔ The column is read and never set. A line the model pads may have been built without padding:
+    /// one an edit moved to that number, until its re-diff lands, and every line once the generator has
+    /// faulted. Column 0 is the text's own there, so a column set to 1 is put back to 0 by the next
+    /// read, and the two alternate until the stack overflows.
+    /// </remarks>
     private void NormaliseCaretColumn()
     {
         Caret caret = TextArea.Caret;
-        if (PaddingForLine(caret.Line).IsEmpty)
+        if (!PaddingForLine(caret.Line).IsEmpty)
         {
-            return;
-        }
-
-        TextViewPosition position = caret.Position;
-        if (position.VisualColumn == 0)
-        {
-            caret.Position = new TextViewPosition(position.Location, 1);
+            _ = caret.VisualColumn;
         }
     }
 

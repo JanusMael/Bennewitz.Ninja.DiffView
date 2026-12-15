@@ -111,6 +111,10 @@ the indentation" — puts the caret on the padding column: same offset, same x, 
 is a no-op. The presenter normalises the caret's visual column on `Caret.PositionChanged` to
 `VisualLine.GetVisualColumn(offset)`.
 
+**Superseded 2026-12-15 — the presenter sets no column.** AvaloniaEdit moves a caret off the padding's column itself
+when the position is next read, the element giving it no stop there, and the presenter only has it read then: *The
+caret's column on a padded line is read and never set*.
+
 **Priming.** `TextView.GetOrConstructVisualLine` writes the line's height into the height tree,
 but the scroll extent is republished only by a measure pass, so priming ends with
 `InvalidateMeasure`. A padded line's height-tree position is the top of its padding block; the row
@@ -6307,3 +6311,39 @@ mends one pattern and leaves every other reading of a run one colour away from t
 
 **Two more readers are left as they were**, `mutate-gates`' `TrippedGuards` and `catch-crash`'s `Count`, each reading
 from a line's start. CI runs neither over a run, and open item 55 has them.
+
+## The caret's column on a padded line is read and never set
+
+On 2026-12-15 open item 52's tests, run against the review window as it stood, ended the test host with `0xC00000FD`,
+a stack overflow. Its trace repeated the presenter's own handler of a caret move, `NormaliseCaretColumn`, setting the
+position that raised the move. No timing was needed: one *Take* in the review window did it, the candidate's section
+three lines shorter than the baseline's and the left pane's caret resting at a heading below it.
+
+**The handler asked the model whether a line has padding, and the line on screen can disagree.** After an edit that
+changes the line count AvaloniaEdit keeps every line it built that the change did not touch, and the model keeps its
+line numbers until the re-diff lands, or for good where a host turned `LiveReDiff` off. So a line built without
+padding can come to a number the model pads. On that line column 0 is the text's own first column. The handler found
+the caret there and set 1, which moved the caret again; the next read put the column back to 0, column 1 of that line
+being its next character's; and the handler, called for the move it had made, set 1 again. An edit above a caret at a
+line's first column is enough: a block copied from the other side, a take, a drop. A padding generator a fault has
+disabled leaves every padded line in the same state.
+
+**Where a line does have its padding, the handler's set was never reached.** The padding element has no caret stop at
+column 0, so AvaloniaEdit moves a caret there to column 1 the next time its position is read, and the handler began by
+reading it. With the handler switched off the 43 tests of five presenter classes passed,
+`Home_pressed_twice_on_a_padded_line_keeps_the_caret_on_the_first_text_column` among them, which had been its guard.
+
+**So the handler reads the column and sets nothing.** The read is what is left to keep, and it earns its place. With
+no read there, a caret an edit leaves on a padded line stays at column 0 until something else asks, which in a focused
+pane is AvaloniaEdit showing the caret, a dispatcher job later: the column moves then, and `Caret.PositionChanged` is
+raised for a move nobody made. A host that follows the carets, as the review window does, takes it for the reader's.
+
+**Dismissed**: deleting the handler, which leaves that late move. And asking the built line for its padding in place of
+the model, which ends the loop and keeps a second writer of the caret for a case AvaloniaEdit already settles.
+
+**The tests run under `CaretTripwire`**, `ScrollTripwire`'s sibling for a caret moved by its own move's handler, where
+nothing scrolls. AvaloniaEdit's handler of the same event asks for the caret to be brought into view, and it was added
+in `TextArea`'s constructor, ahead of the pane's; so counting those requests runs first at every level of the
+recursion, and a throw unwinds it. `CaretColumnTests` holds an edit, a block copied in the editor, a caret put on such
+a line and a faulted generator, each stopped by the tripwire when the set is put back, and that a caret's move onto a
+padded line is over when the edit returns, which fails when the read is taken out (`Mutations/caret-column.json`).
