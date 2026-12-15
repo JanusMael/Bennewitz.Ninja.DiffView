@@ -75,8 +75,15 @@ no dates, no counts.
 - `DiffLineBackgroundRenderer.PaddingOf(VisualLine)` reads the padding a visual line actually
   carries from its element, never from the metadata, so a disabled generator leaves no phantom
   fills.
-- **Caret column.** `DiffPanePresenter.NormaliseCaretColumn` moves visual column 0 to 1 on a
-  padded line; test `PresenterPixelTests.Home_pressed_twice_on_a_padded_line_keeps_the_caret_on_the_first_text_column`.
+- **Caret column.** Visual column 0 of a padded line is the padding element's and holds no caret
+  stop, so AvaloniaEdit moves a caret there to the text's first column, 1, when its position is next
+  read; `DiffPanePresenter.NormaliseCaretColumn` reads it as the caret lands on a line the model
+  pads, so that comes with the move that landed it and not as a second one later. ⛔ **It reads the
+  column and never sets it.** The model can pad a line that was built without padding — one an edit
+  moved to that number, until its re-diff lands, and every line once the generator has faulted — and
+  a column set there is put back by the next read and set again until the stack overflows. Tests
+  `CaretColumnTests`, under `CaretTripwire` (§5), and
+  `PresenterPixelTests.Home_pressed_twice_on_a_padded_line_keeps_the_caret_on_the_first_text_column`.
 - **Selection and caret.** The constructor makes `TextArea.SelectionBrush` transparent,
   `TextArea.SelectionBorder` null and `Caret.CaretBrush` transparent; `DiffSelectionRenderer` and
   `DiffCaretRenderer` draw from `TextBands` (`TextTop` to `TextBottom`). Test
@@ -458,7 +465,9 @@ no dates, no counts.
   than overflowing the stack and aborting the host. It listens through AvaloniaEdit's weak event manager,
   whose one subscription to a view is made in `TextArea`'s constructor, ahead of the selection handler's:
   so it runs first at every level of a recursion, and its throw unwinds one. Subscribed to the event
-  directly, it would run after the handler that never returns.
+  directly, it would run after the handler that never returns. `CaretTripwire` is the same for a caret
+  moved again by its own move's handler, where nothing scrolls: it counts what AvaloniaEdit's handler
+  of that move, added ahead of the pane's, asks to be brought into view.
 - `CompositeHost` keeps syntax highlighting **off** unless a test passes `syntax: true`, for the
   reason it keeps the caret from blinking: TextMateSharp tokenizes on its own thread, so a frame
   captured without waiting is a coin toss. A test that wants colour waits on
