@@ -89,6 +89,10 @@ public class ChangeConnectorGutter : Control
             VerticalOffsetProperty,
             ContentOffsetProperty,
             CurrentChangeIndexProperty);
+
+        // A change that begins above the view has a polygon that does too, where the find bar and the header are: what
+        // the column draws stops at its own edges, and so do the clicks it takes.
+        ClipToBoundsProperty.OverrideDefaultValue<ChangeConnectorGutter>(true);
     }
 
     /// <summary>Creates the gutter; the composite sets its width and name.</summary>

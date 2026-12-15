@@ -1,0 +1,41 @@
+{
+  // The connector draws, and takes clicks, in its own column alone, open item 58: ConnectorClipTests. Each of the two
+  // red edits lets it draw past its edges again, and each is held to one of the two tests; the green one swaps the
+  // operands of a multiplication, which commutes.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/connector-clip.json
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds
+  // MutateBehaviourTests, which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.Composite.ConnectorClipTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/Composite/ConnectorClipTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "the connector keeps the framework's default and draws past its edges",
+      "file": "src/DiffView.Avalonia/ChangeConnectorGutter.cs",
+      "old": "        ClipToBoundsProperty.OverrideDefaultValue<ChangeConnectorGutter>(true);\n",
+      "new": "",
+      "killer": "Scrolling_into_a_tall_change_draws_nothing_above_the_panes",
+      "says": "pixels above the connector changed"
+    },
+    {
+      "name": "the connector is told not to clip and takes the header's clicks",
+      "file": "src/DiffView.Avalonia/ChangeConnectorGutter.cs",
+      "old": "ClipToBoundsProperty.OverrideDefaultValue<ChangeConnectorGutter>(true);",
+      "new": "ClipToBoundsProperty.OverrideDefaultValue<ChangeConnectorGutter>(false);",
+      "killer": "A_click_on_the_header_is_not_the_connectors_while_a_tall_change_is_half_scrolled_past",
+      "says": "A click on the header made the change"
+    },
+    {
+      "name": "a row's top multiplies the height by the row",
+      "file": "src/DiffView.Avalonia/ChangeConnectorGutter.cs",
+      "old": "VisibleRowOf(row) * RowHeight",
+      "new": "RowHeight * VisibleRowOf(row)",
+      "expect": "green",
+      "because": "multiplication commutes, for doubles as for numbers, so a row's top is where it was"
+    }
+  ]
+}

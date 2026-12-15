@@ -2322,6 +2322,19 @@ wording.
     measure the caret's own ink now, and a fifth edit, which draws the caret in no ink, fails it.
     `DECISIONS.md`, *A frame never moves the caret*.
 
+58. **The connector drew over the find bar and the header — found 2026-12-15 in pictures of item 53's bar.** Nothing
+    clipped the column between the panes, a plain `Control` where the views and the headers are templated ones, which
+    clip themselves. So the band of a change that began above the view ran on up to the top of the view, 16 px wide,
+    over the find bar and the header, and a click there was the connector's: in one picture the band lay over part of
+    the find bar's *Changed* button. It has stood since the column was first drawn, `39b3d81` of plan 00001's phase 7,
+    in the editor and the viewer alike. The unified view has no connector.
+
+    ✅ **Fixed 2026-12-15 on `fix/the-find-bar-wraps`, a commit of its own ahead of item 53's.** The column clips to its
+    own bounds, and Avalonia's hit test keeps to them with it. Both of `ConnectorClipTests` failed over the old column,
+    all 1,376 pixels above it changing as the panes scrolled, and `Mutations/connector-clip.json` came out as declared,
+    its control green. Read once over the view's whole width, in Semi, nothing else draws above the panes: 201 pixels
+    there changed with a scroll, and 530 with the find bar open, and none does now.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
@@ -2337,7 +2350,8 @@ run for its change to the window's markup.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from
 PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11, for the change that next touches
 `AGENTS.md` §9, and item 55 from PR #64's first CI run. Items 56 and 57 are two defects of the library's own that item
-52's tests found, each fixed on its branch in a commit of its own ahead of it. **Every other open item was
+52's tests found, each fixed on its branch in a commit of its own ahead of it; item 58 is a third, which pictures of
+item 53's bar showed, fixed the same way on that branch. **Every other open item was
 scheduled by Brian on 2026-10-30**: item 24 conforms on its branch, `apply` and the new required check left to Brian, and item
 14 follows it; items 19, 20 and 21 are done together on `chore/the-small-items`, stacked on it, with item
 19's attended run at 200% made on 2026-11-06; and item 23's brief went to the Inspections repository. Item 25 came the
