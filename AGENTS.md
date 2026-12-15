@@ -84,6 +84,16 @@ no dates, no counts.
   a column set there is put back by the next read and set again until the stack overflows. Tests
   `CaretColumnTests`, under `CaretTripwire` (§5), and
   `PresenterPixelTests.Home_pressed_twice_on_a_padded_line_keeps_the_caret_on_the_first_text_column`.
+- **Drawing the caret.** ⛔ **A frame never reads the caret's visual column**, nor its `Position`, which
+  reads it too. Over a line a landing model has just padded that read moves the caret, its event has the
+  pane ask for a repaint, and Avalonia refuses one during a render pass: the caret's renderer reports a
+  fault, the view is `Degraded` and no caret is drawn until the next model. `TextBands.ForCaret` takes a
+  position instead, the caret's `Location`, and in a box selection alone the visual column of the caret's
+  last move, which is all that says how far past the end of its line the caret is; `DiffCaretRenderer`
+  lets that column go as the box selection ends. Tests
+  `CaretColumnTests.A_model_that_pads_the_carets_line_in_the_frame_its_blink_falls_in_leaves_the_caret_drawn`,
+  `CaretColumnTests.A_caret_a_box_selection_takes_past_the_end_of_its_line_is_drawn_at_the_selections_corner`,
+  `CaretColumnTests.A_box_selection_begun_where_an_earlier_one_was_cleared_draws_the_caret_where_it_is_now`.
 - **Selection and caret.** The constructor makes `TextArea.SelectionBrush` transparent,
   `TextArea.SelectionBorder` null and `Caret.CaretBrush` transparent; `DiffSelectionRenderer` and
   `DiffCaretRenderer` draw from `TextBands` (`TextTop` to `TextBottom`). Test

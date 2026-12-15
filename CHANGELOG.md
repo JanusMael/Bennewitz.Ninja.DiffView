@@ -835,6 +835,11 @@ All notable changes to DiffView are recorded here. The format follows
   other side could do it, or one *Take* in AgentBaseline's review window, the unsaved baseline lost with the process.
   The pane has AvaloniaEdit settle the column now and sets none itself.
 
+- **The caret no longer goes dark as a re-diff lands.** With the caret at the start of a line the re-diff had just
+  padded, as deleting whole lines leaves it, and its blink falling in that same frame, drawing the caret moved it past
+  the padding while the frame was drawn. Avalonia refuses that, so the pane reported a fault, the view went `Degraded`
+  and no caret was drawn until the next model. The caret is drawn from its location now, and a frame moves nothing.
+
 - **`mutate-behaviour` reads a run a CI runner coloured.** On a runner `dotnet test` writes colour codes into a pipe
   as well, starting each line it colours with one, so the harness found no failed test in a run there and read every
   kill as a host that died: `RestoreAfterRevertTests` failed on every leg of plan 00039's pull request that way. It

@@ -2277,6 +2277,20 @@ wording.
     with the read taken out; `Mutations/caret-column.json` came out as declared, its control green. `DECISIONS.md`,
     *The caret's column on a padded line is read and never set*.
 
+57. **The caret went dark as a re-diff landed — found 2026-12-15 by item 52's tests.** Drawing the caret read its visual
+    column, which AvaloniaEdit works out as it is read. Over a line the landing model had just padded, the caret at its
+    start, the read moved the caret while the frame was drawn, which Avalonia refuses: `DiffCaretRenderer` reported a
+    fault, the view went `Degraded` and no caret was drawn until the next model. The caret has to be due for drawing in
+    the frame the model lands in, as its blink has it every half second. Deleting whole lines in the editor reaches
+    that, and so does F8 onto a candidate whose first line is padded, both measured headless; the logs on this machine
+    hold no such fault.
+
+    ✅ **Fixed 2026-12-15 on `feat/verbs-act-on-the-named-section`, a commit of its own after item 56's.** A frame works
+    the column out from the caret's location and never asks the caret, save that a box selection, which can take it past
+    the end of its line, has its column kept from the last move. Three more of `CaretColumnTests`, the first of them
+    failing on every run with the old read, and four more edits of `Mutations/caret-column.json`, as declared.
+    `DECISIONS.md`, *A frame never moves the caret*.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
@@ -2290,7 +2304,8 @@ its own:** items 52, 53, 44 and 55 in that order, then item 45's plan. CodeQuali
 left unread, goes in with the first of them that owes a full gate run, item 53 at the latest, as a commit of its own.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from
 PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11, for the change that next touches
-`AGENTS.md` §9, and item 55 from PR #64's first CI run. **Every other open item was
+`AGENTS.md` §9, and item 55 from PR #64's first CI run. Items 56 and 57 are two defects of the library's own that item
+52's tests found, each fixed on its branch in a commit of its own ahead of it. **Every other open item was
 scheduled by Brian on 2026-10-30**: item 24 conforms on its branch, `apply` and the new required check left to Brian, and item
 14 follows it; items 19, 20 and 21 are done together on `chore/the-small-items`, stacked on it, with item
 19's attended run at 200% made on 2026-11-06; and item 23's brief went to the Inspections repository. Item 25 came the

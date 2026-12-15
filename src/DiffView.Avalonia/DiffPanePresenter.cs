@@ -1154,12 +1154,14 @@ public class DiffPanePresenter : TextEditor
     }
 
     /// <summary>
-    /// The selection moved: only the number margin's selection arrow depends on it, so this is a
+    /// The selection moved: only the number margin's selection arrow is drawn from it, so this is a
     /// margin invalidation and not a redraw of the pane. The margin already repaints on every
-    /// scroll, which is far more often than a selection changes.
+    /// scroll, which is far more often than a selection changes. The caret's renderer only takes note
+    /// of a box selection that ended.
     /// </summary>
     private void OnSelectionChanged(object? sender, EventArgs e)
     {
+        _caretRenderer.OnSelectionChanged();
         _lineNumberMargin.OnSelectionChanged();
     }
 
