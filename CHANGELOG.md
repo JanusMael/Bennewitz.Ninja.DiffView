@@ -68,6 +68,30 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Changed
 
+- **CodeQuality moves to `2026.4.1211`, AssemblyQuality to `2026.4.1126` and AutoVersioning to `2026.4.1202`** —
+  plan 00039, the family's kit's pins. CodeQuality's release found six sites, none of them a defect. `BNCQ3004` asks
+  each headless test assembly to state its isolation, and both state `PerTest`, the level they ran under.
+  `BNCQ3003` reports two lookups by a resource key, suppressed where they stand, and `BrushKeyTests` now holds every
+  key of the brush table to both variants of the palette, where a misspelt key fell back to the Light palette's
+  colour without a word.
+  `BNCQ1009`, which now follows a handler held in a local, reports `mutate-gates`' shard handler, suppressed as its twin
+  in `mutate-behaviour` is. `scripts/mutate-gates` carries 148 mutations, 16 of them killed by the build, one
+  more for each new rule that can fire here. `BNCQ1012` also refuses at the build the shapes six behaviour mutations
+  plant to prove the log tests able to fail, so each now plants its shape behind a suppression of the rule, which is
+  how such a line would ship. AssemblyQuality's two new rules run nowhere until a gate constructs them, and nothing
+  here names AutoVersioning's renamed ids. Nothing that ships changes.
+- **The release resolves its version through `scripts/release-target.cs`** — plan 00039. A tag that is not
+  `YYYY.Q.MMDD` with its quarter its date's, or one below the newest version nuget.org lists for either package, stops
+  the release before anything is built, and `scripts/assert-packages.cs` checks that the pack produced exactly the
+  packages `packages.push` names, each README linking only absolutely. The release still names its two packages.
+- **The reference checkouts live in `reference/src/`** — plan 00039, the family's reference kit at Templates
+  `2026.4.1212`. A clone fetched under the old layout holds them in `reference/` itself, where git now shows each as an
+  untracked repository: move each to `reference/src/<name>`, which keeps its pin, or delete it, and the script fetches
+  it again.
+- **A run's restore after a pin it moved is proven end to end again** — plan 00039. A fixture of `mutate-behaviour`'s
+  own pins a package for itself, and `RestoreAfterRevertTests` runs the harness over a copy of it: a run that skipped
+  the restore after a moved pin's revert would build the next mutation against the moved version and read as
+  `wrong-assertion`.
 - **The demo writes only its own lines** — plan 00037. Its log keeps the machine, the window and the choices from
   its menu bar; the chords, landings, menus' choices, copies and edits it used to reconstruct from outside come from
   the library now, in the shapes the demo had given them.

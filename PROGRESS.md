@@ -2,20 +2,18 @@
 
 ## Resume
 
-**`main` carries everything through PR #62** — PR #62 merged on 2026-11-26 once all twelve of its checks had passed.
+**`main` carries everything through PR #63** — PR #63 merged on 2026-12-11 once all twelve of its checks had passed.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1118** here, `Passed!`,
-by a local run over plan 00037's branch rebased onto PR #62, its steps 1 to 5, the walk's lines, the repair to its
-start-up's log and a host's own edits: plan 00035's 1023, plan 00036's 35, item 48's 12, the walk's 17, step 2's 3,
-step 3's 10, steps 4 and 5's 14, one for the walk's lines, one for the start-up's log options and two for a host's
-own edits, none of them a frame.
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1120** here, `Passed!` in
+`en-US` and again in `de-DE`, by local runs over plan 00039's branch: plan 00037's 1118, and one test each in step 3's
+`BrushKeyTests` and `RestoreAfterRevertTests`, neither of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
-`scripts/mutate-gates.sh` carries **141** mutations and derives **97** guards from the gate files; CI runs its
-`--guards` half and its `--check` on Linux, and the last full run — over plan 00037's branch, on 2026-12-11, in
-four worktrees — gave all 141 as declared: 130 killed by the test each names, 9 by the build and 2 green by
-design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 97 guards tripped
+`scripts/mutate-gates.sh` carries **148** mutations and derives **97** guards from the gate files; CI runs its
+`--guards` half and its `--check` on Linux, and the last full run — over plan 00039's branch, on 2026-12-14, in
+four worktrees — gave all 148 as declared: 130 killed by the test each names, 16 by the build and 2 green
+by design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 97 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
 has been off for every run since the first of item 14's two lost three mutations to `MSB4166`, an MSBuild
 worker node ending under the build that held it, and each harness now sets that for itself; `DECISIONS.md`
@@ -1867,7 +1865,8 @@ wording.
     two things of its own: a stack overflow in the library while a button is held over a padded line taller than the
     pane, being fixed apart, and buttons that walk the sections, which he asked for and which are planned apart.
 
-42. **CodeQuality to `2026.4.1113`, and the pin-revert proof item 40 lost — Brian, 2026-11-16, after item 41.**
+42. ~~**CodeQuality to `2026.4.1113`, and the pin-revert proof item 40 lost — Brian, 2026-11-16, after item 41.**~~
+    — **closed by plan 00039.**
     DiffView pins CodeQuality at `2026.4.1104`; the move owes at least one suppression in `scripts/mutate-gates.cs`,
     its reason in `DECISIONS.md`, and a full gate run. With it goes item 30's mutation that moved a pin back, which
     the build refuses at XamlQuality `2026.4.1111`, rebuilt as a harness fixture that pins its own package.
@@ -1886,9 +1885,14 @@ wording.
     harness's own again: `fixtures/mutations/restore-after-revert/` pins DiffPlex for itself, and
     `RestoreAfterRevertTests` runs the harness over a copy of it in 28 s on the Windows box, its set run from a copy of
     the script with both of its mutations as declared. Each of the seven kills has since run alone, each rejected by
-    the build with its own id; the item closes with the plan's record, once step 5's full runs have passed.
+    the build with its own id. Step 5's full runs passed over the branch on 2026-12-14: a full gate run gave all 148
+    mutations as declared, 16 of them killed by the build, and tripped all 97 guards first; and every behaviour set
+    the branch owes, 29 sets and 774 mutations, came out as declared, six of them once planted behind a suppression of
+    `BNCQ1012`, which refuses their shapes at the build. `DECISIONS.md`, *CodeQuality moves to 2026.4.1211* and
+    *A run's restore after a pin it moved is held by a fixture of the harness's own*.
 
-43. **Templates' release-target rule — Brian, 2026-11-16: decided at DiffView's next `repo-conventions` sync.**
+43. ~~**Templates' release-target rule — Brian, 2026-11-16: decided at DiffView's next `repo-conventions` sync.**~~
+    — **closed by plan 00039.**
     Templates#90, merged 2026-11-11, has `check` require `scripts/release-target.cs` of a repository whose
     `packages.push` names ids, and every release resolved through it, against Brian's choice that DiffView's release
     names its own ids. Nothing is red until the sync; before it, `release-target.cs` is read against
@@ -1902,8 +1906,8 @@ wording.
     Windows, wrote `2026.4.1215`, its tag and both ids for the tag `v2026.4.1215`, nuget.org listing neither, and
     refused `v2026.4.915`, a dispatch with no version and a preflight with one. `assert-packages` passed over a pack of
     the solution and refused the same folder with a package neither list names beside them. `PackagingTests` and
-    `PackagesPushTests` pass over the new `release.yml`, and every proof set still applies. The item closes with the
-    plan's record.
+    `PackagesPushTests` pass over the new `release.yml`, and every proof set still applies.
+    `DECISIONS.md`, *The release resolves its version through release-target, and still names its ids*.
 
 44. **AgentBaseline's theme button gives way to AppKit's — Brian, 2026-11-16.** He asked for a switch between the
     light and dark themes while he looked at the marks, and on seeing its first cut for one in the shape of
@@ -1934,6 +1938,13 @@ wording.
     CodeQuality's `BNCQ3004` asks that the choice be written: nothing changed at run time, and each is as open to the
     flake as before.
 
+    The finder's verdict is in. ClaudeForge moved its headless tests into an assembly of their own in `eb1b08a7`,
+    isolated `PerAssembly` behind a fixture that claims the UI dispatcher first, on a measurement of its own: with a
+    thread reading the dispatcher, 1,815 of 2,000 dispatches failed under `PerTest` and none under `PerAssembly` behind
+    the fixture. Templates' Avalonia template took the same shape in `c0c74fe`, with `TestProjectTests` failing any
+    other project that references `Avalonia.Headless`. Brian put DiffView's move to a plan of its own on 2026-12-13,
+    since it moves every headless test, and plan 00039 left it out of its scope.
+
 46. **The reference sources, fetched by AppKit's shared script — the AppKit session, 2026-11-16, on Brian's direction
     that day.** One way across his repositories: AppKit's `reference/fetch-reference.cs`, which merges DiffView's,
     XamlQuality's and ClaudeForge's scripts, in place of `scripts/fetch-reference.cs` and its wrappers. Brian gave the
@@ -1962,8 +1973,10 @@ wording.
     corrections to its message, DiffView's ignore line being `reference/*` rather than `reference/*/` and DiffPlex's
     package recording a commit.
 
-47. **The reference checkouts move under `reference/src/` — the Templates session, 2026-11-17, its kit's layout changed
-    on Brian's word that day; adopted at DiffView's next `repo-conventions` sync.** Templates merged the layout as
+47. ~~**The reference checkouts move under `reference/src/` — the Templates session, 2026-11-17, its kit's layout
+    changed on Brian's word that day; adopted at DiffView's next `repo-conventions` sync.**~~
+    — **closed by plan 00039.**
+    Templates merged the layout as
     `164c9a5`, its PR #108. Every checkout is a folder under `reference/src/`, which `.gitignore` ignores whole with one
     line, `/reference/src`, and no `!` line, while the kit's own files stay in `reference/`, where the shields must be
     for MSBuild's walk up from a checkout. Its `fetch-reference.cs` refuses a `dir` outside `reference/src/`, asks git
@@ -2005,8 +2018,8 @@ wording.
     `reference/<name>/`, reads the kit's `src` under `reference` alone, and names no document for a file sitting in
     that `src` itself; `corpus.json`'s three new mutations, each run alone, are killed by
     `CorpusExclusionTests.Each_copy_is_named_and_judged_by_the_document_it_copies_not_by_its_bytes` and
-    `CorpusExclusionTests.A_copy_sitting_directly_in_a_copy_directory_is_named_with_no_identity`. The item closes with
-    the plan's record.
+    `CorpusExclusionTests.A_copy_sitting_directly_in_a_copy_directory_is_named_with_no_identity`. `DECISIONS.md`, *The
+    reference sources are the family's reference kit, in reference/src*.
 
 48. **A drag over a padded line taller than its pane overflowed the stack — Brian, 2026-11-19.** In AgentBaseline's
     review window, JanusHalo against the seed, a drag in the right pane killed the process with `0xc00000fd`:
@@ -2203,6 +2216,11 @@ wording.
     removed one the window had not named. The two ways out: *Drop* acts only while the line names the baseline's
     section, or the line names *Drop*'s section whichever caret moved last.
 
+    **Brian chose on 2026-12-14, through `/choices`: every verb acts on the section the window names.** Take, Leave
+    and Defer act while the line under the panes names the candidate's section, and Drop while it names the
+    baseline's; otherwise the verb does nothing and says which pane to put the caret in. A change of its own, after
+    plan 00039.
+
 53. **The find bar's one row runs past a narrow view — PR #63's German leg, 2026-12-11.** In German on Linux the
     side-by-side view's find bar, with a count showing, is wider than 900 px: in a 900-pixel window the view
     fills, its Close button begins at 933 px, past the window's edge, where it can be neither seen nor clicked,
@@ -2212,16 +2230,34 @@ wording.
     host or longer labels lose more of the row's end. The ways out found so far: the row wraps, the query box
     gives way first, or what the row cannot hold goes behind a button of its own.
 
+    **Brian chose on 2026-12-14, through `/choices`: the row wraps.** Every button stays on screen and in tab order at
+    any width, and the count is given room for its longest text, so that typing never flips the bar between one row
+    and two. A change of its own, after plan 00039.
+
+54. **Two of `AGENTS.md` §9's Linux readings, measured otherwise — QuailTail, on JanusHalo, 2026-12-11.** Two points
+    DiffView's session had sent it differ from what it measured that day. Avalonia publishes `AutomationId` over
+    AT-SPI: on Avalonia `12.1.3`, a run under Xephyr found `FollowTailCheckBox`, an `AutomationProperties.AutomationId`,
+    and `LinesList` by their AT-SPI accessible ids, as every Linux harness of its repository has found controls since
+    its `plans/00006`. So the driver's paths of ids, Windows only in §9, should work over an AT-SPI back end scoped to
+    the process, as they do over UI Automation. And ImageMagick's `import -window <id>` captured correct frames on
+    `:0`, XWayland under GNOME on Wayland, the id from `xdotool search --onlyvisible --pid` and the window on top and
+    unobscured, where §9 has `import` working in no form. QuailTail took no root or region grab, which §9 records as
+    solid black, so the two readings may both hold; whether a covered window grabs as well is unmeasured. Plan 00039
+    left §9 as it is, the two correcting the record of driving the demo on Linux rather than the family's
+    conventions; they go to the change that next touches §9.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
 and 34 as PRs #51 and #52 the same day, items 35 and 37 landed as PR #53 on 2026-11-11 and item 38 as PR #54 the
 same day, items 39, 26 and 40 landed as PRs #55, #56 and #57 on 2026-11-12, item 36 landed as PR #58 on
 2026-11-16 and item 46 as PR #59 the same day, item 48 landed as PR #60 on 2026-11-23, item 41 as PR #61 on
-2026-11-24 and item 50 as PR #62 on 2026-11-26, items 42, 43 and 47 wait for DiffView's next `repo-conventions` sync,
-which Brian put after plan 00037's merge on 2026-12-03, and item 44 for that merge too, AppKit's package being out,
-item 45 for the ClaudeForge session's verdict, item 49, plan 00037, is up as PR #63, items 51 and 52 came from its
-pass through the tool, and item 53 from its pull request's German leg. **Every other open item was
+2026-11-24, item 50 as PR #62 on 2026-11-26 and item 49, plan 00037, as PR #63 on 2026-12-11. Items 42, 43 and 47
+closed with plan 00039, DiffView's `repo-conventions` sync, which Brian put after that merge on 2026-12-03; items 44,
+52 and 53 each follow it as a change of its own, Brian having settled 52 and 53 on 2026-12-14; item 45 waits for a
+plan of its own, his answer of 2026-12-13; items 51 and 52 came from plan 00037's pass through the tool, 51 left for
+later on 2026-12-03; item 53 came from PR #63's German leg, and item 54 from QuailTail's measurements of 2026-12-11,
+for the change that next touches `AGENTS.md` §9. **Every other open item was
 scheduled by Brian on 2026-10-30**: item 24 conforms on its branch, `apply` and the new required check left to Brian, and item
 14 follows it; items 19, 20 and 21 are done together on `chore/the-small-items`, stacked on it, with item
 19's attended run at 200% made on 2026-11-06; and item 23's brief went to the Inspections repository. Item 25 came the
