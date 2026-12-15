@@ -6,10 +6,11 @@
   // a line built without that padding stop at CaretTripwire. The second leaves the column for whatever reads the caret
   // next, which raises the caret's event again once the edit is over.
   //
-  // The caret that went dark: the third has the frame read the caret's own column, which moves the caret as it is drawn.
-  // The fourth and the fifth each lose the column a box selection holds past the end of its line, which is what a frame
-  // working the column out from the location alone would do, and the sixth keeps that column once the selection has
-  // ended.
+  // The caret that went dark: the third has the frame read the caret's own column, which moves the caret as it is drawn,
+  // and the fourth draws the caret in no ink and faults nothing, so that the test is held to the caret and not to the
+  // fault alone. The fifth and the sixth each lose the column a box selection holds past the end of its line, which is
+  // what a frame working the column out from the location alone would do, and the seventh keeps that column once the
+  // selection has ended.
   //
   // The green one asks the same question of the padding in other words.
   //
@@ -46,6 +47,15 @@
       "new": "        TextViewPosition position = area.Caret.Position;\n",
       "killer": "A_model_that_pads_the_carets_line_in_the_frame_its_blink_falls_in_leaves_the_caret_drawn",
       "says": "Visual was invalidated during the render pass"
+    },
+    {
+      "name": "the caret is drawn in no ink",
+      "file": "src/DiffView.Avalonia/Rendering/DiffCaretRenderer.cs",
+      "old": "drawingContext.FillRectangle(Owner.Palette[DiffBrush.Caret], rect);",
+      "new": "drawingContext.FillRectangle(Brushes.Transparent, rect);",
+      "killer": "A_model_that_pads_the_carets_line_in_the_frame_its_blink_falls_in_leaves_the_caret_drawn",
+      "says": "No caret is drawn at visual column 1",
+      "because": "the caret stands against the first letter of its line, whose own ink must not read as the caret's"
     },
     {
       "name": "the column a box selection holds is not kept as the caret moves",
