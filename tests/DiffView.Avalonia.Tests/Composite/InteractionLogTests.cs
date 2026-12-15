@@ -596,9 +596,7 @@ public sealed class InteractionLogTests
     [AvaloniaFact]
     public async Task The_find_bars_acts_are_written_and_its_query_only_as_its_length()
     {
-        // Wide enough for the whole bar in every culture CI runs: its one row runs past 900 px in German under Linux's
-        // default font, its Close button starting at 933 px, and a click aimed there lands on nothing.
-        using CompositeHost host = await Loaded(width: 1280);
+        using CompositeHost host = await Loaded();
         host.Left.TextArea.Focus();
         CompositeHost.Layout();
         Press(host, Key.F, PhysicalKey.F, RawInputModifiers.Control);
@@ -890,10 +888,10 @@ public sealed class InteractionLogTests
             Interactions(host.Logs).Select(r => r.Message));
     }
 
-    private static async Task<CompositeHost> Loaded(CapturingLoggerFactory? logs = null, double width = 900)
+    private static async Task<CompositeHost> Loaded(CapturingLoggerFactory? logs = null)
     {
         (string left, string right) = CompositeHost.SmallFixture();
-        CompositeHost host = new(width: width, height: 700, logs: logs);
+        CompositeHost host = new(width: 900, height: 700, logs: logs);
         host.Show();
         await host.LoadAsync(left, right);
         CompositeHost.Layout();

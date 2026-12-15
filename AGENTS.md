@@ -618,12 +618,11 @@ no dates, no counts.
   `DiffViewStrings.Localization` once at start-up was measured and recovers 16 of 94:
   `LocalizationTests` assigns the seam and calls `ResetForTesting` in a `finally`, both by design,
   and the serial run reverts every test after it to the machine's language.
-- **A click a test aims at a part by its place is refused outside the window.** The culture leg runs German on
-  Linux, whose default font set the find bar's row wider than Windows did, and that row neither wraps nor gives
-  way: in a 900-pixel window there its Close button began past the edge, so a click aimed at it landed on nothing
-  and read as the bar ignoring it, while the same test passed on Windows in German and on Linux in English.
-  `InteractionLogTests.ClickPart` refuses such a point and names where the part was, and a test that clicks the
-  side-by-side find bar gives it a window wide enough for German on Linux.
+- **A click a test aims at a part by its place is refused outside the window.** Such a click lands on nothing and
+  reads as the part ignoring it. The find bar's row did that while it was one line: in the default font of the Linux
+  the culture leg runs German on, its Close button began past the edge of a 900-pixel window, and the same test
+  passed on Windows in German and on Linux in English. The row wraps now (§6), and `InteractionLogTests.ClickPart`
+  refuses such a point and names where the part was.
 
 ## 6. The composite
 
@@ -713,6 +712,7 @@ does.
 | `SearchMatchRenderer` is added to the text view **before** `DiffSelectionRenderer`; both draw on `KnownLayer.Selection`, in list order | The selection vanishes under the match highlight, or matches fall under the row fills | `DiffPanePresenter` constructor; test `FindTests.Match_highlights_sit_above_the_row_fill_and_below_the_selection` |
 | A fresh `FindResult` leaves `CurrentFindMatchIndex` at -1; only `FindNext`, `FindPrevious` and the setter reveal a match, and revealing is the only thing that selects, focuses and scrolls | Typing in the query box pulls focus into a pane after every keystroke | `SideBySideDiffView.ApplyFindResult`, `SetCurrentFindMatch`, `RevealMatch`; test `FindTests.In_both_scope_F3_walks_the_matches_in_row_then_side_order_and_the_pane_holding_one_has_it_selected` |
 | A query that cannot run is `FindResult.Error` shown inline in the bar; `State` does not change and no match is highlighted | A typo in a regular expression puts the control in `Failed` | `SideBySideDiffView.CompleteFind`, `UpdateFindBar`; test `FindTests.An_invalid_regular_expression_shows_the_error_inline_leaves_no_highlights_and_the_state_stays_ready` |
+| **The find bar's row wraps, and its count's place is held by the longest text it can show.** It breaks between its groups, and inside one only where the group is wider than the view, so every control is in the bar and in tab order at any width. `DiffFindBar.LongestCountText` is laid out in the count's place at no opacity and out of the control view; each view sets it beside `CountText`, from its own `FindOptions.MaxMatches` | A control past the edge of a narrow view or behind longer labels, where it can be neither seen nor clicked; the bar going from one line to two, and the panes moving under it, as a query is typed; or a screen reader reading a count nobody asked for | `Themes/DiffFindBar.axaml`, `DiffFindBar.LongestCount`, `SideBySideDiffView.UpdateFindBar`, `InlineDiffView.UpdateFindBar`; tests `FindBarRowTests.Every_control_of_the_bar_is_in_view_at_any_width_and_none_covers_another`, `FindBarRowTests.Typing_moves_no_control_of_the_side_by_side_views_bar`, `FindBarRowTests.Typing_moves_no_control_of_the_unified_views_bar`, `FindBarRowTests.The_text_that_holds_the_counts_place_is_neither_drawn_nor_read_out` |
 | A grammar that will not install turns the pane back to plain text, reports one fault naming the language, and is retried only when `SyntaxFileName` or `UseSyntaxHighlighting` changes — never by a rebuild, which would repeat the same failure | The control flickers between `Ready` and `Degraded` on every option change, or a broken grammar is never retried after the file changes | `DiffPanePresenter.DisableSyntax`, `UpdateSyntax`; test `SyntaxTests.A_grammar_that_will_not_install_degrades_the_control_names_it_and_leaves_the_diff_highlighting` |
 | `DiffPanePresenter.SyntaxFault` outlives `ResetFaults`, and `DiffBuildController.ApplyResult` reads `PaneFault()` **before** applying the model, so a fault raised while a build ran lands as `Degraded` when the build does | A grammar failure during `Building` is swallowed by the `Ready` that follows | `DiffBuildController.ApplyResult`, `PaneFault`; the test above |
 | The find query is never logged — only its length — because Ctrl+F pre-fills it from the pane's selection, so it may be document text | A secret under comparison reaches a log file through the find bar | `DiffViewLog.FindStarted`, `DiffViewLog.FindFailed`; the sentinel test above |

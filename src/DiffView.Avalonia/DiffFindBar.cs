@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -84,6 +85,10 @@ public class DiffFindBar : TemplatedControl
     /// <summary>Identifies the <see cref="CountText"/> property.</summary>
     public static readonly StyledProperty<string?> CountTextProperty =
         AvaloniaProperty.Register<DiffFindBar, string?>(nameof(CountText));
+
+    /// <summary>Identifies the <see cref="LongestCountText"/> property.</summary>
+    public static readonly StyledProperty<string?> LongestCountTextProperty =
+        AvaloniaProperty.Register<DiffFindBar, string?>(nameof(LongestCountText));
 
     /// <summary>Identifies the <see cref="ErrorText"/> property.</summary>
     public static readonly StyledProperty<string?> ErrorTextProperty =
@@ -283,6 +288,16 @@ public class DiffFindBar : TemplatedControl
         set => SetValue(CountTextProperty, value);
     }
 
+    /// <summary>
+    /// The longest text <see cref="CountText"/> can hold. It is laid out in the count's place and never seen, so the
+    /// place keeps one width and typing moves no control of the bar; <c>null</c> leaves the place as wide as the count.
+    /// </summary>
+    public string? LongestCountText
+    {
+        get => GetValue(LongestCountTextProperty);
+        set => SetValue(LongestCountTextProperty, value);
+    }
+
     /// <summary>The pattern error, or <c>null</c> when the query ran.</summary>
     public string? ErrorText
     {
@@ -453,6 +468,16 @@ public class DiffFindBar : TemplatedControl
 
     /// <summary>The query box, once the template has applied.</summary>
     internal TextBox? QueryBox => _queryBox;
+
+    /// <summary>
+    /// <see cref="LongestCountText"/> for a search that keeps at most <paramref name="maxMatches"/> matches: the count
+    /// with one of them current, the longest of the count's sentences, with the cap in each of its numbers.
+    /// </summary>
+    internal static string LongestCount(int maxMatches)
+    {
+        string most = maxMatches.ToString("N0", CultureInfo.CurrentCulture);
+        return DiffViewStrings.Format(DiffViewStrings.FindMatchOf, most, most, most, most);
+    }
 
     /// <summary>
     /// Puts the caret in the query box and selects what is there. Returns whether the box took

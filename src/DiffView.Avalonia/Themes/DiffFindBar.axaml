@@ -20,7 +20,9 @@
       <ControlTemplate>
         <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
           <StackPanel Orientation="Vertical" Spacing="4">
-            <StackPanel Orientation="Horizontal" Spacing="6">
+            <!-- The row wraps, so that every control of it is in view at any width. It breaks between
+                 its groups, and a group wider than the view breaks inside itself. -->
+            <WrapPanel ItemSpacing="6" LineSpacing="4">
               <TextBox Name="PART_Query" AutomationProperties.AutomationId="FindQuery"
                        Width="220"
                        MinHeight="0"
@@ -29,102 +31,113 @@
                        PlaceholderText="{TemplateBinding QueryPlaceholder}"
                        ToolTip.Tip="{TemplateBinding QueryName}"
                        AutomationProperties.Name="{TemplateBinding QueryName}" />
-              <ToggleButton Name="PART_MatchCase" AutomationProperties.AutomationId="FindMatchCase"
-                            Content="{TemplateBinding MatchCaseText}"
-                            Padding="6,2"
-                            MinHeight="0"
-                            MinWidth="0"
-                            VerticalAlignment="Center"
-                            ToolTip.Tip="{TemplateBinding MatchCaseName}"
-                            AutomationProperties.Name="{TemplateBinding MatchCaseName}" />
-              <ToggleButton Name="PART_WholeWord" AutomationProperties.AutomationId="FindWholeWord"
-                            Content="{TemplateBinding WholeWordText}"
-                            Padding="6,2"
-                            MinHeight="0"
-                            MinWidth="0"
-                            VerticalAlignment="Center"
-                            ToolTip.Tip="{TemplateBinding WholeWordName}"
-                            AutomationProperties.Name="{TemplateBinding WholeWordName}" />
-              <ToggleButton Name="PART_Regex" AutomationProperties.AutomationId="FindRegex"
-                            Content="{TemplateBinding RegexText}"
-                            Padding="6,2"
-                            MinHeight="0"
-                            MinWidth="0"
-                            VerticalAlignment="Center"
-                            ToolTip.Tip="{TemplateBinding RegexName}"
-                            AutomationProperties.Name="{TemplateBinding RegexName}" />
-              <ToggleButton Name="PART_ChangedRowsOnly" AutomationProperties.AutomationId="FindChangedRowsOnly"
-                            Content="{TemplateBinding ChangedRowsOnlyText}"
-                            Padding="6,2"
-                            MinHeight="0"
-                            MinWidth="0"
-                            VerticalAlignment="Center"
-                            ToolTip.Tip="{TemplateBinding ChangedRowsOnlyName}"
-                            AutomationProperties.Name="{TemplateBinding ChangedRowsOnlyName}" />
+
+              <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+                <ToggleButton Name="PART_MatchCase" AutomationProperties.AutomationId="FindMatchCase"
+                              Content="{TemplateBinding MatchCaseText}"
+                              Padding="6,2"
+                              MinHeight="0"
+                              MinWidth="0"
+                              VerticalAlignment="Center"
+                              ToolTip.Tip="{TemplateBinding MatchCaseName}"
+                              AutomationProperties.Name="{TemplateBinding MatchCaseName}" />
+                <ToggleButton Name="PART_WholeWord" AutomationProperties.AutomationId="FindWholeWord"
+                              Content="{TemplateBinding WholeWordText}"
+                              Padding="6,2"
+                              MinHeight="0"
+                              MinWidth="0"
+                              VerticalAlignment="Center"
+                              ToolTip.Tip="{TemplateBinding WholeWordName}"
+                              AutomationProperties.Name="{TemplateBinding WholeWordName}" />
+                <ToggleButton Name="PART_Regex" AutomationProperties.AutomationId="FindRegex"
+                              Content="{TemplateBinding RegexText}"
+                              Padding="6,2"
+                              MinHeight="0"
+                              MinWidth="0"
+                              VerticalAlignment="Center"
+                              ToolTip.Tip="{TemplateBinding RegexName}"
+                              AutomationProperties.Name="{TemplateBinding RegexName}" />
+                <ToggleButton Name="PART_ChangedRowsOnly" AutomationProperties.AutomationId="FindChangedRowsOnly"
+                              Content="{TemplateBinding ChangedRowsOnlyText}"
+                              Padding="6,2"
+                              MinHeight="0"
+                              MinWidth="0"
+                              VerticalAlignment="Center"
+                              ToolTip.Tip="{TemplateBinding ChangedRowsOnlyName}"
+                              AutomationProperties.Name="{TemplateBinding ChangedRowsOnlyName}" />
+              </WrapPanel>
 
               <!-- The scope segmented control: exactly one of the three is checked. A host with
                    one pane hides the whole group, separator included. -->
-              <Border Width="1" Margin="2,3" Background="{DynamicResource DiffView.ConnectorBrush}"
-                      IsVisible="{TemplateBinding ShowScope}" />
-              <ToggleButton Name="PART_ScopeLeft" AutomationProperties.AutomationId="FindScopeLeft"
-                            IsVisible="{TemplateBinding ShowScope}"
-                            Content="{TemplateBinding ScopeLeftText}"
-                            Padding="6,2"
-                            MinHeight="0"
-                            MinWidth="0"
-                            VerticalAlignment="Center"
-                            ToolTip.Tip="{TemplateBinding ScopeLeftName}"
-                            AutomationProperties.Name="{TemplateBinding ScopeLeftName}" />
-              <ToggleButton Name="PART_ScopeRight" AutomationProperties.AutomationId="FindScopeRight"
-                            IsVisible="{TemplateBinding ShowScope}"
-                            Content="{TemplateBinding ScopeRightText}"
-                            Padding="6,2"
-                            MinHeight="0"
-                            MinWidth="0"
-                            VerticalAlignment="Center"
-                            ToolTip.Tip="{TemplateBinding ScopeRightName}"
-                            AutomationProperties.Name="{TemplateBinding ScopeRightName}" />
-              <ToggleButton Name="PART_ScopeBoth" AutomationProperties.AutomationId="FindScopeBoth"
-                            IsVisible="{TemplateBinding ShowScope}"
-                            Content="{TemplateBinding ScopeBothText}"
-                            Padding="6,2"
-                            MinHeight="0"
-                            MinWidth="0"
-                            VerticalAlignment="Center"
-                            ToolTip.Tip="{TemplateBinding ScopeBothName}"
-                            AutomationProperties.Name="{TemplateBinding ScopeBothName}" />
+              <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center"
+                         IsVisible="{TemplateBinding ShowScope}">
+                <Border Width="1" Margin="2,3" Background="{DynamicResource DiffView.ConnectorBrush}" />
+                <ToggleButton Name="PART_ScopeLeft" AutomationProperties.AutomationId="FindScopeLeft"
+                              Content="{TemplateBinding ScopeLeftText}"
+                              Padding="6,2"
+                              MinHeight="0"
+                              MinWidth="0"
+                              VerticalAlignment="Center"
+                              ToolTip.Tip="{TemplateBinding ScopeLeftName}"
+                              AutomationProperties.Name="{TemplateBinding ScopeLeftName}" />
+                <ToggleButton Name="PART_ScopeRight" AutomationProperties.AutomationId="FindScopeRight"
+                              Content="{TemplateBinding ScopeRightText}"
+                              Padding="6,2"
+                              MinHeight="0"
+                              MinWidth="0"
+                              VerticalAlignment="Center"
+                              ToolTip.Tip="{TemplateBinding ScopeRightName}"
+                              AutomationProperties.Name="{TemplateBinding ScopeRightName}" />
+                <ToggleButton Name="PART_ScopeBoth" AutomationProperties.AutomationId="FindScopeBoth"
+                              Content="{TemplateBinding ScopeBothText}"
+                              Padding="6,2"
+                              MinHeight="0"
+                              MinWidth="0"
+                              VerticalAlignment="Center"
+                              ToolTip.Tip="{TemplateBinding ScopeBothName}"
+                              AutomationProperties.Name="{TemplateBinding ScopeBothName}" />
+              </WrapPanel>
 
-              <TextBlock Name="PART_Count"
-                         Text="{TemplateBinding CountText}"
-                         Foreground="{DynamicResource DiffView.MutedForegroundBrush}"
-                         IsVisible="{TemplateBinding CountText, Converter={x:Static ObjectConverters.IsNotNull}}"
-                         VerticalAlignment="Center" />
+              <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+                <!-- The count's place. The longest text it can show is laid out in it and never drawn, so
+                     the place has one width whatever is counted, and typing neither moves the buttons
+                     beside it nor breaks the row anew. -->
+                <Panel VerticalAlignment="Center">
+                  <TextBlock Text="{TemplateBinding LongestCountText}"
+                             Opacity="0"
+                             AutomationProperties.AccessibilityView="Raw" />
+                  <TextBlock Name="PART_Count"
+                             Text="{TemplateBinding CountText}"
+                             Foreground="{DynamicResource DiffView.MutedForegroundBrush}"
+                             IsVisible="{TemplateBinding CountText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </Panel>
 
-              <Button Name="PART_Previous" AutomationProperties.AutomationId="FindPrevious"
-                      Content="{TemplateBinding PreviousText}"
-                      Padding="6,2"
-                      MinHeight="0"
-                      MinWidth="0"
-                      VerticalAlignment="Center"
-                      ToolTip.Tip="{TemplateBinding PreviousName}"
-                      AutomationProperties.Name="{TemplateBinding PreviousName}" />
-              <Button Name="PART_Next" AutomationProperties.AutomationId="FindNext"
-                      Content="{TemplateBinding NextText}"
-                      Padding="6,2"
-                      MinHeight="0"
-                      MinWidth="0"
-                      VerticalAlignment="Center"
-                      ToolTip.Tip="{TemplateBinding NextName}"
-                      AutomationProperties.Name="{TemplateBinding NextName}" />
-              <Button Name="PART_Close" AutomationProperties.AutomationId="FindClose"
-                      Content="{TemplateBinding CloseText}"
-                      Padding="6,2"
-                      MinHeight="0"
-                      MinWidth="0"
-                      VerticalAlignment="Center"
-                      ToolTip.Tip="{TemplateBinding CloseName}"
-                      AutomationProperties.Name="{TemplateBinding CloseName}" />
-            </StackPanel>
+                <Button Name="PART_Previous" AutomationProperties.AutomationId="FindPrevious"
+                        Content="{TemplateBinding PreviousText}"
+                        Padding="6,2"
+                        MinHeight="0"
+                        MinWidth="0"
+                        VerticalAlignment="Center"
+                        ToolTip.Tip="{TemplateBinding PreviousName}"
+                        AutomationProperties.Name="{TemplateBinding PreviousName}" />
+                <Button Name="PART_Next" AutomationProperties.AutomationId="FindNext"
+                        Content="{TemplateBinding NextText}"
+                        Padding="6,2"
+                        MinHeight="0"
+                        MinWidth="0"
+                        VerticalAlignment="Center"
+                        ToolTip.Tip="{TemplateBinding NextName}"
+                        AutomationProperties.Name="{TemplateBinding NextName}" />
+                <Button Name="PART_Close" AutomationProperties.AutomationId="FindClose"
+                        Content="{TemplateBinding CloseText}"
+                        Padding="6,2"
+                        MinHeight="0"
+                        MinWidth="0"
+                        VerticalAlignment="Center"
+                        ToolTip.Tip="{TemplateBinding CloseName}"
+                        AutomationProperties.Name="{TemplateBinding CloseName}" />
+              </WrapPanel>
+            </WrapPanel>
 
             <!-- A bad pattern and a truncated result each say so in place, under the query. -->
             <TextBlock Name="PART_Error"

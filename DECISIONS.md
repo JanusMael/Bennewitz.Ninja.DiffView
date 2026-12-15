@@ -6493,3 +6493,37 @@ and a build of the solution and of each script at the new pin found nothing.
 string handed to no call, which the release reports as before.
 
 **The pins beside it stay** where *CodeQuality moves to 2026.4.1211* put them, none of them part of this release.
+
+## The find bar's row wraps, and its count keeps one width
+
+The find bar was one row that neither wrapped nor gave way. In German on Linux, with a count showing, its Close button
+began at 933 px in a 900-pixel view, where it could be neither seen nor clicked (open item 53). **Brian chose on
+2026-12-14 that the row wraps**: every button on screen and in tab order at any width, and the count given room for its
+longest text, so that typing never takes the bar from one line to two.
+
+**The row breaks between its groups, and inside a group only where the group is wider than the view.** The query box,
+the four toggles, the scope buttons with the separator before them, and the count with *Previous*, *Next* and *Close*
+each stay together while they fit. A flat row of twelve controls would break wherever the width ran out, between *L*
+and *R* or between the count and the button that moves it. The order on screen is the order it was, so Tab still goes
+the way the row reads. The scope group is hidden as one, where each of its four controls was hidden by itself.
+
+**The count's place is held by the longest text it can show, laid out in it and never drawn.** Each view gives the bar
+that text beside the count, `DiffFindBar.LongestCountText`: the *match n of n* sentence in the chrome's own language,
+with the search's cap in each of its numbers. So the place follows the font and the language, and a host that raises
+`FindOptions.MaxMatches` gets a wider one. The text is drawn at no opacity rather than hidden, a hidden control taking
+no room, and it is out of the control view, or a screen reader would read a count nobody asked for. Only in a view
+narrower than the place itself is the end of a long count cut.
+
+**What it costs is room.** In Segoe UI the place is 253 px wide in English under Semi, where *match 2 of 7 (L 4 · R 3)*
+takes 129, so the row ends at 947 px where it ended at 823, and a view 900 px wide shows it on two lines. Under Fluent
+it ends at 874 px and fits there. The room stands empty between the scope buttons and *Previous* until something is
+counted.
+
+**Dismissed**: a fixed width for the count, which is wrong in the next font or the next language; the query box giving
+way first, which Brian weighed and which only moves the width at which the row runs out; what the row cannot hold put
+behind a button of its own, which he weighed too and which hides controls the rule wants on screen; and the count on a
+line of its own, which costs every bar a second line to spare the narrow ones.
+
+`FindBarRowTests` asks both views, at fourteen widths in nine languages and at four fractional scalings, whether every
+control is in the bar and none covers another; whether Tab keeps its order on one line and on several; and whether any
+control moves as a query is typed and its matches walked. `Mutations/find-bar-row.json` undoes each of them.

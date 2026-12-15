@@ -2681,6 +2681,7 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
             bar.ChangedRowsOnly = options.ChangedRowsOnly;
             bar.Scope = options.Scope;
             bar.CountText = FindCountText();
+            bar.LongestCountText = DiffFindBar.LongestCount(options.MaxMatches);
             bar.ErrorText = FindResult?.Error;
             bar.NoticeText = FindResult is { Truncated: true } truncated
                 ? DiffViewStrings.Format(DiffViewStrings.FindTruncated, truncated.Matches.Count.ToString("N0", CultureInfo.CurrentCulture))
