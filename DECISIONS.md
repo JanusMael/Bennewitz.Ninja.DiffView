@@ -5024,6 +5024,10 @@ open item 40, and no version before `2026.4.1111` has it, so the pin moved back 
 build before the check could run. The mutation went. The listing test still holds `Mutation.RestoresAfter`, and
 nothing holds the run's call site end to end: *BNXQ1011 holds the tooltips, and XamlQuality moves to 2026.4.1111*.
 
+**Superseded 2026-12-14 — a fixture holds it again.** `RestoreAfterRevertTests` runs the harness over a fixture that
+pins a package of its own, so a run that skipped the restore after a moved pin's revert goes `wrong-assertion`: *A run's
+restore after a pin it moved is held by a fixture of the harness's own*.
+
 **A moved pin owes only what it reaches.** `--owed` owed every set whose pins file changed, which after item 30's pin was
 all sixteen, though the pin reached one test project; the ten it could not reach were left unrun on Brian's word. It
 now asks what moved and whom it reaches. What moved is the pins as git holds them at the ref against the pins as they
@@ -5219,6 +5223,10 @@ project's step that fetches the reference sources, so it never met the two contr
 shard's output to a handler of the same shape and is not reported, because it hands the handler over through a local
 of delegate type, which `BNCQ1009` does not follow. The handler is as safe as the other two, so nothing is owed here;
 the gap is the rule's.
+
+**Superseded 2026-12-14 — the rule follows it now.** Since Inspections `47195c9` `BNCQ1009` follows a delegate held in
+a local to its body, and at CodeQuality `2026.4.1211` it reports both lines, which carry the suppression their twins
+carry: *CodeQuality moves to 2026.4.1211*.
 
 **Three things stay at the package's defaults, each for a reason.** `BNCQ1001` is off: on, it would report
 `DiffDocumentBuilder.Build` and `DiffSearch.Find`, each an overload without a token beside one with it, which is a
@@ -5552,6 +5560,10 @@ wrappers are gone. Every CI job, the release, the spike workflow and the test pr
 it as `dotnet run --file reference/fetch-reference.cs`, and like `scripts/repo-conventions.cs` it is never edited
 here: a change is made in AppKit and copied back.
 
+**Superseded 2026-12-14 — the script is the family's reference kit's.** `reference/fetch-reference.cs` is Templates'
+`2026.4.1212` copy, beside the kit's three shields and its documents, and a change is made in Templates and copied
+back: *The reference sources are the family's reference kit, in reference/src*.
+
 **Four sources are pinned by their packages.** An entry naming `packages` is fetched at the commit their nuspecs
 record for the version `Directory.Packages.props` pins, so a raised package moves its checkout with it instead of
 leaving a hand-written ref behind. Measured before the switch, against the refs it replaced: Avalonia's two theme
@@ -5574,6 +5586,9 @@ re-admitted by name. ⚠ **That reason held only while no checkout was a symlink
 2026-11-17: the check asks git about each checkout's `.fetched-ref`, which git refuses for a path beyond a symbolic
 link, so a checkout linked in stops the script under either line. Templates' new layout, open item 47, asks about
 `reference/src` instead.
+
+**Superseded 2026-12-14 — `.gitignore` holds `/reference/src`.** Every checkout is a folder under `reference/src/`,
+which that one line ignores whole: *The reference sources are the family's reference kit, in reference/src*.
 
 **The first `--update` found four checkouts broken.** Avalonia's, AvaloniaEdit's, DiffPlex's and Semi.Avalonia's
 `.git` folders held no `refs` folder, which a shallow clone keeps empty and a copy that skips empty folders drops,
@@ -6026,3 +6041,226 @@ kill it. `LogFormTests` reads the labelled line in a family sink and under `Micr
 `fixtures/api/sidebyside.txt` gains the one member. The ten sets the change owes ran 389 mutations as declared in four
 worktrees, each of their 153 declared tests killed by one, and the suite ran 1118 of 1118 on Windows, which
 `catch-crash` judged healthy.
+
+## CodeQuality moves to 2026.4.1211
+
+Plan 00039's decisions 1 and 5 to 9, which with *A run's restore after a pin it moved is held by a fixture of the
+harness's own* close open item 42. Brian, 2026-12-03: *"One plan of its own covering the sync and one CodeQuality bump
+to the newest release at the time, so a single full gate run covers it"*.
+
+**Three pins move together, the family's kit's own at Templates `2026.4.1212`:** CodeQuality `2026.4.1104` →
+`2026.4.1211`, AssemblyQuality `2026.4.1031` → `2026.4.1126` and AutoVersioning `2026.3.916` → `2026.4.1202`, so one
+full gate run covers the three where each alone would owe one of its own. XamlQuality stays at `2026.4.1111`:
+`2026.4.1204`'s one change reads `:is()`, which no markup here writes, Templates' Avalonia template keeps `2026.4.1111`
+too, and a move would re-open every rule's reading for nothing this repository would see.
+
+**Each was read before it moved.** CodeQuality `2026.4.1211` adds `BNCQ1011` to `BNCQ1015` and `BNCQ3002` to
+`BNCQ3006`, and its `BNCQ1009` follows a delegate held in a local to its body since Inspections `47195c9`. Measured
+before the move, in a throwaway clone at the new pins with every analyzer diagnostic a warning, it reported over the
+solution the four sites Inspections had found reading `main` at `8e51345`, and over every script two lines of one.
+AssemblyQuality `2026.4.1126` was read and not run: its sources add `BNAQ1010` and `BNAQ1011`, an IL reader the two
+share with `ICSharpCode.Decompiler` beneath it, and an optional `AssemblyFinding.Source` that `ToString` writes only
+when a rule sets one, so no rule the gates construct changed, nor `Subject`, which their anchors read; the comment
+above its pin carries that reading. AutoVersioning `2026.4.1202` renames its ids, now `BNAV00` to `BNAV04`, makes
+`BNAV05` an error for a `BuildTimestamp` that is not `yyyyMMddHHmmss`, holds a Debug build's stamp to the day since
+`2026.4.1116` and writes the stamp's zone into `AssemblyDescription`. Nothing here names an id of either spelling or
+reads `AssemblyDescription`, both harnesses pass `yyyyMMddHHmmss`, and it reported nothing. The harnesses keep the
+one stamp they pass a run, which overrides the day's hold, so their builds are as they were and the figures of
+*What a mutation's build pays for* stand as measured: `AGENTS.md` §5.
+
+**What CodeQuality found is answered where it stands.** No rule is switched off for a file or a project, and a
+suppression is a `#pragma` around its one line with its reason above it, as *CodeQuality joins the analyzers, and
+AssemblyQuality moves to 2026.4.1031* has it. The suppressions listed there stand, and these join them:
+
+| Rule | Where | How it is answered |
+|---|---|---|
+| `BNCQ3004` ×2 | `HeadlessTestApp.cs` and `BaselineTestApp.cs`, each headless test assembly's `AvaloniaTestApplication` | Not suppressed. Each assembly states `[assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerTest)]`, the level it ran under, so nothing changes at run time. The rule's other answer, `PerAssembly`, would give the ordinary tests beside the headless ones one application; moving the headless tests into an assembly of their own is open item 45's, a plan of its own |
+| `BNCQ3003` | `DiffBrushes.Resolve`, the lookup of each key of the brush table | Suppressed. A misspelt key no longer falls back to the Light palette's colour without a word: `BrushKeyTests.Every_key_of_the_brush_table_is_one_both_variants_of_the_palette_define` fails on one |
+| `BNCQ3003` | `DiffPanePresenter`'s constructor, the lookup of `TextAreaThemeKey` | Suppressed. The key is the presenter's own constant, and a lookup that finds nothing throws on the next line, so a misspelt key fails every test that makes a pane |
+| `BNCQ1009` ×2 | `scripts/mutate-gates.cs`, a shard's `OutputDataReceived` and `ErrorDataReceived` under `--parallel` | Suppressed, with the reason its twin in `scripts/mutate-behaviour.cs` gives: `record` writes the line to the shard's log under a lock and counts the lines that open with `--- `, and throws on no line a shard prints |
+
+**The brush table is held to the palette.** `BNCQ3003` found a real gap: a key misspelt in the table fell back to the
+Light palette's colour without a word, and nothing read the table's keys. `BrushKeyTests` asks every key
+`DiffBrushes.KeyOf` gives over every `DiffBrush` to be one both variants of `DiffView.Tokens.axaml` define: the table's
+30 among each variant's 44, the other 14 being the chrome's, which the control themes read and the table does not, so
+the test asks for the table's keys among the palette's and never for the palette's whole set. `ThemeResolutionTests`
+holds the colour-blind palette to the same keys. Its set, `tests/DiffView.Avalonia.Tests/Mutations/brush-keys.json`,
+misspells a key of the table, takes a key out of one variant, and carries a green control, each as declared.
+**Dismissed**: CodeQuality's own fix, which the Avalonia template took in `37e434c`, the keys as constants of a class
+passed to a helper whose parameter carries `ResourceKeyAttribute`, and `Resolve`'s loop written out a call per key
+because `BNCQ1011` follows no table. Beside this test it adds only that each lookup passes a constant, which the
+table's switch over `DiffBrush` already does in one place, and it rewrites a table the renderers read through.
+
+**Each new rule that can fire here has a build kill in `scripts/mutate-gates.cs` naming its id**, so a release that
+silenced one shows as a survivor: `BNCQ1012`, `BNCQ1014`, `BNCQ3002`, `BNCQ3003`, `BNCQ3004`, `BNCQ3005` and
+`BNCQ3006`. `BNCQ1014` and `BNCQ3003` are inert wherever xunit is referenced, so theirs are planted in `src`;
+`BNCQ3003`'s takes the presenter's suppression away, and `BNCQ3004`'s takes away the test assembly's attribute. Each
+was run alone with `--only` before the full run, and each was rejected by the build with its own id. Three rules have
+nothing here to read and no kill: `BNCQ1011` a key parameter marked with `ResourceKeyAttribute`, which nothing here
+declares; `BNCQ1013` an app on `AppServices.EntryPoint`, which neither app is yet; and `BNCQ1015` a generated resource
+class, which no project declares. Neither new AssemblyQuality rule joins the gates: `BNAQ1010` checks confinements a
+gate would have to declare, and `BNAQ1011` the same marked parameters.
+
+**`BNCQ1012` reached six behaviour mutations as well, and they now plant their shapes behind a suppression of it.**
+The run of every set the branch owes found six mutations, in three sets, killed by the build where each names a test:
+an enum handed to a template's hole, in three of them, a `:l` format, a demo line that is a sentence and a template
+built at the call, the shapes `log-form.json`, `demo-action-log.json` and `review-log.json` plant to prove
+`LogFormTests`, `DemoActionLogTests` and `ReviewLogTests` able to fail, and
+`DemoActionLogTests.The_library_s_interaction_lines_reach_the_demo_s_log_at_the_level_it_keeps` was left killed by no
+mutation at all. Each now wraps its whole statement in a suppression of `BNCQ1012`, as the gate mutations behind a
+suppressed `BNCQ1001` and `BNCQ1004` do: a suppression is how such a line would ship, the rule's own message names one
+as the way past it, and the tests are what hold a line then, while `mutate-gates`' build kill proves the rule itself.
+The test each names and the words it must say are unchanged. **Dismissed**: retiring the tests as the rule's
+duplicates, which would leave a suppressed line held by nothing; and a third verdict for `mutate-behaviour`, killed by
+the build, which would prove the rule a second time and leave the tests unproven.
+
+**`mutate-gates`' shard handler is suppressed rather than rewritten.** *CodeQuality joins the analyzers, and
+AssemblyQuality moves to 2026.4.1031* judged it as safe as its twin while the rule could not yet see it, and open item
+42 foresaw this suppression. **Dismissed**: one `try`/`catch` that logs, as the rule's message asks, which would answer
+one finding two ways in twin handlers, or retire a recorded decision, for a throw neither handler can make on a line a
+shard prints.
+
+**A newer CodeQuality was out before the move landed.** `2026.4.1212`, Inspections `412d7dc` of 2026-12-11, *complete
+BNCQ1014's backlog*, is tagged and on nuget.org. The plan's target is the kit's pin, `2026.4.1211`, and the move stays
+there: `2026.4.1212` is unread here, and a move to it re-opens every rule as any pin move does, owing a full gate run of
+its own.
+
+**The runs.** A full gate run over step 4's commit, `57922ce`, in four worktrees, gave all 148 mutations as
+declared, 130 killed by the test each names, 16 by the build and 2 green by design, and tripped all 97 guards first,
+in 13 minutes. Every behaviour set the branch owes, all 29, ran in four worktrees over `57922ce`, 774 mutations in 98
+minutes, and 768 were as declared; the three sets holding the six `BNCQ1012` reached, run again over `1f417d3` once
+those were re-planted, gave all 61 of their mutations as declared in 7 minutes. So all 774 are, and each of the 373
+tests the sets declare is killed by one but the four an `inert-at-pin` marker excuses at a pin that has not moved.
+The suite ran 1120 of 1120 on Windows in `en-US` and again in `de-DE`, each `Passed!` and judged healthy by
+`catch-crash --expect auto`. `1f417d3` changes three sets and nothing else, and no gate and no test reads a set, so
+the gate run and both suites stand for it.
+
+## The release resolves its version through release-target, and still names its ids
+
+Plan 00039's decision 3, closing open item 43. Since Templates#90, merged 2026-11-11, `repo-conventions check`
+requires `scripts/release-target.cs` of a repository whose `packages.push` names ids, and every release resolved
+through it. That ran against Brian's choice that DiffView's release names its own ids, so the plan put the difference
+to him as its decision 3, and he approved it as written on 2026-12-14.
+
+**The resolving step runs the script and keeps what was there.** `release.yml`'s step keeps the preflight's branch and
+both its refusals, and where a tag push or a dispatch with a version stripped the `v` in bash, it runs
+`scripts/release-target.cs -- resolve`, its `run` reading only its environment, as the template's does. The script is
+Templates' `2026.4.1212` copy, blob for blob and never edited here. It writes six keys to the job's environment:
+`VERSION`, `TAG` and `IDS`, and `FAMILY`, `PREVIOUS_TAG` and `LATEST`, which stay empty because
+`.github/repository.json` declares no family. It stops the release on a version that is not `YYYY.Q.MMDD` with `Q` its
+date's quarter, and on one below the newest nuget.org lists for either id unless nuget.org lists that very version.
+Nothing here checked either before, and nuget.org takes each without a word, for good. `scripts/assert-packages.cs`,
+copied beside it, runs after the pack, the preflight's included: every package the pack produced is one
+`packages.push` declares, every one it declares was produced, and the README each carries links only absolutely. It
+reads what was packed, where `PackagesPushTests` reads the project files, so the two fail on different mistakes.
+
+**DiffView departs from the kit in one rule, as Brian chose.** The kit's `AGENTS.md` has a release push the ids the
+script resolves, and its `scripts/AGENTS.md` has what a release publishes decided in `release-target.cs` and never in
+the workflow's bash. Here both publishing steps go on naming `Bennewitz.Ninja.DiffView.Core` and
+`Bennewitz.Ninja.DiffView.Avalonia`, and `AGENTS.md` §1's rule stands, that the release pushes the packages it names:
+`check` asks only that some line of `release.yml` run `resolve`, and `IDS` is `packages.push`, which
+`PackagesPushTests` holds to the two ids the steps name before the release packs. **Dismissed**: Templates'
+`release.yml` whole, which pushes whatever `IDS` resolves and reverses Brian's choice for no check this one lacks; its
+`NUGET_USER` refusal guards a push step that skips on an empty variable, where DiffView's login fails on one. Also
+dismissed: an `exempt` entry for `release-target` in `repository.json`, a NOTE on every run and neither refusal.
+
+**How it was proven.** The resolving step's script ran in Git Bash on Windows, its four variables set and `GITHUB_ENV`
+a scratch file: it wrote `2026.4.1215`, its tag and both ids for the tag `v2026.4.1215`, nuget.org listing neither id,
+and refused `v2026.4.915`, a September date in the fourth quarter, a dispatch with no version and a preflight with one,
+each in its own words. Not under WSL, whose SDK `10.0.401` restores `Microsoft.DotNet.ILCompiler` `10.0.12`, which
+advisory `GHSA-p3jp-9v83-76w9` makes `NU1903`, an error under warnings as errors, before any script runs.
+`assert-packages` passed over a pack of the solution and refused the same folder once a package neither list names
+was put beside them. One assertion of
+`PackagingTests.The_release_workflow_carries_the_tag_version_into_build_and_pack` moved with the step, the version
+coming from `scripts/release-target.cs -- resolve` where it came from `GITHUB_REF_NAME#v`.
+
+## The reference sources are the family's reference kit, in reference/src
+
+Plan 00039's decision 4, closing open item 47. Templates changed its kit's layout on Brian's word of 2026-11-17,
+merged as `164c9a5`, its PR #108, and its `repo-conventions` holds it: `check` fails a tracked kit without the
+`/reference/src` line, any file under `reference/src` git sees and a `fetch-reference.*` outside `reference/`, and
+`check --repo`, run from Templates, fails a `reference/fetch-reference.cs` that differs from its own.
+
+**The kit is Templates' `2026.4.1212`.** `fetch-reference.cs`, its three shields, `AGENTS.md` and `CLAUDE.md` are
+copied blob for blob, and `README.md` is the kit's with DiffView's own part where the kit says it lists no source: the
+five sources, the packages that pin each, what is checked out and what reads it, and what a clone fetched under the old
+layout does. A change to any of them is made in Templates and copied back, so every repository that keeps the kit runs
+the same script.
+
+**Every checkout is a folder under `reference/src/`, which `.gitignore` ignores whole with one line,
+`/reference/src`**, and no `!` line, the kit's own files staying in `reference/`, where the shields must be for
+MSBuild's walk up from a checkout. A single path rather than a folder pattern, because a checkout linked in from
+elsewhere is a symlink, which to git is a file. The script refuses a `dir` outside `reference/src/`, asks git whether
+`reference/src` itself is ignored, which a linked checkout cannot defeat as it defeated the old question about each
+checkout's `.fetched-ref`, and on Windows refuses unless `LongPathsEnabled` is 1, which it is on the Windows box and on
+GitHub's Windows runner. Every path that reads a checkout moved with it: `theme-audit.json` and the report it
+generates, `ThemeResolutionTests` and the README's theme-audit command. `scripts/pack-diagnostics.cs` reads
+ClaudeForge's `dir` from `sources.json`, so its code followed without an edit.
+
+**The checkouts on the Windows box were moved, not fetched again.** Each records in its `.fetched-ref` the commit it
+was made at, and the script reads a checkout present when its `HEAD` is that commit and the ref it was fetched at is
+the pin, so all five read `present` at their pins under `reference/src/` as soon as they moved.
+
+**A clone fetched under the old layout keeps its checkouts where they were.** Git no longer ignores
+`reference/<name>` and shows each as an untracked nested repository, which a `git add` of the folder would commit as an
+embedded one; the script fetches every source again into `reference/src/` beside them. The kit's README says to move
+each to `reference/src/<name>`, which keeps it at its pin, or to delete it. ⚠ The plan said `repo-conventions check
+--offline` reads such a checkout's files until it moves. Measured, it does not: it reads what git lists, and git lists
+an untracked nested repository as one entry and descends into none, so `check` conforms with the old checkouts in
+place.
+
+**One digest of the theme audit moved with a path.** Regenerated over the moved checkouts, `docs/theme-audit.md`
+differs in its paths and in the Semi + compat row's digest, `d2eff5d2b9b0` to `61141963aac9`, every file it hashes byte
+for byte as it was. XamlQuality `2026.4.1111`'s `AuditRunner.Digest` hashes each file's path relative to the deepest
+folder all of a row's files share. A row whose files lie inside one checkout keeps its digest when the checkout moves;
+the Semi + compat row spans the Semi checkout and `src/DiffView.Avalonia/Themes/Compat`, so that folder is the
+repository's root and the move is in its paths. ⚠ So a row composed from two trees is not described by its digest
+alone, against the rule XamlQuality's own comment gives, that a digest describes what was audited and never where it is
+checked out.
+
+**AgentBaseline's walk reads the new layout.** It names a copy by the folder just inside the one holding copies, which
+on the kit's layout is `src` for every checkout, so ClaudeForge's `AGENTS.md` would have read as a copy of
+`src/ClaudeForge/AGENTS.md`. It names a copy under `reference/src/<name>/` as the repository `<name>`'s, as it names one
+under `reference/<name>/`; steps over `src` under `reference` alone, a worktree called `src` being a worktree of the
+repository holding it and a bundle called `src` a copy of the repository called `src`; and names no document for a
+file sitting in that `src` itself. `corpus.json`'s three new mutations, each run alone, are killed by
+`CorpusExclusionTests.Each_copy_is_named_and_judged_by_the_document_it_copies_not_by_its_bytes` and
+`CorpusExclusionTests.A_copy_sitting_directly_in_a_copy_directory_is_named_with_no_identity`, and the one mutation the
+change left matching nothing was re-pointed.
+
+**Dismissed**: the old folders' names kept in `.gitignore` for a while, which would leave a checkout at an old pin
+beside the fetched one without a word.
+
+## A run's restore after a pin it moved is held by a fixture of the harness's own
+
+Plan 00039's decision 10, the other half of open item 42. Item 30's mutation that moved XamlQuality's pin back held
+the run's restore after a pin's revert end to end, and it went when the build began refusing the older pin: since then
+the listing test held `Mutation.RestoresAfter` and nothing held its call site, *mutate-behaviour restores after a
+revert, and a moved pin owes only what it reaches*.
+
+**The fixture pins a package of its own.** `fixtures/mutations/restore-after-revert/` is a test project outside the
+solution, behind shields of its own as `reference/`'s checkouts are, so nothing of the root's props reaches it and its
+own `Directory.Packages.props` is the only one it reads. It pins xunit.v3, to run its tests as the repository runs its
+own, and DiffPlex for its assembly, which says which version it is and depends on nothing, so a moved pin changes that
+version and nothing else. Its set, `fixtures/mutations/set-restore-after-revert.json`, moves DiffPlex from `1.9.0` to
+`1.7.2`, which a test reading the loaded version kills; then fails a test in words carrying the version the build
+compiled against, which after the first edit's revert is `1.9.0.0` again, so a run that skipped the restore after that
+revert reads `1.7.2.0` there and goes `wrong-assertion`; and lists the two pins the other way round as its green
+control. The harness takes an edit to any `.props` for an edit to what restore reads, so the fixture's own pins count.
+
+**The test runs the harness in a checkout of its own.**
+`RestoreAfterRevertTests.After_a_mutation_that_moved_a_pin_the_next_build_restores_against_the_pin_again` copies the
+fixture and its set into a git repository under the temp directory with a `DiffView.slnx` at its root, which is how
+the harness finds the root it runs in, runs the harness there, and asserts every verdict as declared. A checkout of its
+own, because a run refuses to start in a checkout another live run is editing, as a run of the test's own set is
+editing this one, and because a run here would edit the checkout under the suite. It took 28 s on the Windows box, and
+every CI leg runs it.
+
+**Its set filters every run to its class.** `tests/DiffView.Avalonia.Tests/Mutations/restore-after-revert.json`
+names `RestoreAfterRevertTests` as its class and holds the test with two mutations, the run no longer remembering the
+mutation before it, so that the build after a pin's revert skips its restore, and a green control. It runs as the
+harness's own set does, from a copy of the script or with `--parallel`, the test running `dotnet run` on the script,
+and `EditsItsRunner` refuses it from the script itself. **Dismissed**: the test in `MutateBehaviourTests`, the class
+every run of the harness's own set is filtered to, so that every mutation of that set would build the fixture; and the
+test in a class of its own held by a mutation of the harness's own set, whose baseline and green control, both filtered
+to `MutateBehaviourTests`, would never run it.
