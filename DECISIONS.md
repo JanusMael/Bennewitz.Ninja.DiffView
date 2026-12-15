@@ -6125,15 +6125,16 @@ BNCQ1014's backlog*, is tagged and on nuget.org. The plan's target is the kit's 
 there: `2026.4.1212` is unread here, and a move to it re-opens every rule as any pin move does, owing a full gate run of
 its own.
 
-**The runs.** A full gate run over step 4's commit, `57922ce`, in four worktrees, gave all 148 mutations as
+**The runs.** A full gate run over step 4's commit, `f822c96`, in four worktrees, gave all 148 mutations as
 declared, 130 killed by the test each names, 16 by the build and 2 green by design, and tripped all 97 guards first,
-in 13 minutes. Every behaviour set the branch owes, all 29, ran in four worktrees over `57922ce`, 774 mutations in 98
-minutes, and 768 were as declared; the three sets holding the six `BNCQ1012` reached, run again over `1f417d3` once
+in 13 minutes. Every behaviour set the branch owes, all 29, ran in four worktrees over `f822c96`, 774 mutations in 98
+minutes, and 768 were as declared; the three sets holding the six `BNCQ1012` reached, run again over `9b692d2` once
 those were re-planted, gave all 61 of their mutations as declared in 7 minutes. So all 774 are, and each of the 373
 tests the sets declare is killed by one but the four an `inert-at-pin` marker excuses at a pin that has not moved.
 The suite ran 1120 of 1120 on Windows in `en-US` and again in `de-DE`, each `Passed!` and judged healthy by
-`catch-crash --expect auto`. `1f417d3` changes three sets and nothing else, and no gate and no test reads a set, so
-the gate run and both suites stand for it.
+`catch-crash --expect auto`. `9b692d2` changes three sets and nothing else, and no gate and no test reads a set, so
+the gate run and both suites stand for it. Both commits are named as `main` has them: the merge rewrote each with its
+tree unchanged, and the branch the runs were made on went with it.
 
 ## The release resolves its version through release-target, and still names its ids
 
@@ -6282,9 +6283,13 @@ failed by name is a host that died. A green run read right, its summary found by
 
 **No run an agent makes could show it.** Claude Code sets `CLAUDECODE` and `CLAUDE_CODE_ENTRYPOINT`, which the SDK's
 `LLMEnvironmentDetectorForTelemetry` reads, so every `dotnet test` it starts writes plain text, CI's variables or not.
-The failure reproduced on the Windows box only with those two and `AI_AGENT` cleared, `GITHUB_ACTIONS` and `CI` set,
-and the process's output captured as it wrote it, since PowerShell's `*>` takes escapes out itself: both red mutations
-`aborted` and the green one `ok`, as on the runners.
+The failure reproduced on the Windows box only with those two and `AI_AGENT` cleared and `GITHUB_ACTIONS` and `CI`
+set: both red mutations `aborted` and the green one `ok`, as on the runners.
+
+**Corrected 2026-12-15 — PowerShell's `*>` keeps the escapes.** This said the output had also to be captured as the
+process wrote it, `*>` taking escapes out itself, which had been assumed and never measured. In pwsh 7.7.1 one
+`dotnet test` run leaves nine escapes in a log written through `*>` with a runner's variables and none with an
+agent's, so the variables are the whole of the condition.
 
 **A reader takes the escapes out before it reads.** `Judge.Plain` removes CSI and OSC sequences, the two kinds the
 SDK's terminals write, and `Judge.Read` and the check of a mutation's declared words read only what it leaves.

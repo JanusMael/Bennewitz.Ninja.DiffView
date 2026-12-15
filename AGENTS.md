@@ -451,10 +451,9 @@ no dates, no counts.
   `CLAUDECODE` among them, it writes plain text. So a reading anchored at a line's start passes on every desk and
   fails on every runner, as `mutate-behaviour`'s did until `Judge.Plain` took the escapes out before every reading
   (`MutateBehaviourTests.A_run_a_CI_runner_coloured_is_read_as_the_same_run_without_its_colour`). To see a runner's
-  output here, clear `CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT` and `AI_AGENT`, set `GITHUB_ACTIONS` and `CI` to `true`,
-  and capture the process's own output: PowerShell's `*>` takes the escapes out itself. ⚠ `mutate-gates`'
-  `TrippedGuards` and `catch-crash`'s `Count` still read from a line's start, which CI never asks of either: open
-  item 55.
+  output here, clear `CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT` and `AI_AGENT`, and set `GITHUB_ACTIONS` and `CI` to
+  `true`; PowerShell's `*>` keeps the escapes, so a redirected log shows them. ⚠ `mutate-gates`' `TrippedGuards` and
+  `catch-crash`'s `Count` still read from a line's start, which CI never asks of either: open item 55.
 - **A gesture that can run away is driven under `ScrollTripwire`**, so a regression fails its test rather
   than overflowing the stack and aborting the host. It listens through AvaloniaEdit's weak event manager,
   whose one subscription to a view is made in `TextArea`'s constructor, ahead of the selection handler's:
