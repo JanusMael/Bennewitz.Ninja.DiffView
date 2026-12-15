@@ -7,8 +7,8 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using AvaloniaEdit;
+using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Bennewitz.Ninja.DiffView;
@@ -33,15 +33,18 @@ namespace Bennewitz.Ninja.AgentBaseline;
 /// 2026-11-19, Beyond Compare's next and previous difference — as do the two section buttons. A press lands on the
 /// section's heading in the pane that has it, the right when both do, with the keyboard there and the heading's row
 /// at the top of the view, and the mark and the line follow the caret as they follow a click. It counts from the
-/// caret of the pane that has the keyboard, or last had it while a button has it, and from the top until a caret
-/// moves on the candidate shown; <see cref="WrapSectionWalk"/> says whether a press past an end comes round.
-/// <see cref="SectionWalk"/> says which sections differ and in what order.
+/// caret of the pane that has the keyboard, or last had it while a button has it, from the top until a caret
+/// moves on the candidate shown, and after a drop from where the section it removed was;
+/// <see cref="WrapSectionWalk"/> says whether a press past an end comes round. <see cref="SectionWalk"/> says which
+/// sections differ and in what order.
 /// </para>
 /// <para>
-/// A verb acts on the section at its own pane's caret: take, leave and defer on the candidate's section at
-/// the right's, drop on the accumulator's at the left's. Each pane keeps its caret while the keyboard is on
-/// a button, so a click reads the caret the operator left. A caret above a pane's first heading is in no
-/// section, and the verb says so and does nothing.
+/// ⭐ <b>A verb acts on the section the window names, and on no other</b> — Brian's of 2026-12-14. The window names one
+/// section at a time, the one it marks: the section at the caret that moved last, or at the caret of the pane that took
+/// the keyboard since. Take, leave and defer act while that is the candidate's and drop while it is the accumulator's;
+/// otherwise the verb does nothing and says which pane to put the caret in. A take leaves its own section named and a
+/// drop leaves none, whichever section their edits leave the left's caret in, and a move to another candidate leaves
+/// none either. A caret above a pane's first heading is in no section, and names none.
 /// </para>
 /// <para>
 /// Every outcome is said in the window, a refusal included: <see cref="DecisionRefusedException"/> and
@@ -66,8 +69,8 @@ namespace Bennewitz.Ninja.AgentBaseline;
 /// ⭐ <b>Every act the operator makes here is a line of the review's log</b>, plan 00037 decision 8: each move, with
 /// the candidate it showed and whether F8 or a button made it; each press of the section walk, with the section and
 /// the pane it landed on or why it went nowhere, and whether Ctrl+N, Ctrl+P or a button made it; each verb, with the
-/// section's heading path and what it did, a refusal and a caret in no section included; each save's outcome; the
-/// theme switch; and the window's size as it opens and once a resize has rested. <see cref="ReviewLog"/> formats
+/// section's heading path and what it did, a refusal included, or with what the window named instead; each save's
+/// outcome; the theme switch; and the window's size as it opens and once a resize has rested. <see cref="ReviewLog"/> formats
 /// each. A caret's move writes nothing. The view is handed <see cref="ReviewLogging.Factory"/>, so its panes' clicks
 /// and selections land in the same log.
 /// </para>
@@ -98,13 +101,19 @@ internal sealed partial class ReviewWindow : Window
 
     private readonly ReviewCommand[] commands;
     private ReviewSession? session;
-    private MarkdownSection? sectionSpoken;
 
     /// <summary>
-    /// The heading path last said for the left pane's caret, or <see langword="null"/> while none is: the left's
-    /// counterpart of <see cref="sectionSpoken"/>, compared by path because the accumulator is read afresh.
+    /// The section the window names and the pane it is in: the one it marks, and the only one a verb acts on. It is
+    /// <see langword="null"/> while the window names none: as a review opens, after a move and after a drop, until a caret
+    /// moves or a pane takes the keyboard, and while the caret that moved last is in no section.
     /// </summary>
-    private string? leftSectionSaid;
+    private (DiffSide Side, MarkdownSection Section)? named;
+
+    /// <summary>
+    /// Whether the line under the panes is naming that section rather than saying what a command did: a line that names
+    /// one goes as the caret leaves every section, and a command's words stand.
+    /// </summary>
+    private bool lineNames;
 
     /// <summary>
     /// The staleness the last save warned of and the accumulator it warned over — a save finding both
@@ -118,6 +127,12 @@ internal sealed partial class ReviewWindow : Window
     /// <summary>The right pane, once the view's template has made it.</summary>
     private DiffPanePresenter? rightPane;
 
+    /// <summary>Where the left pane's caret was last seen, which is what tells a move from a caret that stayed.</summary>
+    private TextLocation leftCaretAt;
+
+    /// <summary>Where the right pane's caret was last seen.</summary>
+    private TextLocation rightCaretAt;
+
     /// <summary>
     /// The pane that has the keyboard, or last had it while something else has it now: the one whose caret a press of
     /// the section walk counts from (plan 00038 decision 4), F6 included.
@@ -129,6 +144,13 @@ internal sealed partial class ReviewWindow : Window
     /// counts from the top.
     /// </summary>
     private bool caretPlaced;
+
+    /// <summary>
+    /// Where the section a drop removed was, which a press of the section walk counts from in place of a caret, or
+    /// <see langword="null"/>. It stands until a caret moves, a pane takes the keyboard or another candidate is shown: the
+    /// drop leaves the caret in a section the window has not named, and a press counted from there would pass it over.
+    /// </summary>
+    private WalkPlace? dropped;
 
     /// <summary>The resize waiting to rest, or <see langword="null"/> while none is.</summary>
     private ITimer? resizing;
@@ -275,12 +297,9 @@ internal sealed partial class ReviewWindow : Window
         ReviewSession review = session!;
         if (forward ? review.Next() : review.Previous())
         {
-            // The right shows another candidate, whose lines a mark there never named, and the mark goes with the
-            // line it agrees with, on either side.
-            View.LeftEmphasis = null;
-            View.RightEmphasis = null;
-            sectionSpoken = null;
-            leftSectionSaid = null;
+            // The right shows another candidate, whose lines a mark there never named, and nobody has pointed at a
+            // section of it yet: the window names none, on either side, until a caret moves.
+            NameNothing();
             ShowPosition();
             Say(string.Empty);
             ReviewLog.Moved(ReviewLogging.Review, review, forward, moved: true, source);
@@ -305,8 +324,8 @@ internal sealed partial class ReviewWindow : Window
         DiffSide? from = caretPlaced ? keyboardPane : null;
         int line = from is { } side ? PaneOf(side)?.TextArea.Caret.Line ?? 0 : 0;
         WalkStep step = forward
-            ? review.SectionAfter(from, line, WrapSectionWalk)
-            : review.SectionBefore(from, line, WrapSectionWalk);
+            ? review.SectionAfter(from, line, WrapSectionWalk, dropped)
+            : review.SectionBefore(from, line, WrapSectionWalk, dropped);
         ReviewLog.Walked(ReviewLogging.Review, review, forward, step, source);
         string label = review.Current.Candidate.Label;
         switch (step.Outcome)
@@ -338,9 +357,8 @@ internal sealed partial class ReviewWindow : Window
             return;
         }
 
-        // A landing names its section whether or not the line named it last.
-        sectionSpoken = null;
-        leftSectionSaid = null;
+        // A landing says its section whether or not the window named it already.
+        NameNothing();
         pane.TextArea.Focus();
         pane.TextArea.ClearSelection();
         Caret caret = pane.TextArea.Caret;
@@ -348,23 +366,16 @@ internal sealed partial class ReviewWindow : Window
         {
             caret.Position = new TextViewPosition(section.FirstLine, 1);
         }
-        else if (step.Side == DiffSide.Left)
-        {
-            // A caret already at the heading does not move, so the handler a move would run is run here.
-            OnLeftCaretMoved(caret, EventArgs.Empty);
-        }
-        else
-        {
-            OnRightCaretMoved(caret, EventArgs.Empty);
-        }
 
+        // A caret already at the heading does not move, and its pane may have the keyboard already: neither names it then.
+        NameAtCaret(step.Side);
         caretPlaced = true;
 
         // The heading's own row, below any padding the other pane's lines put above it.
         pane.ScrollTo(section.FirstLine, 1, VisualYPosition.TextTop, 0, 0);
         if (step.Outcome == WalkOutcome.CameRound)
         {
-            Say($"{OutcomeText.Text} Came round to the {(forward ? "first" : "last")} section that differs.");
+            Say($"{OutcomeText.Text} Came round to the {(forward ? "first" : "last")} section that differs.", names: true);
         }
     }
 
@@ -374,9 +385,8 @@ internal sealed partial class ReviewWindow : Window
     private void OnTake()
     {
         ReviewSession review = session!;
-        if (CandidateSectionAtCaret(review, "take") is not { } section)
+        if (SectionFor(review, ReviewVerb.Take) is not { } section)
         {
-            ReviewLog.NoSection(ReviewLogging.Review, ReviewVerb.Take);
             return;
         }
 
@@ -385,6 +395,9 @@ internal sealed partial class ReviewWindow : Window
             () =>
             {
                 TakeResult result = review.Take(section);
+
+                // Its edit may have moved the left's caret, which named a section nobody pointed at.
+                NameSection(DiffSide.Right, section);
                 ReviewLog.Took(ReviewLogging.Review, section.HeadingPath, from, result);
                 return result switch
                 {
@@ -399,9 +412,8 @@ internal sealed partial class ReviewWindow : Window
     private void OnLeave()
     {
         ReviewSession review = session!;
-        if (CandidateSectionAtCaret(review, "leave") is not { } section)
+        if (SectionFor(review, ReviewVerb.Leave) is not { } section)
         {
-            ReviewLog.NoSection(ReviewLogging.Review, ReviewVerb.Leave);
             return;
         }
 
@@ -419,9 +431,8 @@ internal sealed partial class ReviewWindow : Window
     private void OnDefer()
     {
         ReviewSession review = session!;
-        if (CandidateSectionAtCaret(review, "defer") is not { } section)
+        if (SectionFor(review, ReviewVerb.Defer) is not { } section)
         {
-            ReviewLog.NoSection(ReviewLogging.Review, ReviewVerb.Defer);
             return;
         }
 
@@ -439,17 +450,20 @@ internal sealed partial class ReviewWindow : Window
     private void OnDrop()
     {
         ReviewSession review = session!;
-        if (review.AccumulatorSectionAt(CaretLine(SideBySideDiffView.LeftPanePart))?.HeadingPath is not { } path)
+        if (SectionFor(review, ReviewVerb.Drop)?.HeadingPath is not { } path)
         {
-            ReviewLog.NoSection(ReviewLogging.Review, ReviewVerb.Drop);
-            Say("Nothing to drop: the caret in the left pane is above its first heading, in no section.");
             return;
         }
 
         Decide(
             () =>
             {
-                review.Drop(path);
+                WalkPlace place = review.Drop(path);
+
+                // Its edit left the caret in a section beside the one it removed, which nobody pointed at: the window
+                // names none, and the section walk goes on from where the section was, to that one.
+                NameNothing();
+                dropped = place;
                 ReviewLog.Dropped(ReviewLogging.Review, path);
                 return $"Dropped {MarkdownOutline.Spoken(path)} from the baseline.";
             },
@@ -551,128 +565,196 @@ internal sealed partial class ReviewWindow : Window
         }
     }
 
-    /// <summary>The candidate's section at the right pane's caret, or none — said in the window.</summary>
-    private MarkdownSection? CandidateSectionAtCaret(ReviewSession review, string verb)
+    /// <summary>
+    /// The section <paramref name="verb"/> acts on: the one the window names, while that is in the verb's own pane, the
+    /// left for a drop and the right for the rest. Otherwise none, and the window says what it names instead and which
+    /// pane to put the caret in, or that the pane's caret is in no section at all, and the press is written to the log.
+    /// </summary>
+    private MarkdownSection? SectionFor(ReviewSession review, ReviewVerb verb)
     {
-        if (review.CandidateSectionAt(CaretLine(SideBySideDiffView.RightPanePart)) is { } section)
+        DiffSide side = verb == ReviewVerb.Drop ? DiffSide.Left : DiffSide.Right;
+        if (named is { } own && own.Side == side)
         {
-            return section;
+            return own.Section;
         }
 
-        Say($"Nothing to {verb}: the caret in the right pane is above its first heading, in no section.");
+        string act = verb.ToString().ToLowerInvariant();
+        if (named is null && SectionAtCaret(review, side) is null)
+        {
+            ReviewLog.NoSection(ReviewLogging.Review, verb);
+            Say($"Nothing to {act}: the caret in the {Spoken(side)} pane is above its first heading, in no section.");
+            return null;
+        }
+
+        ReviewLog.NotMarked(ReviewLogging.Review, verb, named?.Side, named?.Section.HeadingPath ?? string.Empty);
+        string instead = named is { } other
+            ? $"{MarkdownOutline.Spoken(other.Section.HeadingPath)} is marked in the {Spoken(other.Side)} pane"
+            : "no section is marked";
+        Say($"Nothing to {act}: {instead}. Put the caret in the {Spoken(side)} pane, in the section to {act}.");
         return null;
     }
+
+    /// <summary>What the window calls <paramref name="side"/>'s pane.</summary>
+    private static string Spoken(DiffSide side) => side == DiffSide.Left ? "left" : "right";
 
     /// <summary>
     /// Follows both panes' carets, which the view's template makes: this window applies no theme of
     /// its own, so the template is applied once, and a pane a later one replaced would move no caret.
-    /// The section walk follows the panes' keyboard focus too, and keeps the panes it moves.
+    /// It follows the panes' keyboard focus too, and keeps the panes, whose carets it reads and the section
+    /// walk moves.
     /// </summary>
     private void OnViewTemplateApplied(object? sender, TemplateAppliedEventArgs e)
     {
         if (e.NameScope.Find<DiffPanePresenter>(SideBySideDiffView.RightPanePart) is { } right)
         {
             right.TextArea.Caret.PositionChanged += OnRightCaretMoved;
-            right.TextArea.Caret.PositionChanged += OnRightCaretPlaced;
             right.TextArea.GotFocus += OnRightPaneFocused;
             rightPane = right;
+            rightCaretAt = right.TextArea.Caret.Location;
         }
 
         if (e.NameScope.Find<DiffPanePresenter>(SideBySideDiffView.LeftPanePart) is { } left)
         {
             left.TextArea.Caret.PositionChanged += OnLeftCaretMoved;
-            left.TextArea.Caret.PositionChanged += OnLeftCaretPlaced;
             left.TextArea.GotFocus += OnLeftPaneFocused;
+            left.TextChanged += OnLeftTextChanged;
             leftPane = left;
-        }
-    }
-
-    /// <summary>A caret moved on the candidate shown, so a press of the section walk counts from a caret now.</summary>
-    private void OnLeftCaretPlaced(object? sender, EventArgs e) => caretPlaced = true;
-
-    /// <inheritdoc cref="OnLeftCaretPlaced"/>
-    private void OnRightCaretPlaced(object? sender, EventArgs e) => caretPlaced = true;
-
-    /// <summary>The left pane has the keyboard, so a press of the section walk counts from its caret.</summary>
-    private void OnLeftPaneFocused(object? sender, RoutedEventArgs e) => keyboardPane = DiffSide.Left;
-
-    /// <summary>The right pane has the keyboard, so a press of the section walk counts from its caret.</summary>
-    private void OnRightPaneFocused(object? sender, RoutedEventArgs e) => keyboardPane = DiffSide.Right;
-
-    /// <summary>
-    /// Marks the candidate's section at the right pane's caret, and says what the durable store knows about
-    /// it once the caret is in a section other than the one last said.
-    /// </summary>
-    private void OnRightCaretMoved(object? sender, EventArgs e)
-    {
-        if (session is not { } review || sender is not Caret caret)
-        {
-            return;
-        }
-
-        MarkdownSection? section = review.CandidateSectionAt(caret.Line);
-        Mark(DiffSide.Right, section);
-        if (ReferenceEquals(section, sectionSpoken))
-        {
-            return;
-        }
-
-        sectionSpoken = section;
-        if (section is not null)
-        {
-            Say($"{MarkdownOutline.Spoken(section.HeadingPath)} — {review.StandingOf(section).Spoken}.");
-            leftSectionSaid = null;
+            leftCaretAt = left.TextArea.Caret.Location;
         }
     }
 
     /// <summary>
-    /// Marks the accumulator's section at the left pane's caret, the one Drop acts on, and names it once the
-    /// caret is in a section other than the one last said for it; and once the left has spoken, the right's next
-    /// move speaks again. A take or a drop moves this caret while it edits, and the verb's outcome is said after
-    /// that, so the section the edit left the caret in is remembered and its outcome stands. The mark is read
-    /// again on every move, typing included, because typing can move a section's end under the same heading.
+    /// The left pane has the keyboard, so a press of the section walk counts from its caret, and the window names the
+    /// section there: a click where that caret already is, and F6, take the keyboard and move no caret.
     /// </summary>
-    private void OnLeftCaretMoved(object? sender, EventArgs e)
+    private void OnLeftPaneFocused(object? sender, RoutedEventArgs e)
     {
-        if (session is not { } review || sender is not Caret caret)
+        keyboardPane = DiffSide.Left;
+        NameAtCaret(DiffSide.Left);
+    }
+
+    /// <summary>The right pane has the keyboard, as <see cref="OnLeftPaneFocused"/> for the left.</summary>
+    private void OnRightPaneFocused(object? sender, RoutedEventArgs e)
+    {
+        keyboardPane = DiffSide.Right;
+        NameAtCaret(DiffSide.Right);
+    }
+
+    /// <summary>The left pane's caret raised a move, typing included.</summary>
+    private void OnLeftCaretMoved(object? sender, EventArgs e) => FollowCaret(DiffSide.Left, ref leftCaretAt);
+
+    /// <summary>The right pane's caret raised a move.</summary>
+    private void OnRightCaretMoved(object? sender, EventArgs e) => FollowCaret(DiffSide.Right, ref rightCaretAt);
+
+    /// <summary>
+    /// Follows the caret in <paramref name="side"/>'s pane from <paramref name="at"/>, where it was last seen: the window
+    /// names the section it is in now, and a press of the section walk counts from a caret from here on.
+    /// ⛔ <b>A caret still at its line and column has not moved, whatever it raised.</b> The pane that has the keyboard
+    /// settles its caret's visual column once a build puts padding above the caret's line, as after F8 onto a candidate
+    /// with no line above its title, and a window that took that for a move would name a section nobody pointed at.
+    /// </summary>
+    private void FollowCaret(DiffSide side, ref TextLocation at)
+    {
+        if (PaneOf(side)?.TextArea.Caret.Location is not { } now || now == at)
         {
             return;
         }
 
-        MarkdownSection? section = review.AccumulatorSectionAt(caret.Line);
-        Mark(DiffSide.Left, section);
-        string? path = section?.HeadingPath;
-        if (string.Equals(path, leftSectionSaid, StringComparison.Ordinal))
-        {
-            return;
-        }
+        at = now;
+        caretPlaced = true;
+        NameAtCaret(side);
+    }
 
-        leftSectionSaid = path;
-        if (path is not null)
+    /// <summary>
+    /// The accumulator's text changed. A section of it the window names is named again as the text has it now, since an
+    /// edit can change its heading or its end under a caret that stays, as the Delete key does. An edit that took the
+    /// caret with it raises that move as it ends, and <see cref="FollowCaret"/> reads it, so each key parses the
+    /// accumulator once.
+    /// </summary>
+    private void OnLeftTextChanged(object? sender, EventArgs e)
+    {
+        if (named is { Side: DiffSide.Left } && leftPane?.TextArea.Caret.Location == leftCaretAt)
         {
-            Say($"{MarkdownOutline.Spoken(path)} — in the baseline; Drop removes it.");
-            sectionSpoken = null;
+            NameAtCaret(DiffSide.Left);
         }
     }
 
     /// <summary>
-    /// Marks <paramref name="section"/> in <paramref name="side"/>'s pane, from its heading to its last line of
-    /// text, and clears the other pane's: the mark is in the pane whose caret moved last, so it and the line
-    /// under the panes name one section. A caret in no section, the preamble's among them, marks nothing.
+    /// The section at <paramref name="side"/>'s caret, or <see langword="null"/> where it is in none: the candidate's, or
+    /// the accumulator's as a parse of the left's live text has it.
     /// </summary>
-    private void Mark(DiffSide side, MarkdownSection? section)
+    private MarkdownSection? SectionAtCaret(ReviewSession review, DiffSide side)
     {
+        int line = PaneOf(side)?.TextArea.Caret.Line ?? 0;
+        return side == DiffSide.Left ? review.AccumulatorSectionAt(line) : review.CandidateSectionAt(line);
+    }
+
+    /// <summary>
+    /// Names the section at <paramref name="side"/>'s caret, and says it on the line under the panes: for the candidate's
+    /// what the durable store knows of it, and for the accumulator's that a drop removes it. A section named already is
+    /// not said again, so a verb's outcome stands while the caret stays in the section it was left in. A caret in no
+    /// section names none, and a line that was naming one goes with it.
+    /// </summary>
+    private void NameAtCaret(DiffSide side)
+    {
+        if (session is not { } review)
+        {
+            return;
+        }
+
+        (DiffSide Side, MarkdownSection Section)? before = named;
+        MarkdownSection? section = SectionAtCaret(review, side);
+        NameSection(side, section);
+        if (section is null)
+        {
+            if (lineNames)
+            {
+                Say(string.Empty);
+            }
+
+            return;
+        }
+
+        // The accumulator is parsed afresh at each move, so one section is known by its pane, its heading and its line:
+        // two sections under one heading path are two.
+        if (before is { } last
+            && last.Side == side
+            && last.Section.FirstLine == section.FirstLine
+            && string.Equals(last.Section.HeadingPath, section.HeadingPath, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        Say(
+            side == DiffSide.Left
+                ? $"{MarkdownOutline.Spoken(section.HeadingPath)} — in the baseline; Drop removes it."
+                : $"{MarkdownOutline.Spoken(section.HeadingPath)} — {review.StandingOf(section).Spoken}.",
+            names: true);
+    }
+
+    /// <summary>
+    /// Makes <paramref name="section"/> the one the window names, and marks it in <paramref name="side"/>'s pane from its
+    /// heading to its last line of text, the other pane's mark cleared; or names and marks none. It is called for every
+    /// move of a caret and every edit of a section named in the accumulator, because an edit can move a section's end
+    /// under the same heading.
+    /// </summary>
+    private void NameSection(DiffSide side, MarkdownSection? section)
+    {
+        dropped = null;
+        named = section is null ? null : (side, section);
         LineRange? range = section is null ? null : new LineRange(section.FirstLine - 1, section.ContentLastLine - section.FirstLine + 1);
         View.LeftEmphasis = side == DiffSide.Left ? range : null;
         View.RightEmphasis = side == DiffSide.Right ? range : null;
     }
 
-    /// <summary>
-    /// The caret line of the pane the view publishes as <paramref name="part"/>, 1-based — or 0, in no
-    /// section, while the view has no such pane.
-    /// </summary>
-    private int CaretLine(string part) =>
-        View.GetVisualDescendants().OfType<DiffPanePresenter>().FirstOrDefault(p => p.Name == part)?.TextArea.Caret.Line ?? 0;
+    /// <summary>Leaves the window naming no section, in neither pane, until a caret moves or a pane takes the keyboard.</summary>
+    private void NameNothing()
+    {
+        dropped = null;
+        named = null;
+        View.LeftEmphasis = null;
+        View.RightEmphasis = null;
+    }
 
     /// <summary>Where the right pane is in the queue, and how far its candidate is from the seed.</summary>
     private void ShowPosition()
@@ -684,7 +766,15 @@ internal sealed partial class ReviewWindow : Window
             + $"{current.Changes} {(current.Changes == 1 ? "change" : "changes")} against the seed \"{review.Queue.Seed.Label}\"";
     }
 
-    private void Say(string outcome) => OutcomeText.Text = outcome;
+    /// <summary>
+    /// Says <paramref name="line"/> under the panes: what a command did, unless <paramref name="names"/> says it names
+    /// the section the window names.
+    /// </summary>
+    private void Say(string line, bool names = false)
+    {
+        OutcomeText.Text = line;
+        lineNames = names;
+    }
 
     /// <summary>Waits for a resize to rest, on the view's clock — the system's here, a test's hand-advanced one under test.</summary>
     private void ScheduleSize()

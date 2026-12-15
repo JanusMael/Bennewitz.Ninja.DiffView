@@ -174,7 +174,7 @@ public sealed class StandingLineTests
     }
 
     [AvaloniaFact]
-    public async Task A_drops_outcome_stands_while_the_left_caret_moves_within_the_section_the_drop_left_it_in()
+    public async Task A_refused_drops_outcome_stands_while_the_left_caret_moves_within_its_section_and_goes_as_it_enters_another()
     {
         using FixtureTree tree = new();
         ReviewQueue queue = QueueOf(tree, OneReworded);
@@ -182,16 +182,20 @@ public sealed class StandingLineTests
         using ReviewHost host = new(window);
         await host.AwaitBuildAsync(() => window.Review(queue));
 
-        ReviewHost.PutCaret(host.Left, 9);
-        Click(window.DropButton);
-        Assert.Equal("Dropped \"Three\" from the baseline.", window.OutcomeText.Text);
-
-        // Taking Three away moved the caret into One, which is remembered as said: the outcome stands while the
-        // caret stays in One, as a verb's does on the right, and goes when it leaves.
+        // A second One typed under the seed's last section, its heading at line 11 and its body at 13: a drop cannot
+        // tell which of the two to remove, and is refused.
+        host.Type(host.Left, host.Left.Document.TextLength, "\n## One\n\nAgain.\n");
         ReviewHost.PutCaret(host.Left, 5);
-        Assert.Equal("Dropped \"Three\" from the baseline.", window.OutcomeText.Text);
-        ReviewHost.PutCaret(host.Left, 1);
-        Assert.Equal("the title — in the baseline; Drop removes it.", window.OutcomeText.Text);
+        Click(window.DropButton);
+        const string refused = "Not done: the accumulator holds 2 sections at \"One\", so a drop cannot tell which of them to remove — make their headings differ by hand first";
+        Assert.Equal(refused, window.OutcomeText.Text);
+
+        // Within the section the outcome stands, as a verb's does on the right, and it goes when the caret leaves: for
+        // the other One too, which shares this one's heading path and is another section.
+        ReviewHost.PutCaret(host.Left, 4);
+        Assert.Equal(refused, window.OutcomeText.Text);
+        ReviewHost.PutCaret(host.Left, 13);
+        Assert.Equal("\"One\" — in the baseline; Drop removes it.", window.OutcomeText.Text);
     }
 
     [AvaloniaFact]
@@ -200,7 +204,8 @@ public sealed class StandingLineTests
         using FixtureTree tree = new();
 
         // The second candidate opens on a line in no section, so the right caret says nothing as it arrives, and
-        // only the move itself can forget the section the left last said.
+        // only the move itself can forget the section the left last said. F8 is pressed in the left, because the
+        // right would name its own section as it took the keyboard.
         ReviewQueue queue = QueueOf(tree, OneReworded, Preamble);
         ReviewWindow window = new();
         using ReviewHost host = new(window);
@@ -209,7 +214,7 @@ public sealed class StandingLineTests
         ReviewHost.PutCaret(host.Left, 9);
         Assert.Equal("\"Three\" — in the baseline; Drop removes it.", window.OutcomeText.Text);
 
-        await host.AwaitBuildAsync(() => host.Press(host.Right, Key.F8, RawInputModifiers.None, PhysicalKey.F8));
+        await host.AwaitBuildAsync(() => host.Press(host.Left, Key.F8, RawInputModifiers.None, PhysicalKey.F8));
         Assert.Equal(string.Empty, window.OutcomeText.Text);
 
         // Still in Three, but the move cleared the line: the left's next move says it again.

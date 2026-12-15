@@ -133,8 +133,8 @@
     {
       "name": "Next goes to the previous section",
       "file": "src/AgentBaseline/ReviewSession.cs",
-      "old": "Walk(side, line, wrap, forward: true)",
-      "new": "Walk(side, line, wrap, forward: false)",
+      "old": "Walk(side, line, wrap, forward: true, dropped)",
+      "new": "Walk(side, line, wrap, forward: false, dropped)",
       "killer": "The_walk_holds_the_sections_that_differ_each_in_the_pane_that_has_it"
     },
     {
@@ -220,11 +220,21 @@
       "says": "left a selection standing"
     },
     {
-      "name": "a landing where the right's caret already is leaves the mark in the other pane",
+      "name": "a landing leaves its section to the caret's move and the pane's focus to name",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "OnRightCaretMoved(caret, EventArgs.Empty);",
+      "old": "        NameAtCaret(step.Side);\n",
       "new": "",
-      "killer": "A_landing_clears_the_selection_and_marks_its_section_where_the_caret_already_was"
+      "killer": "A_press_that_comes_round_to_where_it_started_names_and_marks_its_section_again",
+      "because": "where the keyboard and the caret already are, neither comes"
+    },
+    {
+      "name": "a landing on the section named already does not say it again",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "        NameNothing();\n        pane.TextArea.Focus();",
+      "new": "        pane.TextArea.Focus();",
+      "killer": "A_press_that_comes_round_to_where_it_started_names_and_marks_its_section_again",
+      "says": "already left, from",
+      "because": "the line then goes on saying what the verb before the press did"
     },
     {
       "name": "a landing does not scroll",
@@ -245,16 +255,122 @@
     {
       "name": "a press counts from the caret that moved last, a take's edit moving the left's",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "private void OnLeftCaretPlaced(object? sender, EventArgs e) => caretPlaced = true;",
-      "new": "private void OnLeftCaretPlaced(object? sender, EventArgs e) => (caretPlaced, keyboardPane) = (true, DiffSide.Left);",
+      "old": "        caretPlaced = true;\n        NameAtCaret(side);",
+      "new": "        caretPlaced = true;\n        keyboardPane = side;\n        NameAtCaret(side);",
       "killer": "A_press_after_a_take_counts_from_the_pane_with_the_keyboard_and_not_from_the_caret_the_take_moved"
+    },
+    {
+      "name": "no caret's move is one to count from",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "        caretPlaced = true;\n        NameAtCaret(side);",
+      "new": "        NameAtCaret(side);",
+      "killer": "A_press_counts_from_a_caret_put_by_hand_though_no_press_has_landed_yet",
+      "says": "Tuple (3, 1)",
+      "because": "a landing places a caret too, so only a press that follows no other shows whether a click did"
     },
     {
       "name": "the left pane's taking the keyboard is not followed",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "private void OnLeftPaneFocused(object? sender, RoutedEventArgs e) => keyboardPane = DiffSide.Left;",
-      "new": "private void OnLeftPaneFocused(object? sender, RoutedEventArgs e) => keyboardPane = DiffSide.Right;",
+      "old": "        keyboardPane = DiffSide.Left;\n",
+      "new": "        keyboardPane = DiffSide.Right;\n",
       "killer": "After_F6_a_press_counts_from_the_pane_F6_gave_the_keyboard"
+    },
+    {
+      "name": "a caret its pane settled over padding is taken for one the operator moved",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": " || now == at)",
+      "new": ")",
+      "killer": "The_first_press_on_a_candidate_whose_first_line_is_padded_counts_from_the_top",
+      "because": "a press then counts from inside the candidate's first section, and passes it over"
+    },
+    {
+      "name": "the right's caret is first seen where its first move takes it",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "            rightCaretAt = right.TextArea.Caret.Location;\n",
+      "new": "",
+      "killer": "The_reviews_first_press_counts_from_the_top_though_its_first_candidates_first_line_is_padded",
+      "because": "a caret nobody has moved is settled over padding too, and that is then its first move: on the candidate a review opens with, since on any later one the caret has been seen at that line already"
+    },
+    {
+      "name": "after a drop a press counts from the caret, in the section beside the one dropped",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "                dropped = place;\n",
+      "new": "                dropped = null;\n",
+      "killer": "A_press_after_a_drop_goes_to_the_section_beside_the_one_dropped_either_way",
+      "says": "Tuple (11, 1)",
+      "because": "the press then goes past that section, which nobody has been shown"
+    },
+    {
+      "name": "after a drop Previous counts from the caret though Next does not",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "review.SectionBefore(from, line, WrapSectionWalk, dropped)",
+      "new": "review.SectionBefore(from, line, WrapSectionWalk)",
+      "killer": "A_press_after_a_drop_goes_to_the_section_beside_the_one_dropped_either_way",
+      "says": "after Ctrl+P after the drop of Four"
+    },
+    {
+      "name": "where a dropped section was is counted from though the caret has moved since",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "        dropped = null;\n        named = section is null ? null : (side, section);",
+      "new": "        named = section is null ? null : (side, section);",
+      "killer": "Where_a_dropped_section_was_is_counted_from_until_a_caret_moves_or_another_candidate_is_shown",
+      "says": "after Ctrl+P from a caret put by hand"
+    },
+    {
+      "name": "where a dropped section was is counted from on the next candidate too",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "        dropped = null;\n        named = null;",
+      "new": "        named = null;",
+      "killer": "Where_a_dropped_section_was_is_counted_from_until_a_caret_moves_or_another_candidate_is_shown",
+      "says": "after the first press on the next candidate"
+    },
+    {
+      "name": "after a drop Next goes to a section above it",
+      "file": "src/AgentBaseline/SectionWalk.cs",
+      "old": "walk.FindIndex(p => !IsAbove(p.Stop, place))",
+      "new": "walk.FindIndex(p => IsAbove(p.Stop, place))",
+      "killer": "After_a_drop_a_press_finds_the_sections_beside_the_one_dropped_before_the_re_diff_and_after_it",
+      "says": "Extra"
+    },
+    {
+      "name": "after a drop Previous goes to a section below it",
+      "file": "src/AgentBaseline/SectionWalk.cs",
+      "old": "walk.FindLastIndex(p => IsAbove(p.Stop, place))",
+      "new": "walk.FindLastIndex(p => !IsAbove(p.Stop, place))",
+      "killer": "After_a_drop_a_press_finds_the_sections_beside_the_one_dropped_before_the_re_diff_and_after_it",
+      "says": "Gone"
+    },
+    {
+      "name": "the section that came up to where the dropped one was is taken for one above it",
+      "file": "src/AgentBaseline/SectionWalk.cs",
+      "old": "stop.Section.FirstLine < (stop.Side",
+      "new": "stop.Section.FirstLine <= (stop.Side",
+      "killer": "After_a_drop_a_press_finds_the_sections_beside_the_one_dropped_before_the_re_diff_and_after_it",
+      "says": "Gone"
+    },
+    {
+      "name": "a section is placed against a drop by the other pane's line",
+      "file": "src/AgentBaseline/SectionWalk.cs",
+      "old": "(stop.Side == DiffSide.Left ? place.Left : place.Right)",
+      "new": "(stop.Side == DiffSide.Left ? place.Right : place.Left)",
+      "killer": "After_a_drop_a_press_finds_the_sections_beside_the_one_dropped_before_the_re_diff_and_after_it",
+      "says": "Mid"
+    },
+    {
+      "name": "a line of the candidate's on the dropped section's own row is taken for one above it",
+      "file": "src/AgentBaseline/SectionWalk.cs",
+      "old": "l.Row < row",
+      "new": "l.Row <= row",
+      "killer": "After_a_drop_a_press_finds_the_sections_beside_the_one_dropped_before_the_re_diff_and_after_it",
+      "says": "Right = 16"
+    },
+    {
+      "name": "with no model yet every section of the candidate's is taken to be above the dropped one",
+      "file": "src/AgentBaseline/SectionWalk.cs",
+      "old": "return new WalkPlace(line, 1);",
+      "new": "return new WalkPlace(line, int.MaxValue);",
+      "killer": "After_a_drop_a_press_finds_the_sections_beside_the_one_dropped_before_the_re_diff_and_after_it",
+      "says": "Right = 2147483647"
     },
     {
       "name": "the first press on a candidate counts from the caret its showing reset",
@@ -274,7 +390,7 @@
     {
       "name": "coming round is not said",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "Say($\"{OutcomeText.Text} Came round to the {(forward ? \"first\" : \"last\")} section that differs.\");",
+      "old": "Say($\"{OutcomeText.Text} Came round to the {(forward ? \"first\" : \"last\")} section that differs.\", names: true);",
       "new": "",
       "killer": "Each_end_comes_round_and_says_so_and_with_wrapping_off_stops_and_says_so"
     },

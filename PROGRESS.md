@@ -492,7 +492,8 @@ previous one Shift+F8**: one key along from the F7 that walks a candidate's chan
 the view's key map nor AvaloniaEdit. The bindings are the window's, so they fire whichever pane has the
 keyboard, and at either end the window says so and moves nothing, as F7 stops at the last change. A verb
 acts on the section at its own pane's caret — take, leave and defer on the candidate's at the right's,
-drop on the accumulator's at the left's — and every outcome is said in the window, a refusal included. A
+drop on the accumulator's at the left's, and since open item 52 only while the window marks that section —
+and every outcome is said in the window, a refusal included. A
 save writes the accumulator to a path the operator chooses, as LF and UTF-8 without a byte-order mark,
 with a provenance report beside it, `<name>.provenance.md`: the seed, the queue in review order and every
 durable decision in the order made. ⛔ **It never writes over a file the corpus read** — the seed's or a
@@ -2226,6 +2227,23 @@ wording.
     baseline's; otherwise the verb does nothing and says which pane to put the caret in. A change of its own, after
     plan 00039.
 
+    ✅ **Built 2026-12-15 on `feat/verbs-act-on-the-named-section`**, behind the fixes of items 56 and 57, which its
+    tests found. The window holds one section, the one at the caret that moved last or at the caret of the pane that
+    took the keyboard since; it marks that one, and the verbs act on it and on no other. A drop and a move to another
+    candidate leave none marked, and a verb that finds no mark in its pane says what is marked and where to put the
+    caret, the log with it. "Names" is read as "marks", because the line also says what a command did. The tests found a
+    fault of plan 00038's as well: the pane that has the keyboard settles its caret over the padding a landing diff
+    gives its line, which the window took for a move, so the first *Next section* on such a candidate passed over its
+    first section that differs. A review of the change then found one of its own, ahead of its commit: a drop leaves the
+    caret in the section beside the one it removed, which nothing marks any more, so a press of the walk counted from
+    there passed that section over without a word, and of sections in a row only the baseline has, every other one was
+    shown. The walk goes on from where the dropped section was. `DECISIONS.md`, *A verb acts on the section the window
+    marks, and on no other*.
+
+    ⏳ **Proven in part**: the window's eleven test classes pass, 125 of 125, and the five proof sets it changes came out
+    as declared, 248 mutations in two runs, `named-section.json` new among them. Still to come: the branch's commit of
+    CodeQuality's pin, both suites, every set the branch owes and a full gate run.
+
 53. **The find bar's one row runs past a narrow view — PR #63's German leg, 2026-12-11.** In German on Linux the
     side-by-side view's find bar, with a count showing, is wider than 900 px: in a 900-pixel window the view
     fills, its Close button begins at 933 px, past the window's edge, where it can be neither seen nor clicked,
@@ -2302,8 +2320,9 @@ same day, items 39, 26 and 40 landed as PRs #55, #56 and #57 on 2026-11-12, item
 2026-11-24, item 50 as PR #62 on 2026-11-26 and item 49, plan 00037, as PR #63 on 2026-12-11. Items 42, 43 and 47
 closed with plan 00039, DiffView's `repo-conventions` sync, which Brian put after that merge on 2026-12-03 and which
 landed as PR #64 on 2026-12-15. **The queue, as his answers of 2026-12-14 and 2026-12-15 leave it, each a change of
-its own:** items 52, 53, 44 and 55 in that order, then item 45's plan. CodeQuality `2026.4.1212`, which plan 00039
-left unread, goes in with the first of them that owes a full gate run, item 53 at the latest, as a commit of its own.
+its own:** items 52, 53, 44 and 55 in that order, item 52 built on its branch, then item 45's plan. CodeQuality
+`2026.4.1212`, which plan 00039 left unread, goes in with the first of them that owes a full gate run, which is item
+52 for its change to the window's markup, as a commit of its own.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from
 PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11, for the change that next touches
 `AGENTS.md` §9, and item 55 from PR #64's first CI run. Items 56 and 57 are two defects of the library's own that item

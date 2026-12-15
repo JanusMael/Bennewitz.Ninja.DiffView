@@ -31,6 +31,14 @@ internal enum WalkOutcome
 internal readonly record struct WalkStep(WalkOutcome Outcome, DiffSide Side, MarkdownSection? Section);
 
 /// <summary>
+/// Where one of the accumulator's sections was before a drop removed it: a place between two lines of each pane, with no
+/// section at it.
+/// </summary>
+/// <param name="Left">The 1-based line of the left pane just below the place.</param>
+/// <param name="Right">The 1-based line of the right pane just below the place.</param>
+internal readonly record struct WalkPlace(int Left, int Right);
+
+/// <summary>
 /// Which sections the review window's <i>Previous section</i> and <i>Next section</i> walk, and in what order — plan
 /// 00038.
 /// </summary>
@@ -54,12 +62,20 @@ internal readonly record struct WalkStep(WalkOutcome Outcome, DiffSide Side, Mar
 /// accumulator's version of a section that goes to the right pane counts as that section, so a press from either
 /// version moves on from it rather than across to the other.
 /// </para>
+/// <para>
+/// ⛔ <b>After a drop a press counts from where the section was, and not from the caret.</b> The drop leaves the caret in
+/// a section beside the one it removed, which the window no longer marks, and a press counted from that caret goes past
+/// the section without having shown it to anybody. The place is kept as a line of each pane (<see cref="WalkPlace"/>) and
+/// not as a row, because the re-diff lines the rows up afresh: a section of the candidate's from below the place can come
+/// to stand above the accumulator's next. A press goes to whichever section past the place the rows put first by then.
+/// </para>
 /// </remarks>
 internal static class SectionWalk
 {
     /// <summary>
     /// The next or the previous section that differs, counted from 1-based <paramref name="line"/> of
-    /// <paramref name="from"/>'s pane, or from above every row when <paramref name="from"/> is <see langword="null"/>.
+    /// <paramref name="from"/>'s pane, or from above every row when <paramref name="from"/> is <see langword="null"/>;
+    /// or, with <paramref name="dropped"/>, from there and from neither.
     /// </summary>
     /// <param name="accumulator">The left pane's outline, read from its live text.</param>
     /// <param name="candidate">The right pane's outline: the candidate as it is shown.</param>
@@ -68,6 +84,7 @@ internal static class SectionWalk
     /// <param name="line">That caret's line; read only with a pane.</param>
     /// <param name="forward">Whether the press goes to the next section or to the previous one.</param>
     /// <param name="wrap">Whether a press with nothing further that way comes round to the other end.</param>
+    /// <param name="dropped">Where the section just dropped was, or <see langword="null"/> when the press follows no drop.</param>
     internal static WalkStep Step(
         MarkdownOutline accumulator,
         MarkdownOutline candidate,
@@ -75,7 +92,8 @@ internal static class SectionWalk
         DiffSide? from,
         int line,
         bool forward,
-        bool wrap)
+        bool wrap,
+        WalkPlace? dropped = null)
     {
         ArgumentNullException.ThrowIfNull(accumulator);
         ArgumentNullException.ThrowIfNull(candidate);
@@ -93,10 +111,21 @@ internal static class SectionWalk
 
         List<(Key Key, Stop Stop)> walk =
             [.. stops.Select(s => (Key: KeyOf(model, s.Side, s.Section.FirstLine), Stop: s)).OrderBy(p => p.Key)];
-        Key anchor = AnchorOf(accumulator, candidate, model, walk, from, line);
-        int at = forward
-            ? walk.FindIndex(p => p.Key.CompareTo(anchor) > 0)
-            : walk.FindLastIndex(p => p.Key.CompareTo(anchor) < 0);
+        int at;
+        if (dropped is { } place)
+        {
+            at = forward
+                ? walk.FindIndex(p => !IsAbove(p.Stop, place))
+                : walk.FindLastIndex(p => IsAbove(p.Stop, place));
+        }
+        else
+        {
+            Key anchor = AnchorOf(accumulator, candidate, model, walk, from, line);
+            at = forward
+                ? walk.FindIndex(p => p.Key.CompareTo(anchor) > 0)
+                : walk.FindLastIndex(p => p.Key.CompareTo(anchor) < 0);
+        }
+
         if (at >= 0)
         {
             return new WalkStep(WalkOutcome.Found, walk[at].Stop.Side, walk[at].Stop.Section);
@@ -109,6 +138,23 @@ internal static class SectionWalk
 
         Stop round = forward ? walk[0].Stop : walk[^1].Stop;
         return new WalkStep(WalkOutcome.CameRound, round.Side, round.Section);
+    }
+
+    /// <summary>
+    /// Where the accumulator's section whose heading is at 1-based <paramref name="line"/> is, read before a drop removes
+    /// it. On the left that is the heading's line, which the section below it takes; on the right it is the first line on
+    /// the heading's row or below it, the left's coming first on one row. With no model to say which of the right's lines
+    /// are above the heading, none is taken to be: a press that goes back over a section is the lesser fault.
+    /// </summary>
+    internal static WalkPlace PlaceOf(SideBySideDocument? model, int line)
+    {
+        if (model is null)
+        {
+            return new WalkPlace(line, 1);
+        }
+
+        int row = RowOf(model, DiffSide.Left, line);
+        return new WalkPlace(line, model.Pane(DiffSide.Right).Lines.Count(l => l.Row < row) + 1);
     }
 
     /// <summary>The sections that differ (decision 1), each with the pane it goes to (decision 2).</summary>
@@ -126,6 +172,10 @@ internal static class SectionWalk
     /// broken otherwise is the same version, and the walk and the line under the panes agree.
     /// </summary>
     private static SectionIdentity VersionOf(MarkdownSection section) => SectionIdentity.Of(section);
+
+    /// <summary>Whether <paramref name="stop"/>'s heading is above <paramref name="place"/> in the pane it goes to.</summary>
+    private static bool IsAbove(Stop stop, WalkPlace place) =>
+        stop.Section.FirstLine < (stop.Side == DiffSide.Left ? place.Left : place.Right);
 
     /// <summary>
     /// Where a press counts from: the top; the section the caret is in, which for the accumulator's version of a section

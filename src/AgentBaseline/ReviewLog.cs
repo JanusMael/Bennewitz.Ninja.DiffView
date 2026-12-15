@@ -1,4 +1,5 @@
 using System.Globalization;
+using Bennewitz.Ninja.DiffView.Core;
 using Microsoft.Extensions.Logging;
 
 namespace Bennewitz.Ninja.AgentBaseline;
@@ -23,7 +24,7 @@ internal enum ReviewVerb
 /// Every line the review writes, and the one place each is formatted — plan 00037 decisions 2, 8 and 9: the
 /// start-up's command line, corpus, seed, decision file and what the corpus left out; each move, with the candidate
 /// it showed; each press of the section walk, with where it went; each verb, with the section's heading path and what
-/// it did; each save's outcome; the theme switch; and the window's size.
+/// it did, or with what the window marked instead; each save's outcome; the theme switch; and the window's size.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -195,7 +196,10 @@ internal static class ReviewLog
         }
     }
 
-    /// <summary>A verb pressed while its pane's caret is in no section, above the first heading: nothing was done.</summary>
+    /// <summary>
+    /// A verb pressed while the window marks no section and the verb's own pane has none to mark, its caret above the
+    /// first heading: nothing was done.
+    /// </summary>
     internal static void NoSection(ILogger logger, ReviewVerb verb)
     {
         switch (verb)
@@ -211,6 +215,30 @@ internal static class ReviewLog
                 break;
             case ReviewVerb.Drop:
                 logger.LogInformation("[Review.Drop] outcome=noSection source=button");
+                break;
+        }
+    }
+
+    /// <summary>
+    /// A verb pressed while the window marks no section in the verb's own pane: nothing was done. What it marks instead
+    /// is <c>marked=</c>, a heading path, in <c>pane=</c>, which is <c>none</c> while it marks nothing.
+    /// </summary>
+    internal static void NotMarked(ILogger logger, ReviewVerb verb, DiffSide? pane, string marked)
+    {
+        string where = pane?.ToString() ?? "none";
+        switch (verb)
+        {
+            case ReviewVerb.Take:
+                logger.LogInformation("[Review.Take] outcome=notMarked marked=\"{Marked}\" pane={Pane} source=button", marked, where);
+                break;
+            case ReviewVerb.Leave:
+                logger.LogInformation("[Review.Leave] outcome=notMarked marked=\"{Marked}\" pane={Pane} source=button", marked, where);
+                break;
+            case ReviewVerb.Defer:
+                logger.LogInformation("[Review.Defer] outcome=notMarked marked=\"{Marked}\" pane={Pane} source=button", marked, where);
+                break;
+            case ReviewVerb.Drop:
+                logger.LogInformation("[Review.Drop] outcome=notMarked marked=\"{Marked}\" pane={Pane} source=button", marked, where);
                 break;
         }
     }

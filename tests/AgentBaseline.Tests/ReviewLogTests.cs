@@ -4,12 +4,9 @@ using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Media.TextFormatting;
 using Avalonia.Styling;
-using AvaloniaEdit.Rendering;
 using Bennewitz.Ninja.DiffView;
 using Bennewitz.Ninja.DiffView.Tests;
 using Serilog;
@@ -275,7 +272,7 @@ public sealed class ReviewLogTests
         Click(window.TakeButton);
         ReviewHost.PutCaret(host.Left, 7);
         Click(window.DropButton);
-        ReviewHost.PutCaret(host.Right, 7);
+        ReviewHost.PutCaret(host.Right, 6);
         Click(window.LeaveButton);
         Click(window.DeferButton);
 
@@ -289,6 +286,36 @@ public sealed class ReviewLogTests
                 "[Review.Drop] section=\"One\" outcome=refused source=button reason=\"the accumulator holds 2 sections at \"One\", so a drop cannot tell which of them to remove — make their headings differ by hand first\"",
                 "[Review.Leave] section=\"One\" candidate=\"machine 1\" outcome=left source=button",
                 "[Review.Defer] section=\"One\" candidate=\"machine 1\" outcome=refused source=button reason=\"this version of \"One\" is already left, and putting it off would leave that decision standing where nobody can see it — decide it again instead\"",
+            ],
+            log.Lines("[Review."));
+    }
+
+    [AvaloniaFact]
+    public async Task A_verb_whose_pane_holds_no_marked_section_writes_what_is_marked_and_where()
+    {
+        using FixtureTree tree = new();
+        using CapturedLog log = new();
+        ReviewQueue queue = QueueOf(tree, Seed, Machine1);
+        ReviewWindow window = new();
+        using ReviewHost host = new(window);
+        await host.AwaitBuildAsync(() => window.Review(queue));
+
+        // Nothing is marked as the review opens; then the right's One is, and then the left's Two.
+        Click(window.DropButton);
+        ReviewHost.PutCaret(host.Right, 5);
+        Click(window.DropButton);
+        ReviewHost.PutCaret(host.Left, 9);
+        Click(window.TakeButton);
+        Click(window.LeaveButton);
+        Click(window.DeferButton);
+
+        Assert.Equal(
+            [
+                "[Review.Drop] outcome=notMarked marked=\"\" pane=none source=button",
+                "[Review.Drop] outcome=notMarked marked=\"One\" pane=Right source=button",
+                "[Review.Take] outcome=notMarked marked=\"Two\" pane=Left source=button",
+                "[Review.Leave] outcome=notMarked marked=\"Two\" pane=Left source=button",
+                "[Review.Defer] outcome=notMarked marked=\"Two\" pane=Left source=button",
             ],
             log.Lines("[Review."));
     }
@@ -413,10 +440,7 @@ public sealed class ReviewLogTests
         using ReviewHost host = new(window);
         await host.AwaitBuildAsync(() => window.Review(queue));
 
-        Point at = TextPoint(host.Window, host.Right, line: 5, column: 1);
-        host.Window.MouseDown(at, MouseButton.Left);
-        host.Window.MouseUp(at, MouseButton.Left);
-        ReviewHost.Layout();
+        host.ClickText(host.Right, 5);
 
         // The library writes a click at Debug; the factory raises it to the level the log keeps.
         LogEvent click = Assert.Single(
@@ -477,19 +501,6 @@ public sealed class ReviewLogTests
         host.Time.Advance(ReviewWindow.ResizeRest);
         ReviewHost.Layout();
         Assert.Equal(["[App.Window] width=1280 height=800 scaling=1", "[App.Window] width=1000 height=800 scaling=1"], log.Lines("[App.Window]"));
-    }
-
-    /// <summary>Just inside the left edge of a character, on its line's text band, in window coordinates.</summary>
-    private static Point TextPoint(Window window, DiffPanePresenter pane, int line, int column)
-    {
-        TextView view = pane.TextArea.TextView;
-        VisualLine visual = view.GetOrConstructVisualLine(pane.Document.GetLineByNumber(line));
-        TextLine text = visual.TextLines[0];
-        double y = visual.GetTextLineVisualYPosition(text, VisualYPosition.TextMiddle) - view.VerticalOffset;
-        double x = visual.GetTextLineVisualXPosition(text, visual.GetVisualColumn(column - 1)) - view.HorizontalOffset;
-        Point? point = view.TranslatePoint(new Point(x + 1, y), window);
-        Assert.NotNull(point);
-        return point.Value;
     }
 
     /// <summary>Everything an event carries that a log file could show: its template, its rendering, each property and any exception.</summary>
