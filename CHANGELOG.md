@@ -856,6 +856,11 @@ All notable changes to DiffView are recorded here. The format follows
   the padding while the frame was drawn. Avalonia refuses that, so the pane reported a fault, the view went `Degraded`
   and no caret was drawn until the next model. The caret is drawn from its location now, and a frame moves nothing.
 
+- **The connector stays in its own column.** The band of a change that began above the view was drawn on up over the
+  find bar and the header, as far as the change went, and a click on either of them there, on part of a find button for
+  one, went to the connector and selected that change. The column between the panes draws and takes clicks within its
+  own edges now, in the editor and the viewer alike.
+
 - **`mutate-behaviour` reads a run a CI runner coloured.** On a runner `dotnet test` writes colour codes into a pipe
   as well, starting each line it colours with one, so the harness found no failed test in a run there and read every
   kill as a host that died: `RestoreAfterRevertTests` failed on every leg of plan 00039's pull request that way. It
