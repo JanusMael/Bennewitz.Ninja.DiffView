@@ -82,17 +82,17 @@
       "killer": "The_loop_end_to_end_takes_a_section_cycles_by_the_next_command_takes_another_drops_one_and_saves"
     },
     {
-      "name": "a drop reads the right pane's caret",
+      "name": "a drop is the right pane's",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "CaretLine(SideBySideDiffView.LeftPanePart)",
-      "new": "CaretLine(SideBySideDiffView.RightPanePart)",
+      "old": "verb == ReviewVerb.Drop ? DiffSide.Left : DiffSide.Right",
+      "new": "DiffSide.Right",
       "killer": "Each_verb_reads_the_section_at_its_own_panes_caret"
     },
     {
-      "name": "take, leave and defer read the left pane's caret",
+      "name": "take, leave and defer are the left pane's",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "CaretLine(SideBySideDiffView.RightPanePart)",
-      "new": "CaretLine(SideBySideDiffView.LeftPanePart)",
+      "old": "verb == ReviewVerb.Drop ? DiffSide.Left : DiffSide.Right",
+      "new": "DiffSide.Left",
       "killer": "Each_verb_reads_the_section_at_its_own_panes_caret"
     },
     {
@@ -106,8 +106,8 @@
     {
       "name": "a move leaves the last outcome standing",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "Say(string.Empty);",
-      "new": "",
+      "old": "ShowPosition();\n            Say(string.Empty);",
+      "new": "ShowPosition();",
       "killer": "The_next_command_moves_the_right_from_either_pane_and_at_either_end_says_so_and_moves_nothing",
       "says": "A move left the last outcome standing"
     },
@@ -161,25 +161,26 @@
       "killer": "Each_verb_reads_the_section_at_its_own_panes_caret"
     },
     {
-      "name": "a drop with no section blames the right pane's caret",
+      "name": "a verb with no section blames the other pane's caret",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "Say(\"Nothing to drop: the caret in the left pane",
-      "new": "Say(\"Nothing to drop: the caret in the right pane",
-      "killer": "A_caret_above_a_panes_first_heading_decides_nothing_and_says_why"
-    },
-    {
-      "name": "a verb with no section blames the left pane's caret",
-      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "Nothing to {verb}: the caret in the right pane",
-      "new": "Nothing to {verb}: the caret in the left pane",
+      "old": "side == DiffSide.Left ? \"left\" : \"right\"",
+      "new": "side == DiffSide.Left ? \"right\" : \"left\"",
       "killer": "A_caret_above_a_panes_first_heading_decides_nothing_and_says_why"
     },
     {
       "name": "a leave with no section says it had nothing to take",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "CandidateSectionAtCaret(review, \"leave\")",
-      "new": "CandidateSectionAtCaret(review, \"take\")",
+      "old": "SectionFor(review, ReviewVerb.Leave)",
+      "new": "SectionFor(review, ReviewVerb.Take)",
       "killer": "A_caret_above_a_panes_first_heading_decides_nothing_and_says_why"
+    },
+    {
+      "name": "with no section at its caret a verb says only that none is marked",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "if (named is null && SectionAtCaret(review, side) is null)",
+      "new": "if (named is null && SectionAtCaret(review, side) is { FirstLine: < 0 })",
+      "killer": "A_caret_above_a_panes_first_heading_decides_nothing_and_says_why",
+      "because": "the operator is told to put the caret in a pane it is already in, and not that it is above the first heading"
     },
     {
       "name": "a caret above the first heading is read as in the first section",

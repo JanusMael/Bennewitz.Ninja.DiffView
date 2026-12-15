@@ -1,9 +1,12 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
+using AvaloniaEdit.Rendering;
 using Bennewitz.Ninja.DiffView;
 using Bennewitz.Ninja.DiffView.Tests.Composite;
 
@@ -114,6 +117,38 @@ internal sealed class ReviewHost : IDisposable
         });
 
     /// <summary>
+    /// As <see cref="AwaitBuildAsync(Action)"/>, with the window laid out and both carets placed as the build begins, over
+    /// text the build has put no padding in yet. Left to the pool it is a race: a small build can land before the first
+    /// layout, and a pane that never placed its caret without the padding has none to settle over it. The view turns to
+    /// <see cref="DiffViewState.Building"/> before it starts the diff, so laying out there comes first for certain.
+    /// </summary>
+    internal async Task AwaitBuildOverALayoutAsync(Action change)
+    {
+        bool laidOut = false;
+        void LayOutAsItBegins(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == SideBySideDiffView.StateProperty && View.State == DiffViewState.Building)
+            {
+                Window.UpdateLayout();
+                _ = (Left.TextArea.Caret.VisualColumn, Right.TextArea.Caret.VisualColumn);
+                laidOut = true;
+            }
+        }
+
+        View.PropertyChanged += LayOutAsItBegins;
+        try
+        {
+            await AwaitBuildAsync(change);
+        }
+        finally
+        {
+            View.PropertyChanged -= LayOutAsItBegins;
+        }
+
+        Assert.True(laidOut, "premise: the window was laid out as the build began");
+    }
+
+    /// <summary>
     /// Types <paramref name="text"/> into <paramref name="pane"/> at <paramref name="offset"/>, through
     /// the keyboard — so a pane that is read-only refuses it, where an edit made straight on the
     /// document would not be refused at all.
@@ -147,6 +182,24 @@ internal sealed class ReviewHost : IDisposable
     internal static void PutCaret(DiffPanePresenter pane, int line)
     {
         pane.TextArea.Caret.Position = new TextViewPosition(line, 1);
+        Layout();
+    }
+
+    /// <summary>
+    /// Clicks the first character of 1-based <paramref name="line"/> in <paramref name="pane"/> with a pointer, so that
+    /// the pane takes the keyboard too, as <see cref="PutCaret"/> has it take none.
+    /// </summary>
+    internal void ClickText(DiffPanePresenter pane, int line)
+    {
+        TextView view = pane.TextArea.TextView;
+        VisualLine visual = view.GetOrConstructVisualLine(pane.Document.GetLineByNumber(line));
+        TextLine text = visual.TextLines[0];
+        double x = visual.GetTextLineVisualXPosition(text, visual.GetVisualColumn(0)) - view.HorizontalOffset;
+        double y = visual.GetTextLineVisualYPosition(text, VisualYPosition.TextMiddle) - view.VerticalOffset;
+        Point? at = view.TranslatePoint(new Point(x + 1, y), Window);
+        Assert.NotNull(at);
+        Window.MouseDown(at.Value, MouseButton.Left);
+        Window.MouseUp(at.Value, MouseButton.Left);
         Layout();
     }
 

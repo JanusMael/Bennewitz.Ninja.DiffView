@@ -1,8 +1,8 @@
 {
   // Plan 00037 step 3: AgentBaseline logs its review, decisions 8 and 9, through the demo's pipeline under its own
   // name. One line for each move, press of the section walk, verb, save and theme switch, saying where a move or a
-  // press came from, and none for a caret's move; the start-up's command line, corpus, seed, decision file and what it
-  // left out, or why it refused; the
+  // press came from and what was marked when a verb did nothing for want of a mark in its pane, and none for a caret's
+  // move; the start-up's command line, corpus, seed, decision file and what it left out, or why it refused; the
   // window's size as it opens and once a resize rests; the view handed the factory, so its panes' acts land in the
   // same log with the library's interaction lines alone raised; the options the start-up hands the diagnostics
   // package, which must accept them; a take's and a drop's edits written as the tool's own, source=host, and typing
@@ -44,8 +44,8 @@
     {
       "name": "a caret's move writes a line",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "        Mark(DiffSide.Right, section);",
-      "new": "        Mark(DiffSide.Right, section);\n        ReviewLog.NoSection(ReviewLogging.Review, ReviewVerb.Take);",
+      "old": "        NameSection(side, section);",
+      "new": "        NameSection(side, section);\n        ReviewLog.NoSection(ReviewLogging.Review, ReviewVerb.Take);",
       "killer": "A_scripted_review_writes_one_line_per_move_verb_save_and_theme_switch_and_none_for_a_caret_move",
       "says": "Values differ",
       "because": "a line per event is what buries the path a line per act lets a reader follow, decision 1"
@@ -87,11 +87,37 @@
     {
       "name": "a verb in no section goes unwritten",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "ReviewLog.NoSection(ReviewLogging.Review, ReviewVerb.Leave);",
+      "old": "ReviewLog.NoSection(ReviewLogging.Review, verb);",
       "new": "",
       "killer": "A_verb_in_no_section_says_so_and_a_refused_one_says_why",
       "says": "Collections differ",
       "because": "a press that did nothing is the case to read, and silence reads the same as a press that never came"
+    },
+    {
+      "name": "a verb whose pane holds no marked section goes unwritten",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "ReviewLog.NotMarked(ReviewLogging.Review, verb, named?.Side, named?.Section.HeadingPath ?? string.Empty);",
+      "new": "",
+      "killer": "A_verb_whose_pane_holds_no_marked_section_writes_what_is_marked_and_where",
+      "says": "Collections differ",
+      "because": "what was marked instead is why the press did nothing, and the log is where that is read afterwards"
+    },
+    {
+      "name": "a verb that did nothing writes its own pane as the one that holds the mark",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "ReviewLog.NotMarked(ReviewLogging.Review, verb, named?.Side, ",
+      "new": "ReviewLog.NotMarked(ReviewLogging.Review, verb, side, ",
+      "killer": "A_verb_whose_pane_holds_no_marked_section_writes_what_is_marked_and_where",
+      "says": "Collections differ"
+    },
+    {
+      "name": "with nothing marked the line leaves its pane out",
+      "file": "src/AgentBaseline/ReviewLog.cs",
+      "old": "pane?.ToString() ?? \"none\"",
+      "new": "pane?.ToString() ?? string.Empty",
+      "killer": "A_verb_whose_pane_holds_no_marked_section_writes_what_is_marked_and_where",
+      "says": "Collections differ",
+      "because": "the title's heading path is empty too, so the pane is what tells a marked title from no mark"
     },
     {
       "name": "a stale save's warning goes unwritten",

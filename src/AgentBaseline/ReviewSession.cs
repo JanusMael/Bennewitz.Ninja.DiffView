@@ -168,14 +168,18 @@ internal sealed class ReviewSession
     /// <summary>
     /// The next section that differs after the caret at 1-based <paramref name="line"/> of <paramref name="side"/>'s
     /// pane, or after the top when <paramref name="side"/> is <see langword="null"/> — plan 00038, read as
-    /// <see cref="SectionWalk"/> says. With nothing further, <paramref name="wrap"/> says whether the walk comes round.
+    /// <see cref="SectionWalk"/> says. With <paramref name="dropped"/>, which <see cref="Drop"/> answered, it is the next
+    /// from where that section was, whatever the caret. With nothing further, <paramref name="wrap"/> says whether the
+    /// walk comes round.
     /// </summary>
-    internal WalkStep SectionAfter(DiffSide? side, int line, bool wrap) => Walk(side, line, wrap, forward: true);
+    internal WalkStep SectionAfter(DiffSide? side, int line, bool wrap, WalkPlace? dropped = null) =>
+        Walk(side, line, wrap, forward: true, dropped);
 
     /// <summary>
-    /// The previous section that differs before that caret, or before the top: <see cref="SectionAfter"/>'s mirror.
+    /// The previous section that differs before that caret, the top or that place: <see cref="SectionAfter"/>'s mirror.
     /// </summary>
-    internal WalkStep SectionBefore(DiffSide? side, int line, bool wrap) => Walk(side, line, wrap, forward: false);
+    internal WalkStep SectionBefore(DiffSide? side, int line, bool wrap, WalkPlace? dropped = null) =>
+        Walk(side, line, wrap, forward: false, dropped);
 
     /// <summary>
     /// Shows the next candidate. At the last there is none, so nothing moves and the answer is
@@ -301,19 +305,24 @@ internal sealed class ReviewSession
     /// Drops the accumulator's own section at <paramref name="headingPath"/> from the baseline, durably:
     /// the only decision that makes the baseline lose something the machines had (decision 10).
     /// </summary>
+    /// <returns>Where the section was, for a press of the section walk to count from.</returns>
     /// <exception cref="DecisionRefusedException">
     /// The left holds no section at that path, or two, or dropping it would move another; nothing is
     /// written or recorded.
     /// </exception>
-    internal void Drop(string headingPath)
+    internal WalkPlace Drop(string headingPath)
     {
         TextDocument left = view.LeftDocument;
         (TextEdit removal, MarkdownSection dropped) = AccumulatorEdits.Drop(left.Text, headingPath);
+
+        // Read before the edit, so that it does not matter how soon a re-diff takes the section out of the rows.
+        WalkPlace place = SectionWalk.PlaceOf(view.Document, dropped.FirstLine);
         using (view.BeginHostEdit())
         {
             left.Replace(removal.Offset, removal.Length, removal.Text);
         }
         Decide(new SectionDecision(DecisionKind.Dropped, SectionIdentity.Of(dropped), null, null));
+        return place;
     }
 
     /// <summary>
@@ -371,8 +380,8 @@ internal sealed class ReviewSession
     /// A press of the section walk over the accumulator as it now stands, the candidate as the right shows it and the
     /// rows of the view's latest model.
     /// </summary>
-    private WalkStep Walk(DiffSide? side, int line, bool wrap, bool forward) =>
-        SectionWalk.Step(MarkdownOutline.Read(view.LeftDocument.Text), Shown.Outline, view.Document, side, line, forward, wrap);
+    private WalkStep Walk(DiffSide? side, int line, bool wrap, bool forward, WalkPlace? dropped) =>
+        SectionWalk.Step(MarkdownOutline.Read(view.LeftDocument.Text), Shown.Outline, view.Document, side, line, forward, wrap, dropped);
 
     /// <summary>
     /// The section of <paramref name="outline"/> whose lines hold <paramref name="line"/>. A section runs to

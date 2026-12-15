@@ -223,9 +223,10 @@ public sealed class ReviewWindowTests
 
         // ⛔ The two carets sit on different sections, and line 7 is a different section in each pane — the
         // accumulator's Three, the candidate's Two — so a verb reading the wrong pane, or the right pane's
-        // line in the wrong document, acts on a section it was not pointed at.
-        ReviewHost.PutCaret(host.Left, 7);
+        // line in the wrong document, acts on a section it was not pointed at. Each verb's own caret moves
+        // last before it, the section the window names being the one it acts on.
         ReviewHost.PutCaret(host.Right, 3);
+        ReviewHost.PutCaret(host.Left, 7);
         Click(window.DropButton);
         Assert.Equal("# Rules\n\n## One\n\nAlpha.\n\n## Four\n\nDelta.\n", host.View.LeftDocument.Text);
         Assert.Equal("Dropped \"Three\" from the baseline.", window.OutcomeText.Text);

@@ -1,0 +1,183 @@
+// Open item 52, Brian's of 2026-12-14: every verb acts on the section the window names, the one it marks, and on no other.
+// A verb whose pane holds no mark does nothing and says which pane to put the caret in. Held here: which section that is
+// after a caret's move, a pane's taking the keyboard, a take, a drop, a move to another candidate and an edit under a
+// caret that stays, and what a verb says instead of acting.
+//
+//   dotnet run scripts/mutate-behaviour.cs -- --set tests/AgentBaseline.Tests/Mutations/named-section.json
+{
+  "project": "tests/AgentBaseline.Tests/AgentBaseline.Tests.csproj",
+  "tests": [
+    "tests/AgentBaseline.Tests/NamedSectionTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "a verb acts on the section the window names whichever pane that is in",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "named is { } own && own.Side == side",
+      "new": "named is { } own",
+      "killer": "A_drop_after_a_take_on_the_right_removes_nothing_and_says_which_pane_to_put_the_caret_in",
+      "because": "a drop then removes the baseline's section at the heading path just taken from the candidate"
+    },
+    {
+      "name": "each verb reads the section at its own pane's caret, whatever the window names, as it did until this item",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "        if (named is { } own && own.Side == side)\n        {\n            return own.Section;\n        }",
+      "new": "        if (SectionAtCaret(review, side) is { } own)\n        {\n            return own;\n        }",
+      "killer": "Take_leave_and_defer_do_nothing_while_the_baselines_section_is_marked_and_say_where_to_put_the_caret",
+      "says": "Nothing to take"
+    },
+    {
+      "name": "a verb names its own pane as the one that holds the mark",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "is marked in the {Spoken(other.Side)} pane",
+      "new": "is marked in the {Spoken(side)} pane",
+      "killer": "A_drop_after_a_take_on_the_right_removes_nothing_and_says_which_pane_to_put_the_caret_in",
+      "says": "is marked in the right pane"
+    },
+    {
+      "name": "a verb sends the caret to the pane it cannot act in",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "Put the caret in the {Spoken(side)} pane",
+      "new": "Put the caret in the {Spoken(side == DiffSide.Left ? DiffSide.Right : DiffSide.Left)} pane",
+      "killer": "While_no_section_is_marked_no_verb_does_anything_and_each_says_so",
+      "says": "the caret in the right pane"
+    },
+    {
+      "name": "a verb blames its own caret though a section is marked in the other pane",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "if (named is null && SectionAtCaret(review, side) is null)",
+      "new": "if (SectionAtCaret(review, side) is null)",
+      "killer": "A_verb_says_what_is_marked_in_the_other_pane_though_its_own_caret_is_in_no_section",
+      "says": "is marked in the right pane"
+    },
+    {
+      "name": "with nothing marked a verb blames a caret that is in a section",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "if (named is null && SectionAtCaret(review, side) is null)",
+      "new": "if (named is null)",
+      "killer": "While_no_section_is_marked_no_verb_does_anything_and_each_says_so",
+      "says": "no section is marked"
+    },
+    {
+      "name": "a move to another candidate leaves the section its carets were in named",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "            NameNothing();\n            ShowPosition();",
+      "new": "            ShowPosition();",
+      "killer": "While_no_section_is_marked_no_verb_does_anything_and_each_says_so",
+      "says": "after a move to the next candidate"
+    },
+    {
+      "name": "a take leaves named whichever section its edit moved the left's caret into",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "                NameSection(DiffSide.Right, section);\n",
+      "new": "",
+      "killer": "A_take_leaves_its_own_section_marked_though_its_edit_moves_the_left_caret",
+      "says": "after the take, whose edit moved the left's caret",
+      "because": "the drop pressed next would then remove a section nobody pointed at"
+    },
+    {
+      "name": "a drop leaves named the section beside the one it removed",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "                NameNothing();\n                dropped = place;\n",
+      "new": "                dropped = place;\n",
+      "killer": "A_drop_leaves_nothing_marked_so_a_second_press_removes_nothing",
+      "says": "after the drop, whose edit left the caret beside what it removed",
+      "because": "a second press would then remove that one too"
+    },
+    {
+      "name": "the left pane names nothing as it takes the keyboard",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "        keyboardPane = DiffSide.Left;\n        NameAtCaret(DiffSide.Left);",
+      "new": "        keyboardPane = DiffSide.Left;",
+      "killer": "The_pane_that_takes_the_keyboard_names_the_section_at_its_caret"
+    },
+    {
+      "name": "the right pane names nothing as it takes the keyboard",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "        keyboardPane = DiffSide.Right;\n        NameAtCaret(DiffSide.Right);",
+      "new": "        keyboardPane = DiffSide.Right;",
+      "killer": "A_click_where_the_other_panes_caret_already_is_names_the_section_there"
+    },
+    {
+      "name": "a caret its pane settled over padding is taken for one the operator moved",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": " || now == at)",
+      "new": ")",
+      "killer": "A_candidate_whose_first_line_is_padded_opens_with_nothing_marked_though_its_pane_has_the_keyboard",
+      "says": "after a move to a candidate whose first line is padded"
+    },
+    {
+      "name": "the left's caret is first seen where its first move takes it",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "            leftCaretAt = left.TextArea.Caret.Location;\n",
+      "new": "",
+      "killer": "A_candidate_that_pads_the_line_of_the_baselines_caret_opens_with_nothing_marked_though_its_pane_has_the_keyboard",
+      "says": "after a move to a candidate that pads the seed's first line",
+      "because": "a caret nobody has moved is settled over padding too, and that is then its first move"
+    },
+    {
+      "name": "a caret's place is remembered from the start and never again",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "        at = now;\n",
+      "new": "",
+      "killer": "A_caret_that_leaves_every_section_takes_with_it_the_line_that_named_one",
+      "says": "after the right's caret went above the first heading",
+      "because": "a caret that goes back to where the review opened it is then taken for one that stayed"
+    },
+    {
+      "name": "an edit under a caret that stays leaves the section named as it read before",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "left.TextChanged += OnLeftTextChanged;",
+      "new": "left.TextChanged -= OnLeftTextChanged;",
+      "killer": "A_heading_edited_under_a_caret_that_stays_is_named_as_it_reads_now",
+      "says": "hree"
+    },
+    {
+      "name": "any edit to the baseline names the section at its caret",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "named is { Side: DiffSide.Left } && ",
+      "new": "",
+      "killer": "An_edit_to_the_baseline_that_moves_no_caret_leaves_the_candidates_section_named"
+    },
+    {
+      "name": "the line goes on naming a section its caret has left",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "            if (lineNames)\n            {\n                Say(string.Empty);\n            }\n\n",
+      "new": "",
+      "killer": "A_caret_that_leaves_every_section_takes_with_it_the_line_that_named_one",
+      "says": "Nothing is marked, and the line still says"
+    },
+    {
+      "name": "a line that says the walk came round is taken for what a command did",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": " section that differs.\", names: true);",
+      "new": " section that differs.\");",
+      "killer": "A_caret_that_leaves_every_section_takes_with_it_the_line_that_named_one",
+      "says": "Came round to the first section that differs."
+    },
+    {
+      "name": "one heading on one line of both panes is one section",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "            && last.Side == side\n",
+      "new": "",
+      "killer": "One_heading_on_one_line_of_both_panes_is_named_for_the_pane_whose_caret_moved",
+      "says": "in the baseline; Drop removes it."
+    },
+    {
+      "name": "an edit that takes the caret with it is read at the text's change as well as at the caret's move",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": " && leftPane?.TextArea.Caret.Location == leftCaretAt)",
+      "new": ")",
+      "expect": "green",
+      "because": "the caret raises its move as the edit ends, and what is named then is what the window goes on naming: the check spares each typed key a second parse of the baseline, and decides nothing"
+    },
+    {
+      "name": "the two sections' lines are compared the other way round",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "last.Section.FirstLine == section.FirstLine",
+      "new": "section.FirstLine == last.Section.FirstLine",
+      "expect": "green",
+      "because": "equality commutes"
+    }
+  ]
+}

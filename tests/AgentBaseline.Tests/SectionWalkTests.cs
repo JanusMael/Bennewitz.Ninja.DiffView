@@ -44,6 +44,12 @@ public sealed class SectionWalkTests
     private const string SeedFolded =
         "# Rules\n\n## One\n\nAlpha.\n\n## Two\n\nBeta.\n\n## Three\n\nGamma.\n\n## Flags\n\nPass the flags - v and q when the tool should run quietly.\n";
 
+    /// <summary>A seed whose Two at line 7, Three at 11 and Four at 15 follow one another, its last being Four.</summary>
+    private const string ThreeInARow = "# Rules\n\n## One\n\nAlpha.\n\n## Two\n\nBeta.\n\n## Three\n\nGamma.\n\n## Four\n\nDelta.\n";
+
+    /// <summary>A machine with none of those three, and One reworded at 3.</summary>
+    private const string OneAlone = "# Rules\n\n## One\n\nAlpha, reworded.\n";
+
     /// <summary>One's mark on the right in <see cref="Candidate"/>: its heading at line 3 to its rule at 5.</summary>
     private static readonly LineRange OneOnTheRight = new(2, 3);
 
@@ -309,6 +315,37 @@ public sealed class SectionWalkTests
     }
 
     [AvaloniaFact]
+    public async Task After_a_drop_a_press_finds_the_sections_beside_the_one_dropped_before_the_re_diff_and_after_it()
+    {
+        using FixtureTree tree = new();
+        using ReviewHost host = new();
+
+        // Old, which only the seed has, shares its row with New, which only the machine has: line 11 of the left and 15 of
+        // the right, Extra putting the machine's lines ahead. Kept, which the two hold alike, comes after them.
+        ReviewSession session = await host.AwaitBuildAsync(() => new ReviewSession(
+            QueueOf(
+                tree,
+                "# Rules\n\n## One\n\nAlpha.\n\n## Mid\n\nBeta.\n\n## Old\n\nGamma.\n\n## Kept\n\nDelta.\n\n## Gone\n\nEpsilon.\n",
+                "# Rules\n\n## One\n\nAlpha.\n\n## Extra\n\nZeta.\n\n## Mid\n\nBeta, reworded.\n\n## New\n\nEta.\n\n## Kept\n\nDelta.\n"),
+            host.View));
+        WalkPlace place = session.Drop("Old");
+        Assert.Equal(new WalkPlace(11, 15), place);
+
+        AssertStep("Found Right \"New\" at 15", session.SectionAfter(DiffSide.Left, 11, wrap: true, place));
+        AssertStep("Found Right \"Mid\" at 11", session.SectionBefore(DiffSide.Left, 11, wrap: true, place));
+
+        // ⭐ The re-diff lifts New above Kept, where the drop left the caret: counted from there, a press passes New over.
+        await host.AwaitBuildAsync(host.View.ReDiffNow);
+        AssertStep("Found Left \"Gone\" at 15", session.SectionAfter(DiffSide.Left, 11, wrap: true));
+        AssertStep("Found Right \"New\" at 15", session.SectionAfter(DiffSide.Left, 11, wrap: true, place));
+        AssertStep("Found Right \"Mid\" at 11", session.SectionBefore(DiffSide.Left, 11, wrap: true, place));
+
+        // A drop made before the candidate's first build has landed has no rows to place it by, so no section of the
+        // machine's is taken to be above it.
+        Assert.Equal(new WalkPlace(7, 1), SectionWalk.PlaceOf(null, 7));
+    }
+
+    [AvaloniaFact]
     public async Task Each_button_and_each_chord_lands_on_a_section_with_the_keyboard_in_its_pane()
     {
         TestLogSink.Instance.Clear();
@@ -394,7 +431,11 @@ public sealed class SectionWalkTests
 
         Click(window.NextSectionButton);
         AssertLanded(host, window, DiffSide.Right, 3, new LineRange(2, 5), "\"One\" — not decided yet.", "the next section button, from the top");
+
+        // The left's caret goes below One, where the take's edit moves it, and the right's moves last, within One, so
+        // that One is the section the window names and the take acts on.
         ReviewHost.PutCaret(host.Left, 13);
+        ReviewHost.PutCaret(host.Right, 4);
         Click(window.TakeButton);
         Assert.Equal("Took \"One\" from \"machine 1\" in place of the baseline's version.", window.OutcomeText.Text);
         Assert.Equal(15, host.Left.TextArea.Caret.Line);
@@ -402,6 +443,90 @@ public sealed class SectionWalkTests
         // The keyboard is still the right's, at One, which the take made the seed's: on to Two, two lines down now.
         Click(window.NextSectionButton);
         AssertLanded(host, window, DiffSide.Left, 9, new LineRange(8, 3), "\"Two\" — in the baseline; Drop removes it.", "a press after the take");
+
+        TestLogSink.AssertNoWarnings(LogArea.Binding);
+    }
+
+    [AvaloniaFact]
+    public async Task A_press_after_a_drop_goes_to_the_section_beside_the_one_dropped_either_way()
+    {
+        TestLogSink.Instance.Clear();
+        using FixtureTree tree = new();
+        ReviewWindow window = new();
+        using ReviewHost host = new(window);
+        await host.AwaitBuildAsync(() => window.Review(QueueOf(tree, ThreeInARow, OneAlone)));
+        Chord(host, host.Right, Key.N);
+        AssertLanded(host, window, DiffSide.Right, 3, OneOnTheRight, "\"One\" — not decided yet.", "a first press");
+        Chord(host, host.Right, Key.N);
+        AssertLanded(host, window, DiffSide.Left, 7, TwoOnTheLeft, "\"Two\" — in the baseline; Drop removes it.", "a second press");
+
+        // Three comes up to where Two was, and the caret is at its heading, though nobody has pointed at it: the next press
+        // shows it rather than passing it over for Four.
+        Click(window.DropButton);
+        Assert.Equal("Dropped \"Two\" from the baseline.", window.OutcomeText.Text);
+        await host.AwaitBuildAsync(host.View.ReDiffNow);
+        Assert.Equal((7, 1), (host.Left.TextArea.Caret.Line, host.Left.TextArea.Caret.Column));
+        Chord(host, host.Left, Key.N);
+        AssertLanded(host, window, DiffSide.Left, 7, TwoOnTheLeft, "\"Three\" — in the baseline; Drop removes it.", "Ctrl+N after the drop of Two");
+
+        // And back: with Four gone, the baseline's last, the caret is on the blank line that ends Three.
+        Chord(host, host.Left, Key.N);
+        AssertLanded(host, window, DiffSide.Left, 11, new LineRange(10, 3), "\"Four\" — in the baseline; Drop removes it.", "Ctrl+N from Three");
+        Click(window.DropButton);
+        Assert.Equal("Dropped \"Four\" from the baseline.", window.OutcomeText.Text);
+        Assert.Equal(10, host.Left.TextArea.Caret.Line);
+        Chord(host, host.Left, Key.P);
+        AssertLanded(host, window, DiffSide.Left, 7, TwoOnTheLeft, "\"Three\" — in the baseline; Drop removes it.", "Ctrl+P after the drop of Four");
+
+        TestLogSink.AssertNoWarnings(LogArea.Binding);
+    }
+
+    [AvaloniaFact]
+    public async Task Where_a_dropped_section_was_is_counted_from_until_a_caret_moves_or_another_candidate_is_shown()
+    {
+        TestLogSink.Instance.Clear();
+        using FixtureTree tree = new();
+        ReviewWindow window = new();
+        using ReviewHost host = new(window);
+        await host.AwaitBuildAsync(() => window.Review(
+            QueueOf(tree, ThreeInARow, OneAlone, OneAlone.Replace("reworded", "again", StringComparison.Ordinal))));
+
+        // To Two by a click and not by the walk, which would move the right's caret off the first line: showing the next
+        // candidate puts it back there, and that move would let the place go by itself.
+        host.ClickText(host.Left, 7);
+        Click(window.DropButton);
+        Assert.Equal("Dropped \"Two\" from the baseline.", window.OutcomeText.Text);
+
+        // The caret put into Four by hand: back from there is Three, where back from the drop is One.
+        ReviewHost.PutCaret(host.Left, 13);
+        Assert.Equal("\"Four\" — in the baseline; Drop removes it.", window.OutcomeText.Text);
+        Chord(host, host.Left, Key.P);
+        AssertLanded(host, window, DiffSide.Left, 7, TwoOnTheLeft, "\"Three\" — in the baseline; Drop removes it.", "Ctrl+P from a caret put by hand");
+
+        // And another candidate is walked from its top, though a drop came just before it.
+        Click(window.DropButton);
+        Assert.Equal("Dropped \"Three\" from the baseline.", window.OutcomeText.Text);
+        Assert.Equal((1, 1), (host.Right.TextArea.Caret.Line, host.Right.TextArea.Caret.Column));
+        await host.AwaitBuildAsync(() => host.Press(host.Left, Key.F8, RawInputModifiers.None, PhysicalKey.F8));
+        Chord(host, host.Left, Key.N);
+        AssertLanded(host, window, DiffSide.Right, 3, OneOnTheRight, "\"One\" — not decided yet.", "the first press on the next candidate");
+
+        TestLogSink.AssertNoWarnings(LogArea.Binding);
+    }
+
+    [AvaloniaFact]
+    public async Task A_press_counts_from_a_caret_put_by_hand_though_no_press_has_landed_yet()
+    {
+        TestLogSink.Instance.Clear();
+        using FixtureTree tree = new();
+        ReviewWindow window = new();
+        using ReviewHost host = new(window);
+        await host.AwaitBuildAsync(() => window.Review(QueueOf(tree, Seed, Candidate)));
+
+        // A click in Three, which the two hold alike: on to Four, with One and Two behind the caret.
+        host.ClickText(host.Right, 9);
+        Chord(host, host.Right, Key.N);
+        AssertLanded(host, window, DiffSide.Right, 15, FourOnTheRight, "\"Four\" — not decided yet.", "a first press after a click in Three");
 
         TestLogSink.AssertNoWarnings(LogArea.Binding);
     }
@@ -502,6 +627,32 @@ public sealed class SectionWalkTests
     }
 
     [AvaloniaFact]
+    public async Task A_press_that_comes_round_to_where_it_started_names_and_marks_its_section_again()
+    {
+        TestLogSink.Instance.Clear();
+        using FixtureTree tree = new();
+        ReviewWindow window = new();
+        using ReviewHost host = new(window);
+
+        // One alone differs, so a second press comes round to it, with the keyboard in its pane already and the caret at
+        // its heading: neither moves, and the landing itself has to name it.
+        string candidate = Seed.Replace("Alpha.", "Alpha, reworded.", StringComparison.Ordinal);
+        await host.AwaitBuildAsync(() => window.Review(QueueOf(tree, Seed, candidate)));
+        Click(window.NextSectionButton);
+        AssertLanded(host, window, DiffSide.Right, 3, OneOnTheRight, "\"One\" — not decided yet.", "the first press");
+        Click(window.LeaveButton);
+        Assert.Equal("Left \"One\" from \"machine 1\" out of the baseline.", window.OutcomeText.Text);
+
+        Click(window.NextSectionButton);
+        AssertLanded(
+            host, window, DiffSide.Right, 3, OneOnTheRight,
+            "\"One\" — already left, from \"machine 1\". Came round to the first section that differs.",
+            "a press that came round to where it started");
+
+        TestLogSink.AssertNoWarnings(LogArea.Binding);
+    }
+
+    [AvaloniaFact]
     public async Task The_first_press_on_a_candidate_counts_from_the_top_with_the_keyboard_in_a_pane()
     {
         TestLogSink.Instance.Clear();
@@ -525,6 +676,55 @@ public sealed class SectionWalkTests
         await host.AwaitBuildAsync(() => host.Press(host.Right, Key.F8, RawInputModifiers.None, PhysicalKey.F8));
         Chord(host, host.Right, Key.N);
         AssertLanded(host, window, DiffSide.Right, 1, new LineRange(0, 1), "the title — not decided yet.", "the first press on the next candidate");
+
+        TestLogSink.AssertNoWarnings(LogArea.Binding);
+    }
+
+    [AvaloniaFact]
+    public async Task The_first_press_on_a_candidate_whose_first_line_is_padded_counts_from_the_top()
+    {
+        TestLogSink.Instance.Clear();
+        using FixtureTree tree = new();
+        ReviewWindow window = new();
+        using ReviewHost host = new(window);
+
+        // The title's own rule differs, so the title is walked; and the second machine has no line above its title, so its
+        // first line carries the seed's two as padding, which the pane settles its caret over once the build lands.
+        const string seed = "Read this first.\n\n# Rules\n\nAs kept by hand.\n\n## One\n\nAlpha.\n";
+        string first = seed.Replace("Alpha.", "Alpha, reworded.", StringComparison.Ordinal);
+        const string second = "# Rules\n\nAs kept by machine 2.\n\n## One\n\nAlpha, again.\n";
+        await host.AwaitBuildAsync(() => window.Review(QueueOf(tree, seed, first, second)));
+
+        await host.AwaitBuildOverALayoutAsync(() => host.Press(host.Right, Key.F8, RawInputModifiers.None, PhysicalKey.F8));
+        Assert.Equal(2, host.View.Document!.Pane(DiffSide.Right).Lines[0].Row);
+        Chord(host, host.Right, Key.N);
+        AssertLanded(host, window, DiffSide.Right, 1, new LineRange(0, 3), "the title — not decided yet.", "the first press on a candidate whose first line is padded");
+
+        TestLogSink.AssertNoWarnings(LogArea.Binding);
+    }
+
+    [AvaloniaFact]
+    public async Task The_reviews_first_press_counts_from_the_top_though_its_first_candidates_first_line_is_padded()
+    {
+        TestLogSink.Instance.Clear();
+        using FixtureTree tree = new();
+        ReviewWindow window = new();
+        using ReviewHost host = new(window);
+
+        // The same padding on the candidate the review opens with, in a pane that has the keyboard already: the caret the
+        // pane settles over it is one the window has seen no move of, and nobody has made one.
+        const string seed = "Read this first.\n\n# Rules\n\nAs kept by hand.\n\n## One\n\nAlpha.\n";
+        const string candidate = "# Rules\n\nAs kept by machine 1.\n\n## One\n\nAlpha, reworded.\n";
+        host.Right.TextArea.Focus();
+        ReviewHost.Layout();
+        int moves = 0;
+        host.Right.TextArea.Caret.PositionChanged += (_, _) => moves++;
+        await host.AwaitBuildOverALayoutAsync(() => window.Review(QueueOf(tree, seed, candidate)));
+        Assert.Equal(2, host.View.Document!.Pane(DiffSide.Right).Lines[0].Row);
+        Assert.True(moves > 0, "premise: the pane raised a move as it settled its caret over the padding");
+        Assert.Equal((1, 1), (host.Right.TextArea.Caret.Line, host.Right.TextArea.Caret.Column));
+        Chord(host, host.Right, Key.N);
+        AssertLanded(host, window, DiffSide.Right, 1, new LineRange(0, 3), "the title — not decided yet.", "the review's first press, on a candidate whose first line is padded");
 
         TestLogSink.AssertNoWarnings(LogArea.Binding);
     }

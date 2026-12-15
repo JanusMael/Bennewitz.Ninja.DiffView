@@ -5128,6 +5128,11 @@ replaces whatever the move said, and the move leaves the section it landed in re
 drop's outcome standing while the caret stays there. A flag to silence that move was written and taken out: it
 changed nothing a person sees but the remembering, and for the worse.
 
+**Superseded 2026-12-15 — what is remembered, and a drop's outcome.** The window holds one section, the one it marks,
+in place of what each pane last said, and a pane that takes the keyboard names the section at its caret as a move of
+that caret does. A drop leaves none named, so its outcome stands until a caret moves or a pane takes the keyboard, and
+the window then says the section there: *A verb acts on the section the window marks, and on no other*.
+
 **The band is the status strip's active pair.** `DiffView.StatusActiveBackgroundBrush` behind
 `DiffView.StatusActiveForegroundBrush`, a pair whose contrast the tokens already hold, with a
 `DiffView.FocusAccentBrush` bar beside it, so the line reads apart from the position line above it; and it hides while
@@ -5755,6 +5760,13 @@ follow a landing exactly once either way. A caret that moves takes a selection w
 and then the caret leaves none. So `ClearSelection` matters only to a landing where the caret is already in place,
 which is the case its test builds.
 
+**Corrected 2026-12-15 — not every move AvaloniaEdit raises is one, and a landing names its section itself.** `Move`
+forgets the move its own showing made, and the diff that lands after it makes another: the pane that has the keyboard
+settles its caret over the padding its line has just been given. The walk then counted from there and passed over the
+candidate's first section that differs. A caret still at its line and column has not moved now. And `Land` names the
+section it went to in every case, in place of running the move's handler where the caret did not move: *A verb acts on
+the section the window marks, and on no other*.
+
 **What comes to the top is the heading's text.** `TextEditor.ScrollTo` with `VisualYPosition.TextTop` puts the top
 of a line's text at the top of the view, below any padding the other pane's lines put above it: the row's top plus
 half the slack between a row and its text, 1.2 px at the bundled font. The tests hold the property and not the pixel,
@@ -5896,6 +5908,10 @@ a body. A save the file system refused, or one with no dialog to ask in, is a fa
 **A press that did nothing is written.** A verb with its pane's caret in no section writes `outcome=noSection`, and a
 move at either end of the queue `outcome=atEnd`: a reader looking for what went wrong needs exactly those, and no line
 reads the same as a press that never came.
+
+**Superseded 2026-12-15 — a verb that finds no mark in its pane.** It writes `outcome=notMarked`, with what is marked
+and in which pane, and `outcome=noSection` only where nothing is marked and its own caret is in no section: *A verb
+acts on the section the window marks, and on no other*.
 
 **What is a copy, and what is not.** `ReviewLogging` is the demo's `DemoLogging` and `LogPaths` again, the library's
 interaction lines raised to `Information` and the directory each platform keeps logs in, and `App`'s two last-chance
@@ -6336,7 +6352,8 @@ reading it. With the handler switched off the 43 tests of five presenter classes
 **So the handler reads the column and sets nothing.** The read is what is left to keep, and it earns its place. With
 no read there, a caret an edit leaves on a padded line stays at column 0 until something else asks, which in a focused
 pane is AvaloniaEdit showing the caret, a dispatcher job later: the column moves then, and `Caret.PositionChanged` is
-raised for a move nobody made. A host that follows the carets, as the review window does, takes it for the reader's.
+raised for a move nobody made. A host that follows the carets takes it for the reader's, as the review window did until
+open item 52.
 
 **Dismissed**: deleting the handler, which leaves that late move. And asking the built line for its padding in place of
 the model, which ends the loop and keeps a second writer of the caret for a case AvaloniaEdit already settles.
@@ -6382,3 +6399,77 @@ come before one, which is the same read made in three places and right only whil
 
 `CaretColumnTests` holds the frame, the box selection's corner and the box selection begun where another was cleared,
 and `Mutations/caret-column.json` puts each of them back.
+
+## A verb acts on the section the window marks, and on no other
+
+Open item 52, Brian's choice of 2026-12-14: Take, Leave and Defer act while the line under the panes names the
+candidate's section and Drop while it names the baseline's, and otherwise the verb does nothing and says which pane to
+put the caret in. Until then each verb read its own pane's caret wherever the operator was working, so a drop pressed
+after a take went to the section under a left caret nothing had moved.
+
+**"Names" is read as "marks".** The line also says what a command did, a save's warning or the end of the queue among
+them, and a verb must not stop acting because of what the line says. So the window holds one section and the pane it is
+in: it marks that one, the line says it as the window comes to name it, and the verbs act on it. It is the section at
+the caret that moved last, or at the caret of the pane that took the keyboard since.
+
+| After | The window names |
+|---|---|
+| A caret's move, typing included | The section that caret is in, or none |
+| A pane's taking the keyboard, by F6 or a click where its caret already was | The section at that pane's caret, or none |
+| A take | The candidate's section it took, though its edit may move the left's caret |
+| A leave, a deferral, and a verb that was refused or did nothing | What it named before |
+| A drop | None: the edit leaves the left's caret in the section beside the one removed, and a second press would remove that one |
+| A move to another candidate | None, until a caret moves or a pane takes the keyboard |
+
+**A caret still at its line and column has not moved, whatever it raised.** AvaloniaEdit raises
+`Caret.PositionChanged` for any position unequal to the last one, and the visual column counts. Once a landing model
+pads the line of the caret in the pane that has the keyboard, AvaloniaEdit settles that caret over the padding and
+raises the event for a move nobody made. Measured with F8 pressed in the right pane onto a candidate whose first line
+is padded: the window marked a section nobody had pointed at, and the section walk took the caret for one to count
+from, so the first press of *Next section* went past the first section that differs. The walk's half had been there
+since plan 00038. `ReviewWindow.FollowCaret` compares the caret's `Location` with where it last saw it; `Position` would
+work the visual column out as it is read, and may raise a move itself.
+
+**And the text can change under a caret that stays.** Delete takes what follows the caret and leaves the caret where it
+is, so the comparison passes over what it raises, and a heading edited that way would go on being named as it had read.
+While the window names a section of the baseline, `ReviewWindow.OnLeftTextChanged` names it again from the text as it is
+now, and only where the caret stayed: an edit that moves the caret raises that move as it ends, after `TextChanged`, and
+`FollowCaret` reads it. Counted over a typed letter, Enter, Backspace, Delete, an undo and an arrow, each key parses
+the baseline once, as it did before. One parse takes 2.5 ms over 25,000 characters and 13 ms over 174,000, medians on
+the Windows box.
+
+**After a drop the section walk goes on from where the section was.** A press of *Next section* counts from the section
+its caret is in and goes past it, and a drop's edit leaves the caret in the section beside the one it removed. That one
+stood marked until this item. A drop leaves nothing marked now, so a press counted from the caret would go past a
+section nobody had been shown: of sections in a row that only the baseline has, dropped as they come, every other one.
+The window keeps the place the drop left, as a line of each pane (`WalkPlace`), and a press counts from it until a caret
+moves, a pane takes the keyboard or another candidate is shown. A line of each pane, and not the caret's own section
+counted in: the re-diff lines the rows up afresh, and a section only the candidate has, which stood beside the dropped
+one, can come to stand above the baseline's next, where a press that began at the baseline's would pass it over.
+
+**What a verb that does nothing says**: *Nothing to drop: "One" is marked in the right pane. Put the caret in the left
+pane, in the section to drop.* With nothing marked it says that in place of the first part, and where nothing is marked
+and its own pane's caret is above the first heading, it says that, as it always has. The log writes the first two as
+`outcome=notMarked`, with the heading path marked and its pane, `none` where nothing is, since the title's path is
+empty too; and the last as `outcome=noSection`.
+
+**Two things it does not do.** Straight after F8 pressed in a pane nothing is marked, and that pane has the keyboard
+already, so there only a move of its caret marks a section. A click exactly where the caret is makes none, and nor does
+a key that leaves it where it is: an arrow, Home or Page Up with nowhere to go, or Delete, which takes the text after a
+caret that stays. A verb then asks for the caret in a pane it is in. Any click or key that does move the caret marks a
+section, and so does a press of the section walk. And a block copied into the baseline with the view's own arrows, which
+open item 51 has, can move the left's caret when it lands above it; the window names the section there, its mark shows
+it, and the verbs follow the mark.
+
+**Plan drift.** Plan 00035's decision 9 marks the section in the pane whose caret moved last, and plan 00038's decision
+2 gives as its reason that each verb reads its own pane's caret. The mark follows the keyboard as well now, and the
+verbs read the mark. And plan 00038's decision 4 has a press count from a caret or from the top, where after a drop it
+counts from the place the drop left.
+
+**Dismissed**: item 52's other way out, the line naming *Drop*'s section whichever caret moved last, which Brian passed
+over; keeping the baseline's last parse by its text's version, to spare an edit a second one, a copy of the text's state
+to keep right where the caret's place already answers; and leaving the section beside a dropped one named, which is how
+the window stood and what makes a second press of *Drop* take it.
+
+`NamedSectionTests` holds the rule, and `Mutations/named-section.json` takes it away one part at a time, the defect
+itself among them. `SectionWalkTests` holds the walk after a drop, with its edits in `Mutations/section-walk.json`.

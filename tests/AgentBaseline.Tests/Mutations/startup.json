@@ -4,16 +4,15 @@
   // the line under the panes that says what the durable store knows about the section at the right
   // pane's caret — and, since 2026-11-10, names the baseline's section at the left one, whichever moved
   // last, in a band of its own, and since plan 00035 shades that section in its pane. Every test in the two
-  // files is held to it: a full run fails while any is killed by none.
+  // files is held to it: a full run fails while any is killed by none. What the verbs do with the section the
+  // window names is named-section.json's, beside this one.
   //
   //   dotnet run scripts/mutate-behaviour.cs -- --set tests/AgentBaseline.Tests/Mutations/startup.json
   //
-  // Three places are left out, each for a stated reason. The caret handler's null guard is the
-  // compiler's: without it the build refuses CS8602 under warnings as errors, so a mutation there is
-  // killed by the build rather than by a test. Its early return before a review exists cannot be removed
-  // and still compile, the review being the pattern's own variable. And App — the platform lifetime
-  // App.Run starts — is what no headless test can reach; a by-hand run judges it, and Program.Run takes
-  // the review as a parameter so everything before that call is held here.
+  // Two places are left out, each for a stated reason. The guards that answer before there is a pane or a
+  // review to read cannot be removed and still compile, each binding the variable the rest of its method
+  // reads. And App — the platform lifetime App.Run starts — is what no headless test can reach; a by-hand
+  // run judges it, and Program.Run takes the review as a parameter so everything before that call is held here.
   "project": "tests/AgentBaseline.Tests/AgentBaseline.Tests.csproj",
   "tests": [
     "tests/AgentBaseline.Tests/StartupTests.cs",
@@ -380,7 +379,7 @@
     {
       "name": "the line is said again as the caret moves within its section",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "        if (ReferenceEquals(section, sectionSpoken))\n        {\n            return;\n        }\n\n",
+      "old": "        if (before is { } last\n            && last.Side == side\n            && last.Section.FirstLine == section.FirstLine\n            && string.Equals(last.Section.HeadingPath, section.HeadingPath, StringComparison.Ordinal))\n        {\n            return;\n        }\n\n",
       "new": "",
       "killer": "A_verbs_outcome_stays_while_the_caret_moves_within_its_section_and_goes_when_it_leaves",
       "because": "a verb's outcome stays until the operator moves on, or the line could never say what a click did"
@@ -388,15 +387,23 @@
     {
       "name": "a caret in no section leaves the last section remembered",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "        sectionSpoken = section;\n        if (section is not null)\n        {\n",
-      "new": "        if (section is not null)\n        {\n            sectionSpoken = section;\n",
+      "old": "named = section is null ? null : (side, section);",
+      "new": "named = section is null ? named : (side, section);",
       "killer": "A_caret_in_no_section_says_nothing_and_the_section_it_returns_to_is_said_again"
     },
     {
-      "name": "a move leaves the line remembering what it last said",
+      "name": "a caret into no section takes a verb's outcome with it",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "            sectionSpoken = null;\n            leftSectionSaid = null;",
-      "new": "            leftSectionSaid = null;",
+      "old": "            if (lineNames)\n            {\n                Say(string.Empty);\n            }\n",
+      "new": "            Say(string.Empty);\n",
+      "killer": "A_caret_in_no_section_says_nothing_and_the_section_it_returns_to_is_said_again",
+      "because": "only a line naming the section left goes with it: what a verb did is still true"
+    },
+    {
+      "name": "a move leaves the section it left named",
+      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
+      "old": "            NameNothing();\n            ShowPosition();",
+      "new": "            ShowPosition();",
       "killer": "Coming_back_to_a_candidate_says_the_section_the_caret_enters_there_again"
     },
     {
@@ -421,31 +428,19 @@
       "killer": "Whichever_pane_s_caret_moved_last_is_the_one_the_line_names"
     },
     {
-      "name": "the right stays silent in its section once the left has spoken",
+      "name": "two sections under one heading path are one",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "Drop removes it.\");\n            sectionSpoken = null;",
-      "new": "Drop removes it.\");",
-      "killer": "Whichever_pane_s_caret_moved_last_is_the_one_the_line_names"
-    },
-    {
-      "name": "the left stays silent in its section once the right has spoken",
-      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "Spoken}.\");\n            leftSectionSaid = null;",
-      "new": "Spoken}.\");",
-      "killer": "Whichever_pane_s_caret_moved_last_is_the_one_the_line_names"
-    },
-    {
-      "name": "the left forgets the section it last said",
-      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "        leftSectionSaid = path;\n",
+      "old": "            && last.Section.FirstLine == section.FirstLine\n",
       "new": "",
-      "killer": "A_drops_outcome_stands_while_the_left_caret_moves_within_the_section_the_drop_left_it_in"
+      "killer": "A_refused_drops_outcome_stands_while_the_left_caret_moves_within_its_section_and_goes_as_it_enters_another",
+      "says": "in the baseline; Drop removes it.",
+      "because": "the second One is the one the refusal sends the operator to, and the line then goes on saying the refusal"
     },
     {
-      "name": "a move leaves the left remembering what it last said",
+      "name": "naming nothing clears the marks and forgets no section",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "            leftSectionSaid = null;\n            ShowPosition();",
-      "new": "            ShowPosition();",
+      "old": "        named = null;\n        View.LeftEmphasis = null;",
+      "new": "        View.LeftEmphasis = null;",
       "killer": "After_a_move_the_left_caret_names_its_section_again"
     },
     {
@@ -465,8 +460,8 @@
     {
       "name": "the right caret marks nothing",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "        Mark(DiffSide.Right, section);\n",
-      "new": "",
+      "old": "View.RightEmphasis = side == DiffSide.Right ? range : null;",
+      "new": "View.RightEmphasis = null;",
       "killer": "The_mark_follows_the_caret_that_moved_last_and_leaves_the_other_pane_unmarked",
       "says": "after the right caret went into One"
     },
@@ -505,16 +500,16 @@
     {
       "name": "a move to another candidate leaves the marks where they were",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "            View.LeftEmphasis = null;\n            View.RightEmphasis = null;\n            sectionSpoken = null;",
-      "new": "            sectionSpoken = null;",
+      "old": "        named = null;\n        View.LeftEmphasis = null;\n        View.RightEmphasis = null;",
+      "new": "        named = null;",
       "killer": "A_move_to_another_candidate_clears_the_mark_on_either_side",
       "says": "after a move to the next candidate"
     },
     {
-      "name": "the left mark is read again only when the caret's heading path changes",
+      "name": "the mark is read again only when the caret's heading path changes",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "        Mark(DiffSide.Left, section);\n        string? path = section?.HeadingPath;\n        if (string.Equals(path, leftSectionSaid, StringComparison.Ordinal))\n        {\n            return;\n        }\n\n        leftSectionSaid = path;\n",
-      "new": "        string? path = section?.HeadingPath;\n        if (string.Equals(path, leftSectionSaid, StringComparison.Ordinal))\n        {\n            return;\n        }\n\n        Mark(DiffSide.Left, section);\n        leftSectionSaid = path;\n",
+      "old": "        NameSection(side, section);\n",
+      "new": "        if (named?.Section.HeadingPath != section?.HeadingPath)\n        {\n            NameSection(side, section);\n        }\n",
       "killer": "Typing_that_moves_a_sections_end_under_its_heading_moves_the_mark_with_it",
       "says": "after a rule was typed under One's"
     },

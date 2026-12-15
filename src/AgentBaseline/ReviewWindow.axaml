@@ -6,10 +6,10 @@
         Title="Agent baseline"
         Width="1280" Height="800">
   <DockPanel>
-    <!-- The review's commands. Each verb acts on the section at its own pane's caret: take, leave and
-         defer read the candidate on the right, drop reads the accumulator on the left. The section buttons
-         between the candidates' and the verbs walk the sections that differ, each in the pane that has it
-         (plan 00038). -->
+    <!-- The review's commands. Each verb acts on the section the window marks: take, leave and defer while
+         that is the candidate's, in the right pane, and drop while it is the accumulator's, in the left.
+         The section buttons between the candidates' and the verbs walk the sections that differ, each in
+         the pane that has it (plan 00038). -->
     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="8,4">
       <Button x:Name="PreviousButton" Content="Previous candidate"
               AutomationProperties.AutomationId="PreviousCandidate"
@@ -29,20 +29,20 @@
               ToolTip.Tip="Go to the next section that differs from the baseline, in the pane that has it, and put the keyboard there (Ctrl+N)." />
       <Button x:Name="TakeButton" Content="Take"
               AutomationProperties.AutomationId="Take"
-              AutomationProperties.Name="Take the section at the right pane's caret into the baseline"
-              ToolTip.Tip="Take the section at the right pane's caret into the baseline: it replaces the baseline's section under the same heading, or is added where the candidate has it. Kept with the save, so later runs know." />
+              AutomationProperties.Name="Take the section marked in the right pane into the baseline"
+              ToolTip.Tip="Take the section marked in the right pane into the baseline: it replaces the baseline's section under the same heading, or is added where the candidate has it. Kept with the save, so later runs know." />
       <Button x:Name="LeaveButton" Content="Leave"
               AutomationProperties.AutomationId="Leave"
-              AutomationProperties.Name="Leave the section at the right pane's caret out of the baseline"
-              ToolTip.Tip="Leave the section at the right pane's caret out of the baseline. The baseline is not touched, and the choice is kept with the save, so this version is not offered again." />
+              AutomationProperties.Name="Leave the section marked in the right pane out of the baseline"
+              ToolTip.Tip="Leave the section marked in the right pane out of the baseline. The baseline is not touched, and the choice is kept with the save, so this version is not offered again." />
       <Button x:Name="DeferButton" Content="Defer"
               AutomationProperties.AutomationId="Defer"
-              AutomationProperties.Name="Put the section at the right pane's caret off for this session"
-              ToolTip.Tip="Put the section at the right pane's caret off for this session. Nothing is decided or kept, so a later run offers it again." />
+              AutomationProperties.Name="Put the section marked in the right pane off for this session"
+              ToolTip.Tip="Put the section marked in the right pane off for this session. Nothing is decided or kept, so a later run offers it again." />
       <Button x:Name="DropButton" Content="Drop"
               AutomationProperties.AutomationId="Drop"
-              AutomationProperties.Name="Drop the section at the left pane's caret from the baseline"
-              ToolTip.Tip="Drop the section at the left pane's caret from the baseline, the one choice that removes something the machines had. Kept with the save." />
+              AutomationProperties.Name="Drop the section marked in the left pane from the baseline"
+              ToolTip.Tip="Drop the section marked in the left pane from the baseline, the one choice that removes something the machines had. Kept with the save." />
       <Button x:Name="SaveButton" Content="Save baseline…"
               AutomationProperties.AutomationId="SaveBaseline"
               AutomationProperties.Name="Write the baseline and its provenance to a new file"
@@ -58,7 +58,7 @@
 
     <StackPanel DockPanel.Dock="Bottom" Margin="8,4" Spacing="4">
       <TextBlock x:Name="PositionText" AutomationProperties.AutomationId="Position" />
-      <!-- The section under the caret of whichever pane moved last, or what a verb just did: in a band of its
+      <!-- The section the window marks, at the caret that moved last, or what a verb just did: in a band of its
            own, so it reads apart from the position line above it, and hidden while it has nothing to say. The
            colours are the status strip's active pair, whose contrast DiffView's tokens already hold. -->
       <Border x:Name="OutcomeBand"

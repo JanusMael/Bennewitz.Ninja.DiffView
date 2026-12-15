@@ -45,8 +45,8 @@ All notable changes to DiffView are recorded here. The format follows
 - **`AgentBaseline`, plan 00034's consolidation tool** — `src/AgentBaseline`, not a package. `agent-baseline
   --manifest <file>` or `--list <file>`, with `--seed <label>` and `--decisions <file>`, reviews many machines'
   `CLAUDE.md` or `AGENTS.md` against one seed: the seed on the left as an accumulator edited by hand, each other
-  candidate on the right in turn by F8 and Shift+F8, and take, leave, drop and defer acting on the section at a
-  pane's caret. A take or a drop edits the accumulator where its own parse puts the section and is refused if it
+  candidate on the right in turn by F8 and Shift+F8, and take, leave, drop and defer acting on the section the
+  window marks. A take or a drop edits the accumulator where its own parse puts the section and is refused if it
   would change anything else, so a reordered candidate cannot write one rule over another. The corpus is read
   from a manifest or a path list, normalised — a document nested in a list item unwrapped, line endings LF, the
   raw bytes kept — and pruned as it is walked: build and tool output never descended, copies of our own
@@ -132,8 +132,8 @@ All notable changes to DiffView are recorded here. The format follows
   one.** Each says what it acts on and whether the choice is kept for later runs. `TooltipCoverageTests` reads the
   markup under `src` and fails on any button, toggle, box or picker without a tooltip.
 - **The review window names the section under whichever caret moved last**, the baseline's at the left one being
-  the section Drop acts on, in a band of its own that hides while it has nothing to say. A take's or a drop's
-  outcome stands while the caret stays in the section its edit left it in.
+  the section Drop acts on, in a band of its own that hides while it has nothing to say. A verb's outcome stands
+  while the caret stays in its section, and a drop's until a caret moves or a pane takes the keyboard.
 - **`conventions` is a required check.** The family's repository-conventions check ran on every pull request without
   being able to block one. `.github/repository.json` lists it beside the five checks `main` already required, and
   `repo-conventions apply` writes the list to the ruleset.
@@ -828,6 +828,20 @@ All notable changes to DiffView are recorded here. The format follows
   back out of the `.nupkg`.
 
 ### Fixed
+
+- **A verb of the review window acts on the section the window marks, and on no other.** Each read its own pane's
+  caret, so a *Drop* pressed after a take went to the section under a left caret nothing had moved, while the mark
+  and the line stood on the section just taken. Take, Leave and Defer act while the mark is in the right pane, and
+  Drop while it is in the left; otherwise the verb does nothing and says what is marked and which pane to put the
+  caret in. A pane that takes the keyboard marks the section at its caret, and a drop leaves nothing marked, so a
+  second press cannot remove the section beside the first; *Next section* and *Previous section* go on from where the
+  dropped one was, to that section and not past it. The log writes a press that found no mark in its pane as
+  `outcome=notMarked`.
+
+- **The first *Next section* on a candidate whose first line is padded no longer passes over a section.** With the
+  keyboard in the right pane, the diff landing there moved that pane's caret past the padding of its line, and the
+  window took that for a caret somebody had moved: the press counted from inside the candidate's first section and
+  went on past it. A caret has moved now only once its line or its column is another.
 
 - **An edit above the caret no longer kills the process.** A pane set the caret's column past the padding of a line
   the model pads. Between an edit and its re-diff, a line the edit had moved to such a number is still drawn without
