@@ -445,6 +445,16 @@ no dates, no counts.
   number down.** `Judge` compares with `!=`, so a stale count is wrong in both directions at once —
   every clean run reports a false abort, and the one-test-short run the flag exists to catch passes.
   With `--check`, discovery reads the build that is here now, so judge a log from the build that made it.
+- ⛔ **A run on a CI runner is coloured, and no run an agent makes is.** With `GITHUB_ACTIONS` or `TF_BUILD` set to
+  `true`, `dotnet test` writes colour codes into a pipe as well as onto a screen, starting each line it colours with
+  one and the line after with the reset; under `--no-ansi`, and wherever it finds an AI agent's variables,
+  `CLAUDECODE` among them, it writes plain text. So a reading anchored at a line's start passes on every desk and
+  fails on every runner, as `mutate-behaviour`'s did until `Judge.Plain` took the escapes out before every reading
+  (`MutateBehaviourTests.A_run_a_CI_runner_coloured_is_read_as_the_same_run_without_its_colour`). To see a runner's
+  output here, clear `CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT` and `AI_AGENT`, set `GITHUB_ACTIONS` and `CI` to `true`,
+  and capture the process's own output: PowerShell's `*>` takes the escapes out itself. ⚠ `mutate-gates`'
+  `TrippedGuards` and `catch-crash`'s `Count` still read from a line's start, which CI never asks of either: open
+  item 55.
 - **A gesture that can run away is driven under `ScrollTripwire`**, so a regression fails its test rather
   than overflowing the stack and aborting the host. It listens through AvaloniaEdit's weak event manager,
   whose one subscription to a view is made in `TextArea`'s constructor, ahead of the selection handler's:

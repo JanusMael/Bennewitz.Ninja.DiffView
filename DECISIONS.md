@@ -6264,3 +6264,41 @@ and `EditsItsRunner` refuses it from the script itself. **Dismissed**: the test 
 every run of the harness's own set is filtered to, so that every mutation of that set would build the fixture; and the
 test in a class of its own held by a mutation of the harness's own set, whose baseline and green control, both filtered
 to `MutateBehaviourTests`, would never run it.
+
+## A run is read with its colour taken out
+
+Plan 00039's step 7. PR #64's first CI run failed one test on all four of the legs that run the suite,
+`RestoreAfterRevertTests.After_a_mutation_that_moved_a_pin_the_next_build_restores_against_the_pin_again`: the harness
+it runs read the fixture's two red mutations as `aborted` and its green control as `ok`, where every run on the Windows
+box had read all three as declared.
+
+**On a CI runner `dotnet test` colours what it writes, into a pipe as well.** The .NET SDK `10.0.405` picks the
+terminal of a Microsoft.Testing.Platform run from the environment (`MicrosoftTestingPlatformTestCommand`): plain text
+under `--no-ansi` or wherever it finds an AI agent's variables, and otherwise, with `GITHUB_ACTIONS` or `TF_BUILD` set
+to `true`, a terminal that writes colour codes whether its output is a screen or not. It starts each line it colours
+with one and the line after it with the reset, so a failed test's line reads `ESC[31mfailed` where a desk reads
+`failed`. `Judge` found a failed test only at a line's start, so on a runner it found none, and a red run with no test
+failed by name is a host that died. A green run read right, its summary found by a search an escape does not stop.
+
+**No run an agent makes could show it.** Claude Code sets `CLAUDECODE` and `CLAUDE_CODE_ENTRYPOINT`, which the SDK's
+`LLMEnvironmentDetectorForTelemetry` reads, so every `dotnet test` it starts writes plain text, CI's variables or not.
+The failure reproduced on the Windows box only with those two and `AI_AGENT` cleared, `GITHUB_ACTIONS` and `CI` set,
+and the process's output captured as it wrote it, since PowerShell's `*>` takes escapes out itself: both red mutations
+`aborted` and the green one `ok`, as on the runners.
+
+**A reader takes the escapes out before it reads.** `Judge.Plain` removes CSI and OSC sequences, the two kinds the
+SDK's terminals write, and `Judge.Read` and the check of a mutation's declared words read only what it leaves.
+`fixtures/mutations/ci-coloured.log` is one failing run of the restore fixture's tests as a runner writes it, and
+`ci-no-ansi.log` the same run under `--no-ansi`;
+`MutateBehaviourTests.A_run_a_CI_runner_coloured_is_read_as_the_same_run_without_its_colour` holds that the first
+carries escapes, then that both are read as the kill they record, and alike. The harness's own set holds the test with
+*a run is read with its colour left in*. With CI's variables set and the agent's cleared, `RestoreAfterRevertTests`
+passes on the Windows box, its own run's log carrying nine escapes.
+
+**Dismissed**: `--no-ansi` on every `dotnet test` the harness starts, in place of the reading or beside it. It mends
+the harness's own runs and no log captured elsewhere, `--judge`'s included, and a reader that holds only while its
+writer is configured one way breaks the next time one is not. And an escape allowed for before `failed` alone, which
+mends one pattern and leaves every other reading of a run one colour away from the same fault.
+
+**Two more readers are left as they were**, `mutate-gates`' `TrippedGuards` and `catch-crash`'s `Count`, each reading
+from a line's start. CI runs neither over a run, and open item 55 has them.

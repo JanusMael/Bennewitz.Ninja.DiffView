@@ -891,9 +891,10 @@ internal static partial class Judge
 
     public static Reading Read(string log)
     {
-        bool passed = log.Contains("Test run summary: Passed!", StringComparison.Ordinal);
+        string text = Plain(log);
+        bool passed = text.Contains("Test run summary: Passed!", StringComparison.Ordinal);
         string message = string.Empty;
-        foreach (string raw in log.Split('\n'))
+        foreach (string raw in text.Split('\n'))
         {
             string line = raw.Trim();
             if (line.StartsWith("Assert.", StringComparison.Ordinal))
@@ -904,7 +905,7 @@ internal static partial class Judge
         }
 
         List<int> lines = [];
-        foreach (Match m in TraceLine().Matches(log))
+        foreach (Match m in TraceLine().Matches(text))
         {
             int at = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
             if (!lines.Contains(at))
@@ -916,7 +917,7 @@ internal static partial class Judge
         lines.Sort();
 
         List<string> failed = [];
-        foreach (Match m in FailedTest().Matches(log))
+        foreach (Match m in FailedTest().Matches(text))
         {
             string name = m.Groups["name"].Value;
             if (!failed.Contains(name))
@@ -956,10 +957,26 @@ internal static partial class Judge
             return "wrong-killer";
         }
 
-        return declared.Says is { } says && !log.Contains(says, StringComparison.Ordinal)
+        return declared.Says is { } says && !Plain(log).Contains(says, StringComparison.Ordinal)
             ? "wrong-assertion"
             : Ok;
     }
+
+    /// <summary>
+    /// A run's text with every terminal control sequence taken out, which is the text every reading here is written
+    /// against. ⛔ <c>dotnet test</c> colours what it writes on a CI runner, <c>GITHUB_ACTIONS</c> or <c>TF_BUILD</c>
+    /// set to <c>true</c>, into a pipe as well as onto a screen, and writes plain text under <c>--no-ansi</c> or
+    /// wherever it finds an AI agent's variables: a failed test's line begins with an escape on a runner and nowhere
+    /// else, so CI read every kill as a host that died while every desk read it right.
+    /// </summary>
+    public static string Plain(string log) => Escape().Replace(log, string.Empty);
+
+    /// <summary>
+    /// A control sequence as the SDK's terminals write one: CSI, <c>ESC [</c> up to a final byte, for the colours,
+    /// the reset and the cursor; OSC, <c>ESC ]</c> up to a BEL or <c>ESC \</c>, for links and the progress spinner.
+    /// </summary>
+    [GeneratedRegex(@"\x1B(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1B]*(?:\x07|\x1B\\))")]
+    private static partial Regex Escape();
 
     /// <summary>A stack frame in a test file: the line its trace stopped on.</summary>
     [GeneratedRegex(@"Tests[\\/][^\s:]*\.cs:(\d+)")]

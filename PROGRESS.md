@@ -4,9 +4,10 @@
 
 **`main` carries everything through PR #63** — PR #63 merged on 2026-12-11 once all twelve of its checks had passed.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1120** here, `Passed!` in
-`en-US` and again in `de-DE`, by local runs over plan 00039's branch: plan 00037's 1118, and one test each in step 3's
-`BrushKeyTests` and `RestoreAfterRevertTests`, neither of them a frame.
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1121** here, `Passed!` in
+`en-US` and again in `de-DE`, by local runs over plan 00039's branch: plan 00037's 1118, one test each in step 3's
+`BrushKeyTests` and `RestoreAfterRevertTests`, and one in `MutateBehaviourTests` from step 7's repair, none of them a
+frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
@@ -1889,7 +1890,10 @@ wording.
     mutations as declared, 16 of them killed by the build, and tripped all 97 guards first; and every behaviour set
     the branch owes, 29 sets and 774 mutations, came out as declared, six of them once planted behind a suppression of
     `BNCQ1012`, which refuses their shapes at the build. `DECISIONS.md`, *CodeQuality moves to 2026.4.1211* and
-    *A run's restore after a pin it moved is held by a fixture of the harness's own*.
+    *A run's restore after a pin it moved is held by a fixture of the harness's own*. The test's first CI run, PR #64's,
+    went red on every leg that runs the suite, the harness there reading both of its kills as hosts that died, because
+    `dotnet test` colours what it writes on a runner: `DECISIONS.md`, *A run is read with its colour taken out*, and
+    item 55.
 
 43. ~~**Templates' release-target rule — Brian, 2026-11-16: decided at DiffView's next `repo-conventions` sync.**~~
     — **closed by plan 00039.**
@@ -2246,6 +2250,17 @@ wording.
     left §9 as it is, the two correcting the record of driving the demo on Linux rather than the family's
     conventions; they go to the change that next touches §9.
 
+55. **Two more readers of a run read it from a line's start — PR #64's first CI run, 2026-12-14.** On a CI runner
+    `dotnet test` colours what it writes into a pipe as well, starting each line it colours with an escape and the
+    line after with the reset, and `mutate-behaviour` read every kill there as a host that died until `Judge.Plain`
+    took the escapes out: `DECISIONS.md`, *A run is read with its colour taken out*. Two more readers anchor at a
+    line's start. `mutate-gates`' `TrippedGuards` opens a failure on a line beginning `failed ` and reads its frames
+    from the line's start, so a coloured run would trip no guard first, and a full run made on a runner would fail
+    every guard; and `catch-crash`'s `Count` reads each count of the summary from its line's start, so a coloured run
+    that passed would be judged to be missing its counts. CI runs neither over a run, `mutate-gates` only for
+    `--guards` and `--check` and `catch-crash` not at all, so neither has misread one. The repair is `Judge.Plain`'s,
+    with a coloured fixture for each reader: a change of its own, after plan 00039, waiting for Brian's word.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
@@ -2256,8 +2271,9 @@ same day, items 39, 26 and 40 landed as PRs #55, #56 and #57 on 2026-11-12, item
 closed with plan 00039, DiffView's `repo-conventions` sync, which Brian put after that merge on 2026-12-03; items 44,
 52 and 53 each follow it as a change of its own, Brian having settled 52 and 53 on 2026-12-14; item 45 waits for a
 plan of its own, his answer of 2026-12-13; items 51 and 52 came from plan 00037's pass through the tool, 51 left for
-later on 2026-12-03; item 53 came from PR #63's German leg, and item 54 from QuailTail's measurements of 2026-12-11,
-for the change that next touches `AGENTS.md` §9. **Every other open item was
+later on 2026-12-03; item 53 came from PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11,
+for the change that next touches `AGENTS.md` §9, and item 55 from PR #64's first CI run, a change of its own that waits
+for Brian's word. **Every other open item was
 scheduled by Brian on 2026-10-30**: item 24 conforms on its branch, `apply` and the new required check left to Brian, and item
 14 follows it; items 19, 20 and 21 are done together on `chore/the-small-items`, stacked on it, with item
 19's attended run at 200% made on 2026-11-06; and item 23's brief went to the Inspections repository. Item 25 came the

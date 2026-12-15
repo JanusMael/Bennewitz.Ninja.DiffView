@@ -29,6 +29,10 @@ public sealed class MutateBehaviourTests
     /// <summary>The one test <c>killed.log</c> records failing.</summary>
     private const string KilledTest = "A_revert_after_a_same_line_edit_leaves_each_fold_over_the_lines_it_covered";
 
+    /// <summary>The one test <c>ci-coloured.log</c> and <c>ci-no-ansi.log</c> record failing, and the words it failed in.</summary>
+    private static readonly string[] CapturedKill =
+        ["red", "--killer", "A_failure_here_says_which_version_the_build_compiled_against", "--says", "The build compiled against DiffPlex 1.9.0.0."];
+
     private static string Fixture(string name) =>
         RepoPaths.Source(Path.Combine("fixtures", "mutations", name));
 
@@ -121,6 +125,25 @@ public sealed class MutateBehaviourTests
 
         Assert.Equal(1, exitCode);
         Assert.Contains("wrong-assertion", output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_run_a_CI_runner_coloured_is_read_as_the_same_run_without_its_colour()
+    {
+        // ⛔ `dotnet test` colours what it writes on a CI runner, into a pipe as well, and never where it finds an AI
+        // agent's variables, so a failed test's line begins with an escape on a runner and nowhere else: CI read every
+        // kill as a host that died. Both logs are one failing run of the restore fixture, captured as a runner's
+        // `dotnet test` writes it, once coloured and once under --no-ansi.
+        Assert.True(
+            File.ReadAllText(Fixture("ci-coloured.log")).Contains('\u001b', StringComparison.Ordinal),
+            "ci-coloured.log holds no escape, so it no longer shows what a runner writes and this test reads nothing of it");
+
+        (int plainExit, string plain) = Run(["--judge", Fixture("ci-no-ansi.log"), .. CapturedKill]);
+        Assert.True(plainExit == 0, "the run without its colour is not the kill it records: " + plain);
+
+        (int exitCode, string output) = Run(["--judge", Fixture("ci-coloured.log"), .. CapturedKill]);
+        Assert.True(exitCode == 0, "the coloured run is not read as the kill it records: " + output);
+        Assert.Equal(plain, output);
     }
 
     [Fact]

@@ -829,6 +829,11 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Fixed
 
+- **`mutate-behaviour` reads a run a CI runner coloured.** On a runner `dotnet test` writes colour codes into a pipe
+  as well, starting each line it colours with one, so the harness found no failed test in a run there and read every
+  kill as a host that died: `RestoreAfterRevertTests` failed on every leg of plan 00039's pull request that way. It
+  now takes every escape out of a run before reading it.
+
 - **A drag over a padded line taller than its pane no longer kills the process.** A padded line's padding, the rows
   standing in for the other side's lines, counted as part of the caret, and AvaloniaEdit cannot bring a rectangle
   taller than the pane into view and stay there: shown from its top, its bottom overflows, and shown from its bottom,
