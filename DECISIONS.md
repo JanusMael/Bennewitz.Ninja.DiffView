@@ -6347,3 +6347,38 @@ in `TextArea`'s constructor, ahead of the pane's; so counting those requests run
 recursion, and a throw unwinds it. `CaretColumnTests` holds an edit, a block copied in the editor, a caret put on such
 a line and a faulted generator, each stopped by the tripwire when the set is put back, and that a caret's move onto a
 padded line is over when the edit returns, which fails when the read is taken out (`Mutations/caret-column.json`).
+
+## A frame never moves the caret
+
+Testing open item 52 on 2026-12-15 showed a second fault in a pane's caret. `DiffCaretRenderer` reported *Visual was
+invalidated during the render pass*, which switched the caret off and put the view in `Degraded` until the next model.
+
+**Drawing the caret read its visual column, and that read can move it.** AvaloniaEdit works the column out when it is
+asked for, against the line as it is built, and forgets it whenever the lines are built again. A caret at the start of
+a line is at column 0. Once a landing model has padded that line column 0 is the padding's, so the next read moves the
+caret to 1 and raises `Caret.PositionChanged`; the pane answers by asking for the caret to be drawn again, and Avalonia
+refuses to have anything invalidated while it renders.
+
+**Three things have to meet in one frame**: the pane has the keyboard, its caret is at the start of a line the landing
+model pads, and the caret is due to be drawn. The last is what makes it rare. The caret is on a layer of its own, which
+a landing model does not have drawn again, and otherwise AvaloniaEdit settles the column in a job it posts after the
+layout, before the caret is next drawn. Its blink has the layer drawn every half second, and a scroll does. Deleting
+whole lines is the ordinary way there, the caret being left at the start of the line after them, which is the line the
+re-diff pads. With the old read put back, two lines deleted in the editor degraded the view 4 times in 4 where the
+caret was drawn in the frame the re-diff landed in, and once in 4 where nothing asked for it; with the fix, in none
+of 8.
+
+**So a frame is given where the caret is, and not the caret.** `TextBands.ForCaret` takes a position and works its
+column out as AvaloniaEdit would, which on a padded line is the text's first. AvaloniaEdit still moves its caret, in its
+own job and outside the render pass. One caret is not placed by its location: a box selection can take it past the end
+of its line, where its location is still the line's end. `DiffCaretRenderer` keeps that column from the caret's last
+move, and lets it go when the box selection ends, since the caret is then back at its line's end without a move that
+says so and the next box selection would begin by drawing it where the last one left it.
+
+**Dismissed**: the location alone, which was the first draft and draws a box selection's caret at the end of its line;
+the column the box selection itself ends at, which says nothing of a caret past a line's end with no selection, as a
+host that turns `EnableVirtualSpace` on can have; and settling the column ahead of each frame, from the events that
+come before one, which is the same read made in three places and right only while their order holds.
+
+`CaretColumnTests` holds the frame, the box selection's corner and the box selection begun where another was cleared,
+and `Mutations/caret-column.json` puts each of them back.

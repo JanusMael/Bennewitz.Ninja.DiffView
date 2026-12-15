@@ -55,10 +55,18 @@ internal static class TextBands
         }
     }
 
-    /// <summary>The caret rectangle over its line's text band, or <c>null</c> when the caret line is not visible.</summary>
-    public static Rect? ForCaret(TextView textView, Caret caret, double width)
+    /// <summary>
+    /// The rectangle of a caret at <paramref name="position"/> over its line's text band, or <c>null</c> when that line
+    /// is not visible. A visual column the position does not give, -1, is worked out from its column.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ It takes a position and not the <see cref="Caret"/>, whose own visual column is not for a render pass to read:
+    /// reading it moves a caret the line has no stop for, and raises the event that says so. See
+    /// <see cref="DiffCaretRenderer"/>.
+    /// </remarks>
+    public static Rect? ForCaret(TextView textView, TextViewPosition position, bool allowVirtualSpace, double width)
     {
-        VisualLine? line = textView.GetVisualLine(caret.Line);
+        VisualLine? line = textView.GetVisualLine(position.Line);
         if (line is null)
         {
             return null;
@@ -66,7 +74,8 @@ internal static class TextBands
 
         TextLine textLine = line.TextLines[0];
         Vector scroll = textView.ScrollOffset;
-        double x = line.GetTextLineVisualXPosition(textLine, caret.Position.VisualColumn) - scroll.X;
+        int column = line.ValidateVisualColumn(position, allowVirtualSpace);
+        double x = line.GetTextLineVisualXPosition(textLine, column) - scroll.X;
         double top = line.GetTextLineVisualYPosition(textLine, VisualYPosition.TextTop) - scroll.Y;
         double bottom = line.GetTextLineVisualYPosition(textLine, VisualYPosition.TextBottom) - scroll.Y;
         return new Rect(x, top, width, bottom - top);

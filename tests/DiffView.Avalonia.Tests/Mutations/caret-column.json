@@ -1,9 +1,17 @@
 {
-  // The caret's visual column as it lands on a line the model pads — the stack overflow of 2026-12-15, found while open
-  // item 52 was tested: CaretColumnTests. The first edit puts the defect back, the column set on any line the model pads,
-  // and the three tests of a line built without that padding stop at CaretTripwire. The second leaves the column for
-  // whatever reads the caret next, which raises the caret's event again once the edit is over. The green one asks the
-  // same question of the padding in other words.
+  // The caret's visual column as it lands on a line the model pads, and as it is drawn: CaretColumnTests, two defects
+  // found on 2026-12-15 while open item 52 was tested.
+  //
+  // The stack overflow: the first edit puts it back, the column set on any line the model pads, and the three tests of
+  // a line built without that padding stop at CaretTripwire. The second leaves the column for whatever reads the caret
+  // next, which raises the caret's event again once the edit is over.
+  //
+  // The caret that went dark: the third has the frame read the caret's own column, which moves the caret as it is drawn.
+  // The fourth and the fifth each lose the column a box selection holds past the end of its line, which is what a frame
+  // working the column out from the location alone would do, and the sixth keeps that column once the selection has
+  // ended.
+  //
+  // The green one asks the same question of the padding in other words.
   //
   //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/caret-column.json
   //
@@ -30,6 +38,38 @@
       "new": "",
       "killer": "A_caret_an_edit_leaves_on_a_padded_line_is_at_the_first_column_of_its_text_before_the_edit_returns",
       "says": "once the edit was over"
+    },
+    {
+      "name": "a frame reads the caret's own column",
+      "file": "src/DiffView.Avalonia/Rendering/DiffCaretRenderer.cs",
+      "old": "        TextViewPosition position = new(area.Caret.Location, _virtualColumn);\n",
+      "new": "        TextViewPosition position = area.Caret.Position;\n",
+      "killer": "A_model_that_pads_the_carets_line_in_the_frame_its_blink_falls_in_leaves_the_caret_drawn",
+      "says": "Visual was invalidated during the render pass"
+    },
+    {
+      "name": "the column a box selection holds is not kept as the caret moves",
+      "file": "src/DiffView.Avalonia/Rendering/DiffCaretRenderer.cs",
+      "old": "        _virtualColumn = area.Selection.EnableVirtualSpace ? area.Caret.VisualColumn : -1;\n",
+      "new": "        _virtualColumn = -1;\n",
+      "killer": "A_caret_a_box_selection_takes_past_the_end_of_its_line_is_drawn_at_the_selections_corner",
+      "says": "No caret is drawn at visual column 7"
+    },
+    {
+      "name": "a caret past the end of its line is drawn at the end",
+      "file": "src/DiffView.Avalonia/Rendering/TextBands.cs",
+      "old": "        int column = line.ValidateVisualColumn(position, allowVirtualSpace);\n",
+      "new": "        int column = line.ValidateVisualColumn(position, allowVirtualSpace: false);\n",
+      "killer": "A_caret_a_box_selection_takes_past_the_end_of_its_line_is_drawn_at_the_selections_corner",
+      "says": "No caret is drawn at visual column 7"
+    },
+    {
+      "name": "the column of a box selection that has ended is kept for the next",
+      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "old": "        _caretRenderer.OnSelectionChanged();\n",
+      "new": "",
+      "killer": "A_box_selection_begun_where_an_earlier_one_was_cleared_draws_the_caret_where_it_is_now",
+      "says": "No caret is drawn at visual column 3"
     },
     {
       "name": "the padding is asked whether it is empty by comparison",
