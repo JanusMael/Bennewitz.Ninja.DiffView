@@ -68,6 +68,10 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Changed
 
+- **The find bar's row wraps.** Its controls went past the edge of a view narrower than they were, where they could be
+  neither seen nor clicked; they go on to a second line now, in the same order for the eye and for Tab. The match count
+  keeps a place as wide as the longest count a search can show, in the new `DiffFindBar.LongestCountText`, so typing
+  moves none of them. That makes the row longer: in a view about 900 px wide it can take two lines where it took one.
 - **CodeQuality moves on to `2026.4.1212`.** The one rule the release changes, `BNCQ1014`, reads view-models, and
   nothing here is one. Nothing that ships changes.
 - **CodeQuality moves to `2026.4.1211`, AssemblyQuality to `2026.4.1126` and AutoVersioning to `2026.4.1202`** —

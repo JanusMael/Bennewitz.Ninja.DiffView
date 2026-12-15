@@ -1,0 +1,106 @@
+{
+  // The find bar's row wraps, and its count's place keeps one width, open item 53: FindBarRowTests. Two edits hold the
+  // row, or a group of it, to one line whatever the view's width; two change what Tab goes through; two take from a
+  // view the text that holds the count's place and two make that text too short; two let the text be seen and read;
+  // the green one swaps two attributes, which XML gives no order.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/find-bar-row.json
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds
+  // MutateBehaviourTests, which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.Composite.FindBarRowTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/Composite/FindBarRowTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "the row keeps to one line however narrow the view is",
+      "file": "src/DiffView.Avalonia/Themes/DiffFindBar.axaml",
+      "old": "<WrapPanel ItemSpacing=\"6\" LineSpacing=\"4\">",
+      "new": "<WrapPanel ItemSpacing=\"6\" LineSpacing=\"4\" MinWidth=\"1264\">",
+      "killer": "Every_control_of_the_bar_is_in_view_at_any_width_and_none_covers_another",
+      "says": "past the edge of a bar"
+    },
+    {
+      "name": "the count and its buttons keep to one line in a view narrower than they are",
+      "file": "src/DiffView.Avalonia/Themes/DiffFindBar.axaml",
+      "old": "<WrapPanel ItemSpacing=\"6\" LineSpacing=\"4\" VerticalAlignment=\"Center\">\n                <!-- The count's place.",
+      "new": "<WrapPanel ItemSpacing=\"6\" LineSpacing=\"4\" VerticalAlignment=\"Center\" MinWidth=\"500\">\n                <!-- The count's place.",
+      "killer": "Every_control_of_the_bar_is_in_view_at_a_fractional_scaling_and_none_covers_another",
+      "says": "past the edge of a bar"
+    },
+    {
+      "name": "the unified view shows the scope buttons it has no use for",
+      "file": "src/DiffView.Avalonia/Themes/DiffFindBar.axaml",
+      "old": "\n                         IsVisible=\"{TemplateBinding ShowScope}\"",
+      "new": "",
+      "killer": "Tab_goes_through_the_bars_controls_in_their_order_on_several_lines_as_on_one",
+      "says": "Collections differ"
+    },
+    {
+      "name": "Tab reaches the previous button ahead of everything before it",
+      "file": "src/DiffView.Avalonia/Themes/DiffFindBar.axaml",
+      "old": "<Button Name=\"PART_Previous\"",
+      "new": "<Button TabIndex=\"1\" Name=\"PART_Previous\"",
+      "killer": "Tab_goes_through_the_bars_controls_in_their_order_on_several_lines_as_on_one",
+      "says": "Collections differ"
+    },
+    {
+      "name": "the side-by-side view leaves the count's place as wide as the count",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "            bar.LongestCountText = DiffFindBar.LongestCount(options.MaxMatches);\n",
+      "new": "",
+      "killer": "Typing_moves_no_control_of_the_side_by_side_views_bar",
+      "says": "as the count became"
+    },
+    {
+      "name": "the unified view leaves the count's place as wide as the count",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "            bar.LongestCountText = DiffFindBar.LongestCount(options.MaxMatches);\n",
+      "new": "",
+      "killer": "Typing_moves_no_control_of_the_unified_views_bar",
+      "says": "as the count became"
+    },
+    {
+      "name": "the count's place is held by the number of matches, with no room for which of them is current",
+      "file": "src/DiffView.Avalonia/DiffFindBar.cs",
+      "old": "DiffViewStrings.Format(DiffViewStrings.FindMatchOf, most, most, most, most)",
+      "new": "DiffViewStrings.Format(DiffViewStrings.FindMatches, most, most, most, most)",
+      "killer": "The_counts_place_is_as_wide_as_the_longest_count_in_every_language",
+      "says": "took the count's place from"
+    },
+    {
+      "name": "the count's place is held for a tenth of the matches a search keeps",
+      "file": "src/DiffView.Avalonia/DiffFindBar.cs",
+      "old": "string most = maxMatches.ToString(",
+      "new": "string most = (maxMatches / 10).ToString(",
+      "killer": "The_counts_place_is_as_wide_as_the_longest_count_in_every_language",
+      "says": "took the count's place from"
+    },
+    {
+      "name": "the text that holds the count's place is drawn",
+      "file": "src/DiffView.Avalonia/Themes/DiffFindBar.axaml",
+      "old": "Opacity=\"0\"",
+      "new": "Opacity=\"1\"",
+      "killer": "The_text_that_holds_the_counts_place_is_neither_drawn_nor_read_out",
+      "says": "pixels are drawn in the count's place"
+    },
+    {
+      "name": "the text that holds the count's place is read out as the count",
+      "file": "src/DiffView.Avalonia/Themes/DiffFindBar.axaml",
+      "old": "AutomationProperties.AccessibilityView=\"Raw\"",
+      "new": "AutomationProperties.AccessibilityView=\"Content\"",
+      "killer": "The_text_that_holds_the_counts_place_is_neither_drawn_nor_read_out",
+      "says": "would be read out"
+    },
+    {
+      "name": "the row's two spacings swap places in its tag",
+      "file": "src/DiffView.Avalonia/Themes/DiffFindBar.axaml",
+      "old": "<WrapPanel ItemSpacing=\"6\" LineSpacing=\"4\">",
+      "new": "<WrapPanel LineSpacing=\"4\" ItemSpacing=\"6\">",
+      "expect": "green",
+      "because": "XML gives a start tag's attributes no order, so a panel with two of them swapped is the same panel"
+    }
+  ]
+}

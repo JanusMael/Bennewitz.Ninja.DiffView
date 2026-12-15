@@ -2261,6 +2261,16 @@ wording.
     any width, and the count is given room for its longest text, so that typing never flips the bar between one row
     and two. A change of its own, after plan 00039.
 
+    ✅ **Built 2026-12-15 on `fix/the-find-bar-wraps`**, cut from item 52's branch, behind the fix of item 58, which
+    pictures of the bar found. The row breaks between its groups, and inside one only where the group is wider than the
+    view, and the count's place is held by the longest text it can show. Over the old bar 26 of `FindBarRowTests`' 27
+    failed, and `Mutations/find-bar-row.json` came out as declared, its green control with it. Under Linux, where the
+    fault was first seen, the interaction test that had run off the window passes at 900 px again, in German and in
+    English. The bar's two pictures were taken again there: the panes stand 27 px lower under a second line, and beyond
+    that only the overview map and a scroll bar moved, both of which follow the panes' height. What it costs is width:
+    in English under Semi a 900-pixel view shows the bar on two lines where it showed one. `DECISIONS.md`, *The find
+    bar's row wraps, and its count keeps one width*.
+
 54. **Two of `AGENTS.md` §9's Linux readings, measured otherwise — QuailTail, on JanusHalo, 2026-12-11.** Two points
     DiffView's session had sent it differ from what it measured that day. Avalonia publishes `AutomationId` over
     AT-SPI: on Avalonia `12.1.3`, a run under Xephyr found `FollowTailCheckBox`, an `AutomationProperties.AutomationId`,
@@ -2344,9 +2354,9 @@ same day, items 39, 26 and 40 landed as PRs #55, #56 and #57 on 2026-11-12, item
 2026-11-24, item 50 as PR #62 on 2026-11-26 and item 49, plan 00037, as PR #63 on 2026-12-11. Items 42, 43 and 47
 closed with plan 00039, DiffView's `repo-conventions` sync, which Brian put after that merge on 2026-12-03 and which
 landed as PR #64 on 2026-12-15. **The queue, as his answers of 2026-12-14 and 2026-12-15 leave it, each a change of
-its own:** items 52, 53, 44 and 55 in that order, item 52 built on its branch, then item 45's plan. CodeQuality
-`2026.4.1212`, which plan 00039 left unread, went in on that branch as a commit of its own, item 52 owing a full gate
-run for its change to the window's markup.
+its own:** items 52, 53, 44 and 55 in that order, items 52 and 53 each built on a branch of its own, then item 45's
+plan. CodeQuality `2026.4.1212`, which plan 00039 left unread, went in on item 52's branch as a commit of its own,
+item 52 owing a full gate run for its change to the window's markup.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from
 PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11, for the change that next touches
 `AGENTS.md` §9, and item 55 from PR #64's first CI run. Items 56 and 57 are two defects of the library's own that item
