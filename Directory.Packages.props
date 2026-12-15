@@ -52,7 +52,7 @@
          A move re-opens every rule, as the quality packages' moves do, and scripts/mutate-gates holds a
          build kill for each rule that can fire in a project of this solution, so the full run a move owes says
          whether each still fires. -->
-    <PackageVersion Include="Bennewitz.Ninja.CodeQuality" Version="2026.4.1211" />
+    <PackageVersion Include="Bennewitz.Ninja.CodeQuality" Version="2026.4.1212" />
   </ItemGroup>
 
   <ItemGroup Label="Tooling">

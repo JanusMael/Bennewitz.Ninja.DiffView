@@ -2321,8 +2321,8 @@ same day, items 39, 26 and 40 landed as PRs #55, #56 and #57 on 2026-11-12, item
 closed with plan 00039, DiffView's `repo-conventions` sync, which Brian put after that merge on 2026-12-03 and which
 landed as PR #64 on 2026-12-15. **The queue, as his answers of 2026-12-14 and 2026-12-15 leave it, each a change of
 its own:** items 52, 53, 44 and 55 in that order, item 52 built on its branch, then item 45's plan. CodeQuality
-`2026.4.1212`, which plan 00039 left unread, goes in with the first of them that owes a full gate run, which is item
-52 for its change to the window's markup, as a commit of its own.
+`2026.4.1212`, which plan 00039 left unread, went in on that branch as a commit of its own, item 52 owing a full gate
+run for its change to the window's markup.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from
 PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11, for the change that next touches
 `AGENTS.md` §9, and item 55 from PR #64's first CI run. Items 56 and 57 are two defects of the library's own that item
