@@ -2440,6 +2440,12 @@ wording.
     reader of a test file takes `public void` and `public async Task` for a test but not a plain `public Task`, so seven
     tests, five in `MenuSnapshotTests` and two in `MinimapSnapshotTests`, could stand in a set unproven with nothing
     said.
+    ✅ **Both mended 2026-12-16.** The unified view's test draws a frame after the fault and looks for line 1's text in
+    it, as its twins do. `Mutations/unified-fault.json` proves it, with a fault that hides the pane's text: that
+    survived the test as it was, and the test as it is fails on it. And the reader takes a test that hands back its
+    task, with a fact of that shape in its fixture and a mutation of its own in the harness's set, 68 as declared. The
+    set over `InlineDiffViewTests` names no test file, so it holds that one test to account and none of the class's
+    others.
 
 63. **XamlQuality `2026.4.1216` is on nuget.org — the Inspections session, 2026-12-16.** It carries the fix this
     repository asked for, Inspections' PR #200: the theme audit roots each file it digests at its own source, so moving

@@ -1078,9 +1078,10 @@ internal static partial class Setup
     }
 
     /// <summary>
-    /// The tests a file declares — a public method whose block of attributes, read upward from it,
-    /// holds a <c>Fact</c> or a <c>Theory</c>, Avalonia's or xUnit's, whatever else sits beside it —
-    /// each with the pins its body marks it inert at; and the line of every marker no test's body holds.
+    /// The tests a file declares — a public method returning nothing or a <c>Task</c>, awaited in it or
+    /// handed back, whose block of attributes, read upward from it, holds a <c>Fact</c> or a <c>Theory</c>,
+    /// Avalonia's or xUnit's, whatever else sits beside it — each with the pins its body marks it inert at;
+    /// and the line of every marker no test's body holds.
     /// </summary>
     /// <remarks>
     /// ⛔ Read by lines, never by matching brackets: an attribute's arguments may hold a <c>]</c> of
@@ -1209,7 +1210,7 @@ internal static partial class Setup
     [GeneratedRegex(@"(?m)^\s*(?:(?:public|internal|sealed|static|partial|abstract)\s+)*class\s+(?<name>\w+)")]
     private static partial Regex ClassDeclaration();
 
-    [GeneratedRegex(@"^(?<indent>\s*)public\s+(?:async\s+Task|void)\s+(?<name>\w+)\s*\(")]
+    [GeneratedRegex(@"^(?<indent>\s*)public\s+(?:(?:async\s+)?Task|void)\s+(?<name>\w+)\s*\(")]
     private static partial Regex TestMethod();
 
     [GeneratedRegex(@"^\[(?:Avalonia)?(?:Fact|Theory)\b")]
