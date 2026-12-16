@@ -4,15 +4,15 @@
 
 **`main` carries everything through PR #64** — PR #64 merged on 2026-12-15 once all twelve of its checks had passed.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1189** here, `Passed!`
-in `en-US` and again in `de-DE`, by local runs over item 53's branch: item 52's 1151, itself plan 00039's 1121 and
-thirty of its own, and thirty-eight of this branch's, twenty-seven in `FindBarRowTests`, nine in `InFlightTests` and two
-in `ConnectorClipTests`, none of them a frame.
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1192** here, `Passed!`
+in `en-US` and again in `de-DE`, by local runs over item 55's branch: item 53's 1189, itself item 52's 1151 and
+thirty-eight of its own, and three of this branch's, two in `MutateGatesTests` and one in `CatchCrashTests`, none of
+them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
 `scripts/mutate-gates.sh` carries **148** mutations and derives **97** guards from the gate files; CI runs its
-`--guards` half and its `--check` on Linux, and the last full run — over item 44's branch, on 2026-12-15, in
+`--guards` half and its `--check` on Linux, and the last full run — over item 55's branch, on 2026-12-16, in
 four worktrees — gave all 148 as declared: 130 killed by the test each names, 16 by the build and 2 green
 by design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 97 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
@@ -2327,7 +2327,11 @@ wording.
     `mutate-gates --read <log>` is new, the way to show that harness a run, and with it the reading that tells a dead
     test host from a killed mutation is held by a test for the first time. `MutateGatesTests` holds that harness and a
     new test of `CatchCrashTests` the other; `Mutations/mutate-gates.json` and `Mutations/catch-crash.json` came out as
-    declared, nine mutations, their controls green. `DECISIONS.md`, *A run is read with its colour taken out*.
+    declared, nine mutations, their controls green. `DECISIONS.md`, *A run is read with its colour taken out*. Proven
+    there: the suite in English and again in German, 1192 of 1192 on Windows and 1258 of 1258 on Linux, each
+    judged by the `catch-crash` this changes; and a full gate run by the `mutate-gates` this changes, all 148
+    mutations as declared and all 97 guards tripped first, the same in every verdict and every trip as item 44's run,
+    which the old reading judged.
 
 56. **An edit above the caret overflowed the stack — found 2026-12-15 by item 52's own tests.** A pane set its caret's
     column to 1 on any line the model pads. Until a re-diff lands, a line an edit moved to such a number is still the
@@ -2411,9 +2415,10 @@ same day, items 39, 26 and 40 landed as PRs #55, #56 and #57 on 2026-11-12, item
 2026-11-24, item 50 as PR #62 on 2026-11-26 and item 49, plan 00037, as PR #63 on 2026-12-11. Items 42, 43 and 47
 closed with plan 00039, DiffView's `repo-conventions` sync, which Brian put after that merge on 2026-12-03 and which
 landed as PR #64 on 2026-12-15. **The queue, as his answers of 2026-12-14 and 2026-12-15 leave it, each a change of
-its own:** items 52, 53, 44 and 55 in that order, items 52 and 53 each built on a branch of its own, then item 45's
-plan. CodeQuality `2026.4.1212`, which plan 00039 left unread, went in on item 52's branch as a commit of its own,
-item 52 owing a full gate run for its change to the window's markup.
+its own:** items 52, 53, 44 and 55 in that order, each built on a branch of its own cut from the one before, with the
+move to Avalonia `12.1.3` on one more ahead of item 44; then item 45's plan. CodeQuality `2026.4.1212`, which plan
+00039 left unread, went in on item 52's branch as a commit of its own, item 52 owing a full gate run for its change to
+the window's markup.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from
 PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11, for the change that next touches
 `AGENTS.md` §9, and item 55 from PR #64's first CI run. Items 56 and 57 are two defects of the library's own that item
