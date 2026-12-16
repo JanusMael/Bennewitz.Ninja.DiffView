@@ -60,6 +60,17 @@ public sealed class CatchCrashTests
     }
 
     [Fact]
+    public void A_run_of_more_tests_than_were_listed_is_refused_for_what_can_cause_it()
+    {
+        // A whole run can be refused here, so the words have to send its reader to the theory rather than after a
+        // test that went missing.
+        (int exitCode, string output) = Check(Fixture("healthy.log"), "--expect", "1");
+
+        Assert.False(exitCode == 0, "a total past --expect was accepted:\n" + output);
+        Assert.Contains("a theory holds a row xunit cannot write down", output, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_passing_run_a_CI_runner_coloured_is_healthy()
     {
         // ⛔ On a CI runner `dotnet test` colours what it writes into a pipe as well, and starts the line after a

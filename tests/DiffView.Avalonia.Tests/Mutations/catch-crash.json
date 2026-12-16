@@ -45,6 +45,14 @@
       "says": "a total short of --expect was accepted"
     },
     {
+      "name": "more tests than were listed read as too few",
+      "file": "scripts/catch-crash.cs",
+      "old": "return new(false, total < expect\n",
+      "new": "return new(false, total != expect\n",
+      "killer": "A_run_of_more_tests_than_were_listed_is_refused_for_what_can_cause_it",
+      "says": "a theory holds a row xunit cannot write down"
+    },
+    {
       "name": "the counts are added the other way round",
       "file": "scripts/catch-crash.cs",
       "old": "if (succeeded + skipped + failed != total)",

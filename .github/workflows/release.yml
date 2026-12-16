@@ -112,15 +112,32 @@ jobs:
       - name: Build
         run: dotnet build DiffView.slnx -c Release --nologo -warnaserror /p:Version=${{ env.VERSION }}
 
+      # ⛔ Counted as well as run, as ci.yml's is and for its reason: a run that lost tests says Passed! and
+      # exits 0, and what is published on its word cannot be withdrawn.
       - name: Test
-        run: dotnet test --solution DiffView.slnx --no-build -c Release
+        shell: bash
+        run: |
+          dotnet test --solution DiffView.slnx --no-build -c Release --report-xunit --results-directory ./test-results 2>&1 | tee suite.log
+          dotnet run scripts/catch-crash.cs -- --check suite.log --expect auto -c Release
 
       # The suite pinned to a culture the library ships. A release is the last moment to discover
       # that a string assertion was about the machine rather than about the library.
       - name: Test (DIFFVIEW_TEST_UI_CULTURE=de-DE)
         env:
           DIFFVIEW_TEST_UI_CULTURE: de-DE
-        run: dotnet test --solution DiffView.slnx --no-build -c Release
+        shell: bash
+        run: |
+          dotnet test --solution DiffView.slnx --no-build -c Release --report-xunit --results-directory ./test-results 2>&1 | tee suite.log
+          dotnet run scripts/catch-crash.cs -- --check suite.log --expect auto -c Release
+
+      # A refused count says how many tests are missing. Which they are, and why, is in xunit's own report alone.
+      - name: Keep the reports of a run that was refused
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: ./test-results/*.xunit
+          retention-days: 14
 
       - name: Pack
         run: >

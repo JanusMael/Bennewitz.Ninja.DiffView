@@ -225,7 +225,10 @@ static Verdict Judge(string log, int exitCode, int? expect)
 
     if (expect is not null && total != expect)
     {
-        return new(false, $"only {total} of an expected {expect} tests ran");
+        return new(false, total < expect
+            ? $"only {total} of an expected {expect} tests ran"
+            : $"{total} tests ran where {expect} were expected: the log is another build's, or a theory holds a row xunit "
+              + "cannot write down, which a listing counts as one test and a run as one for each row");
     }
 
     return new(true, $"{total} passed");

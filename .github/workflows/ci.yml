@@ -48,12 +48,16 @@ jobs:
         run: dotnet build DiffView.slnx --no-restore -c Debug -warnaserror
 
       # Microsoft.Testing.Platform mode (global.json "test.runner"); trx from the TrxReport extension.
+      #
+      # ⛔ The run's own word is not enough, so its second command counts what ran. xunit 3.2.2 drops the
+      # error of a test that never started: a headless test whose setup throws is missing from a run that
+      # says Passed! and exits 0, one of them now and then, or every one of them where the test application
+      # cannot be set up. xunit's own report does hold the error, so it is kept beside the trx.
       - name: Test
-        run: >
-          dotnet test --solution DiffView.slnx
-          --no-build -c Debug
-          --report-trx
-          --results-directory ./test-results
+        shell: bash
+        run: |
+          dotnet test --solution DiffView.slnx --no-build -c Debug --report-trx --report-xunit --results-directory ./test-results 2>&1 | tee suite.log
+          dotnet run scripts/catch-crash.cs -- --check suite.log --expect auto -c Debug
 
       # ⚠ Away from Linux the image baselines are filtered out (LinuxBaselineAttribute,
       # tests/Directory.Build.props): they were rendered and reviewed on Linux, and another platform's
@@ -104,7 +108,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-results-${{ matrix.os }}
-          path: ./test-results/*.trx
+          path: |
+            ./test-results/*.trx
+            ./test-results/*.xunit
           retention-days: 14
 
       # ⭐ The step that turns a red CI run into evidence. Three kinds of gate here write a "received"
@@ -164,18 +170,19 @@ jobs:
       - name: Test (DIFFVIEW_TEST_UI_CULTURE=de-DE)
         env:
           DIFFVIEW_TEST_UI_CULTURE: de-DE
-        run: >
-          dotnet test --solution DiffView.slnx
-          --no-build -c Debug
-          --report-trx
-          --results-directory ./test-results
+        shell: bash
+        run: |
+          dotnet test --solution DiffView.slnx --no-build -c Debug --report-trx --report-xunit --results-directory ./test-results 2>&1 | tee suite.log
+          dotnet run scripts/catch-crash.cs -- --check suite.log --expect auto -c Debug
 
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: test-results-culture-de-DE
-          path: ./test-results/*.trx
+          path: |
+            ./test-results/*.trx
+            ./test-results/*.xunit
           retention-days: 14
 
       # ⭐ The step that turns a red CI run into evidence. Three kinds of gate here write a "received"
