@@ -1,0 +1,34 @@
+{
+  // The unified view's text still renders once a decorator of its pane has faulted, open item 62:
+  // InlineDiffViewTests' one test of a fault. The red edit has the fault take the text with it; the green one swaps the
+  // operands of an addition, which commutes.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/unified-fault.json
+  //
+  // ⚠ The set names no test file, so it holds the one test to account and says nothing of the class's others: the file
+  // declares every test of the unified view, and no set has been written for them.
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds
+  // MutateBehaviourTests, which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.Inline.InlineDiffViewTests",
+  "mutations": [
+    {
+      "name": "a pane that faults hides its text",
+      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "old": "Dispatcher.UIThread.Post(() => RenderFault?.Invoke(this, fault));",
+      "new": "Dispatcher.UIThread.Post(() => { TextArea.TextView.Opacity = 0; RenderFault?.Invoke(this, fault); });",
+      "killer": "A_throwing_decorator_degrades_the_control_and_the_text_still_renders",
+      "says": "line 1's glyphs should still render",
+      "because": "the background renderer keeps what it drew before the fault, so a test reading that alone passes over a pane with nothing in it"
+    },
+    {
+      "name": "a point's place in the document adds the scroll first",
+      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "old": "double y = inView.Y + view.VerticalOffset;",
+      "new": "double y = view.VerticalOffset + inView.Y;",
+      "expect": "green",
+      "because": "addition commutes, for doubles as for numbers, so the point is where it was"
+    }
+  ]
+}
