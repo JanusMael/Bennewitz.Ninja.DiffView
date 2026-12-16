@@ -1,6 +1,6 @@
 // The shape of a test file, for the reader of a set's declared tests: a test under each attribute
-// it may carry, attributes stacked beside one, data holding a bracket of its own, and a public
-// method that is no test at all.
+// it may carry, one that awaits and one that hands back its task, attributes stacked beside one, data
+// holding a bracket of its own, and a public method that is no test at all.
 
 public sealed class SampleTests
 {
@@ -12,6 +12,12 @@ public sealed class SampleTests
     [AvaloniaFact]
     public async Task An_avalonia_fact_that_awaits()
     {
+    }
+
+    [AvaloniaFact]
+    public Task A_fact_that_hands_back_its_task()
+    {
+        return Task.CompletedTask;
     }
 
     [Theory]

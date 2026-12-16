@@ -217,11 +217,12 @@ public sealed class MutateBehaviourTests
     {
         (int exitCode, string output) = Run(["--set", SetFixture("set-clean.json"), "--check"]);
 
-        // Five declared tests, not six: the reader takes a test under each attribute the fixture
+        // Six declared tests, not seven: the reader takes a test under each attribute the fixture
         // carries — the theory whose data holds a bracket of its own among them, which a reader that
-        // matched brackets lost — and leaves the public method that is not a test.
+        // matched brackets lost, and the fact that hands back its task rather than awaiting it, which
+        // one reading `async Task` alone lost — and leaves the public method that is not a test.
         Assert.True(exitCode == 0, output);
-        Assert.Contains("2 mutation(s) over 5 declared test(s), 0 fault(s)", output, StringComparison.Ordinal);
+        Assert.Contains("2 mutation(s) over 6 declared test(s), 0 fault(s)", output, StringComparison.Ordinal);
         Assert.DoesNotContain("baseline", output, StringComparison.Ordinal);
     }
 

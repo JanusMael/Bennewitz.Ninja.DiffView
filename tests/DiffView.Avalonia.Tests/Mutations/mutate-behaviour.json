@@ -123,6 +123,14 @@
       "because": "the reader that matched brackets lost plan 00034 step 4's theory this way, and the set read that test as one no mutation was asked to kill"
     },
     {
+      "name": "a test that hands back its task is not read as one",
+      "file": "scripts/mutate-behaviour.cs",
+      "old": "public\\s+(?:(?:async\\s+)?Task|void)\\s+",
+      "new": "public\\s+(?:async\\s+Task|void)\\s+",
+      "killer": "A_committed_set_is_checked_without_building_or_running_anything",
+      "because": "seven tests of the menus' and the map's frames are written this way, and a set naming their files would have left them unproven without a word"
+    },
+    {
       "name": "a listed mutation hides its killer",
       "file": "scripts/mutate-behaviour.cs",
       "old": "string expectation = Killer is null ? Expect : $\"{Expect}, killed by {Killer}\";",
