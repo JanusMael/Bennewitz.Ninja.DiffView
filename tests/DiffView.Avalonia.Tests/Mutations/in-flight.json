@@ -1,0 +1,99 @@
+{
+  // A build or a search that has landed is in flight no longer, and one a view cancelled changes nothing, open items
+  // 59 and 60: InFlightTests. The side-by-side view and the unified one each run builds and searches of their own, so
+  // each of the four guards stands twice and is taken out twice. The green edit swaps the operands of a logical or,
+  // neither of which does anything but say.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/in-flight.json
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds
+  // MutateBehaviourTests, which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.Composite.InFlightTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/Composite/InFlightTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "the side-by-side view's build is called in flight however it returned",
+      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "old": "        if (!build.IsCompleted)\n        {\n            CurrentBuild = build;\n        }",
+      "new": "        CurrentBuild = build;",
+      "killer": "A_build_that_lands_before_its_start_returns_leaves_none_in_flight_in_the_side_by_side_view",
+      "says": "RanToCompletion"
+    },
+    {
+      "name": "a build that landed clears the one a host began in answer to it",
+      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "old": "        if (!build.IsCompleted)\n        {\n            CurrentBuild = build;\n        }",
+      "new": "        CurrentBuild = build.IsCompleted ? null : build;",
+      "killer": "A_build_a_host_starts_as_another_lands_is_the_one_in_flight",
+      "says": "Assert.Same() Failure",
+      "because": "landing has said what is in flight by the time its start returns, so the start may add to it and not decide it again"
+    },
+    {
+      "name": "the unified view's build is called in flight however it returned",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "        if (!build.IsCompleted)\n        {\n            CurrentBuild = build;\n        }",
+      "new": "        CurrentBuild = build;",
+      "killer": "A_build_that_lands_before_its_start_returns_leaves_none_in_flight_in_the_unified_view",
+      "says": "RanToCompletion"
+    },
+    {
+      "name": "the side-by-side view's search is called in flight however it returned",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "        if (!find.IsCompleted)\n        {\n            CurrentFind = find;\n        }",
+      "new": "        CurrentFind = find;",
+      "killer": "A_search_run_on_the_UI_thread_leaves_none_in_flight_in_the_side_by_side_view",
+      "says": "RanToCompletion"
+    },
+    {
+      "name": "the unified view's search is called in flight however it returned",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "        if (!find.IsCompleted)\n        {\n            CurrentFind = find;\n        }",
+      "new": "        CurrentFind = find;",
+      "killer": "A_search_run_on_the_UI_thread_leaves_none_in_flight_in_the_unified_view",
+      "says": "RanToCompletion"
+    },
+    {
+      "name": "the side-by-side view applies a build it cancelled, when the build ended all the same",
+      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "old": "if (cancelled || token.IsCancellationRequested)",
+      "new": "if (cancelled)",
+      "killer": "A_source_cleared_as_its_build_ends_leaves_the_side_by_side_view_empty",
+      "says": "Actual:   Ready"
+    },
+    {
+      "name": "the unified view applies a build it cancelled, when the build ended all the same",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "        if (cancelled || token.IsCancellationRequested)\n        {\n            DiffViewLog.BuildCancelled(",
+      "new": "        if (cancelled)\n        {\n            DiffViewLog.BuildCancelled(",
+      "killer": "A_source_cleared_as_its_build_ends_leaves_the_unified_view_empty",
+      "says": "Actual:   Ready"
+    },
+    {
+      "name": "the side-by-side view shows the matches of a search it cancelled",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "if (cancelled || token.IsCancellationRequested)",
+      "new": "if (cancelled)",
+      "killer": "A_find_bar_closed_as_its_search_ends_leaves_no_match_in_the_side_by_side_view",
+      "says": "Actual:   FindResult"
+    },
+    {
+      "name": "the unified view shows the matches of a search it cancelled",
+      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "old": "        if (cancelled || token.IsCancellationRequested)\n        {\n            DiffViewLog.FindCancelled(",
+      "new": "        if (cancelled)\n        {\n            DiffViewLog.FindCancelled(",
+      "killer": "A_find_bar_closed_as_its_search_ends_leaves_no_match_in_the_unified_view",
+      "says": "Actual:   FindResult"
+    },
+    {
+      "name": "the two ways to know of a cancel are asked in the other order",
+      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "old": "if (cancelled || token.IsCancellationRequested)",
+      "new": "if (token.IsCancellationRequested || cancelled)",
+      "expect": "green",
+      "because": "a logical or of two operands with no effect of their own commutes"
+    }
+  ]
+}

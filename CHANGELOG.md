@@ -865,6 +865,11 @@ All notable changes to DiffView are recorded here. The format follows
   one, went to the connector and selected that change. The column between the panes draws and takes clicks within its
   own edges now, in the editor and the viewer alike.
 
+- **A source cleared as its build ends leaves the view empty.** Clearing a side cancels the comparison being built, and
+  one that had looked at its cancel for the last time was shown all the same: the view came back `Ready`, with a side
+  that was gone. In the same way the matches of a search over more than 2,000 rows could come back to a find bar just
+  closed, or over text just edited. What a view has cancelled changes nothing now, however it ended, in all three views.
+
 - **`mutate-behaviour` reads a run a CI runner coloured.** On a runner `dotnet test` writes colour codes into a pipe
   as well, starting each line it colours with one, so the harness found no failed test in a run there and read every
   kill as a host that died: `RestoreAfterRevertTests` failed on every leg of plan 00039's pull request that way. It
