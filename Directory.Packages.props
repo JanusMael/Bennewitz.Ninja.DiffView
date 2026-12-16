@@ -11,6 +11,9 @@
     <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.1.3" />
     <PackageVersion Include="Avalonia.Themes.Simple" Version="12.1.3" />
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.3" />
+    <!-- Each time this one moves, look whether AvaloniaUI/Avalonia#22021 is mended in it. Until it is, a thread that
+         reads Dispatcher.UIThread as a headless test starts can take the UI thread, and that test is lost. Once
+         Avalonia takes the thread as it lets go of it, tests/DiffView.Avalonia.Tests/UiThreadClaim.cs goes. -->
     <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.1.3" />
     <!-- Runtime XAML loading, which the base Avalonia package deliberately leaves out because it
          carries the XAML compiler. Test-only: plan 00019's quickstart gate loads the snippet from

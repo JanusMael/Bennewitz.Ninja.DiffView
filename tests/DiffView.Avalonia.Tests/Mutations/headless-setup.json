@@ -1,0 +1,56 @@
+{
+  // The setup every headless test stands on: that it can be made at all, and that it takes the UI thread first.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/headless-setup.json
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds
+  // MutateBehaviourTests, which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.HeadlessSetupTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/HeadlessSetupTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "the theme's address loses a letter",
+      "file": "src/DiffView.Avalonia/DiffViewResources.cs",
+      "old": "new(\"avares://DiffView.Avalonia/Themes/DiffView.axaml\")",
+      "new": "new(\"avares://DiffView.Avalonia/Themes/DifView.axaml\")",
+      "killer": "The_test_application_can_be_set_up",
+      "says": "No precompiled XAML found for avares://DiffView.Avalonia/Themes/DifView.axaml",
+      "because": "the build accepts the address, and with no ordinary test asking, the run passes with every headless test missing"
+    },
+    {
+      "name": "the platform is set up ahead of the claim",
+      "file": "tests/DiffView.Avalonia.Tests/UiThreadClaim.cs",
+      "old": "                Last = Dispatcher.UIThread;\n",
+      "new": "                runtime();\n                Last = Dispatcher.UIThread;\n",
+      "killer": "The_claim_comes_before_the_first_step_of_the_setup",
+      "says": "took the UI thread as this test was being set up"
+    },
+    {
+      "name": "a UI thread somebody else took is claimed all the same",
+      "file": "tests/DiffView.Avalonia.Tests/UiThreadClaim.cs",
+      "old": "                if (!Last.CheckAccess())",
+      "new": "                if (!Last.CheckAccess() && runtime is null)",
+      "killer": "A_setup_that_finds_the_UI_thread_taken_names_the_thread_that_took_it",
+      "says": "No exception was thrown"
+    },
+    {
+      "name": "the test application claims nothing",
+      "file": "tests/DiffView.Avalonia.Tests/HeadlessTestApp.cs",
+      "old": "                         })\n                         .ClaimingTheUiThreadFirst();",
+      "new": "                         });",
+      "killer": "The_setup_of_a_headless_test_claims_the_UI_thread",
+      "says": "Assert.Same() Failure"
+    },
+    {
+      "name": "the platform with no name is named by the other spelling of nothing",
+      "file": "tests/DiffView.Avalonia.Tests/UiThreadClaim.cs",
+      "old": "builder.RuntimePlatformServicesName ?? string.Empty",
+      "new": "builder.RuntimePlatformServicesName ?? \"\"",
+      "expect": "green",
+      "because": "string.Empty is the empty string, so the two name the platform alike"
+    }
+  ]
+}

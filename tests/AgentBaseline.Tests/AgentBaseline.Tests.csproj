@@ -22,6 +22,10 @@
     <!-- Linked for the same reason: a log line is read as the family's sinks write it, one rendering for every test
          that reads one. -->
     <Compile Include="../DiffView.Avalonia.Tests/FamilySink.cs" Link="FamilySink.cs" />
+    <!-- Linked for the same reason: what every headless test's setup begins with, and the tests that ask whether it can
+         be made, which each project asks of its own test application. -->
+    <Compile Include="../DiffView.Avalonia.Tests/UiThreadClaim.cs" Link="UiThreadClaim.cs" />
+    <Compile Include="../DiffView.Avalonia.Tests/HeadlessSetupTests.cs" Link="HeadlessSetupTests.cs" />
   </ItemGroup>
 
   <ItemGroup>
