@@ -4,15 +4,15 @@
 
 **`main` carries everything through PR #64** — PR #64 merged on 2026-12-15 once all twelve of its checks had passed.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1151** here, `Passed!` in
-`en-US` and again in `de-DE`, by local runs over item 52's branch: plan 00039's 1121, and thirty of the branch's own,
-fourteen in `NamedSectionTests`, eight in `CaretColumnTests`, seven in `SectionWalkTests` and one in `ReviewLogTests`,
-none of them a frame.
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1189** here, `Passed!`
+in `en-US` and again in `de-DE`, by local runs over item 53's branch: item 52's 1151, itself plan 00039's 1121 and
+thirty of its own, and thirty-eight of this branch's, twenty-seven in `FindBarRowTests`, nine in `InFlightTests` and two
+in `ConnectorClipTests`, none of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
 `scripts/mutate-gates.sh` carries **148** mutations and derives **97** guards from the gate files; CI runs its
-`--guards` half and its `--check` on Linux, and the last full run — over item 52's branch, on 2026-12-15, in
+`--guards` half and its `--check` on Linux, and the last full run — over item 53's branch, on 2026-12-15, in
 four worktrees — gave all 148 as declared: 130 killed by the test each names, 16 by the build and 2 green
 by design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 97 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
@@ -2270,6 +2270,12 @@ wording.
     that only the overview map and a scroll bar moved, both of which follow the panes' height. What it costs is width:
     in English under Semi a 900-pixel view shows the bar on two lines where it showed one. `DECISIONS.md`, *The find
     bar's row wraps, and its count keeps one width*.
+
+    **Proven over the branch, the fixes of items 58, 59 and 60 included**: the suite in English and again in German,
+    1189 of 1189 on Windows and 1255 of 1255 on Linux, every frame among them, each log judged healthy by
+    `catch-crash --expect auto`; a full gate run, all 148 mutations as declared and all 97 guards tripped first; and the
+    six proof sets the branch owes beyond item 52's, all 93 of their mutations as declared, `find-bar-row.json`,
+    `connector-clip.json` and `in-flight.json` new among them.
 
 54. **Two of `AGENTS.md` §9's Linux readings, measured otherwise — QuailTail, on JanusHalo, 2026-12-11.** Two points
     DiffView's session had sent it differ from what it measured that day. Avalonia publishes `AutomationId` over
