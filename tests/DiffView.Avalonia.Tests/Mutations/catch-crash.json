@@ -1,0 +1,56 @@
+{
+  // How catch-crash judges a captured test run: CatchCrashTests, the coloured run of open item 55 among them. Each red
+  // edit takes one clause of the judgement away, and the green one adds the same counts the other way round.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/catch-crash.json
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds
+  // MutateBehaviourTests, which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.CatchCrashTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/CatchCrashTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "a run is judged with its colour left in",
+      "file": "scripts/catch-crash.cs",
+      "old": "    log = Plain(log);\n",
+      "new": "",
+      "killer": "A_passing_run_a_CI_runner_coloured_is_healthy",
+      "says": "the summary is missing one of total/failed/succeeded/skipped"
+    },
+    {
+      "name": "any outcome word is a pass",
+      "file": "scripts/catch-crash.cs",
+      "old": "if (!string.Equals(outcome, \"Passed\", StringComparison.Ordinal))",
+      "new": "if (outcome.Length == 0)",
+      "killer": "An_aborted_run_reporting_zero_failures_is_not_healthy",
+      "says": "catch-crash accepted an aborted run"
+    },
+    {
+      "name": "a run in which nothing failed is refused",
+      "file": "scripts/catch-crash.cs",
+      "old": "    if (failed != 0)\n",
+      "new": "    if (failed == 0)\n",
+      "killer": "A_complete_passing_run_is_healthy",
+      "says": "catch-crash rejected a genuine complete pass"
+    },
+    {
+      "name": "a total short of the suite is left alone",
+      "file": "scripts/catch-crash.cs",
+      "old": "if (expect is not null && total != expect)",
+      "new": "if (expect is not null && total is null)",
+      "killer": "A_short_run_is_not_healthy_even_when_the_summary_says_it_passed",
+      "says": "a total short of --expect was accepted"
+    },
+    {
+      "name": "the counts are added the other way round",
+      "file": "scripts/catch-crash.cs",
+      "old": "if (succeeded + skipped + failed != total)",
+      "new": "if (failed + skipped + succeeded != total)",
+      "expect": "green",
+      "because": "addition commutes, so the counts close exactly where they did"
+    }
+  ]
+}

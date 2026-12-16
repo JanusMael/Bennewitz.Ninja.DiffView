@@ -1,0 +1,52 @@
+{
+  // How mutate-gates reads the test run a mutation is judged by: MutateGatesTests, open item 55. The red edits leave a
+  // run's colour in, credit the wrong line of a gate file and take a host that died for a kill; the green one swaps the
+  // two lengths a minimum is taken of.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/mutate-gates.json
+  //
+  // ⚠ The edit that leaves the colour in still calls Plain, which a script the compiler finds unused does not build
+  // with: the test would fail for a script that never ran, and not for what it reads.
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds
+  // MutateBehaviourTests, which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.MutateGatesTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/MutateGatesTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "a run is read with its colour left in",
+      "file": "scripts/mutate-gates.cs",
+      "old": "    string log = Plain(output);\n",
+      "new": "    string log = output.Length > 0 ? output : Plain(output);\n",
+      "killer": "A_gate_run_a_CI_runner_coloured_trips_the_guard_it_trips_without_its_colour",
+      "says": "Assert.Equal() Failure"
+    },
+    {
+      "name": "the line after the one a trace stopped on is credited",
+      "file": "scripts/mutate-gates.cs",
+      "old": "tripped.Add((file, cleanLine));",
+      "new": "tripped.Add((file, cleanLine + 1));",
+      "killer": "A_gate_run_a_CI_runner_coloured_trips_the_guard_it_trips_without_its_colour",
+      "says": "Assert.Contains() Failure"
+    },
+    {
+      "name": "a summary that says it failed is a kill, with no test failed or not",
+      "file": "scripts/mutate-gates.cs",
+      "old": "public bool Aborted => !Passed && (!SaysFailed || NoFailuresReported);",
+      "new": "public bool Aborted => !Passed && !SaysFailed;",
+      "killer": "A_run_whose_host_died_is_an_abort_and_no_kill",
+      "says": "Assert.Equal() Failure"
+    },
+    {
+      "name": "the two lengths are compared the other way round",
+      "file": "scripts/mutate-gates.cs",
+      "old": "int shortest = Math.Min(clean.Length, mutated.Length);",
+      "new": "int shortest = Math.Min(mutated.Length, clean.Length);",
+      "expect": "green",
+      "because": "a minimum does not depend on the order of the two it is taken of"
+    }
+  ]
+}

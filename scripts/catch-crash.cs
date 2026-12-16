@@ -163,7 +163,7 @@ static int? Discover(List<string> extra)
     Task<string> stdout = process.StandardOutput.ReadToEndAsync();
     Task<string> stderr = process.StandardError.ReadToEndAsync();
     process.WaitForExit();
-    string output = stdout.GetAwaiter().GetResult() + stderr.GetAwaiter().GetResult();
+    string output = Plain(stdout.GetAwaiter().GetResult() + stderr.GetAwaiter().GetResult());
 
     Match m = Regex.Match(output, @"Discovered (?<n>\d+) tests? in \d+ assembl");
     if (!m.Success)
@@ -188,6 +188,7 @@ static Verdict Judge(string log, int exitCode, int? expect)
         return new(false, $"the run exited {exitCode}");
     }
 
+    log = Plain(log);
     Match summary = Regex.Match(log, @"Test run summary:\s*(?<outcome>\w+)!");
     if (!summary.Success)
     {
@@ -234,5 +235,13 @@ static int? Count(string log, string label) =>
     Regex.Match(log, $@"^\s*{label}:\s*(\d+)\s*$", RegexOptions.Multiline) is { Success: true } m
         ? int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)
         : null;
+
+// A run's text with every terminal control sequence taken out, which is the text every reading here is
+// written against. ⛔ On a CI runner `dotnet test` colours what it writes into a pipe as well, starting the
+// line after a coloured one with the reset, so `Count` found no count at its line's start there and a run
+// that passed was judged to be missing its counts. The pattern is mutate-behaviour's, whose `Judge.Escape`
+// says what it covers.
+static string Plain(string log) =>
+    Regex.Replace(log, @"\x1B(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1B]*(?:\x07|\x1B\\))", string.Empty);
 
 internal readonly record struct Verdict(bool Healthy, string Reason);

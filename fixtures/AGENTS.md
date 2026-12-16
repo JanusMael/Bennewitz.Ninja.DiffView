@@ -12,7 +12,7 @@ for text is LF.
 | `small/` | The committed small pair: the input of the Core tests and the presenter tests, and what the demo shows when no file is named | `Fixtures` in `DiffView.Core.Tests`, `PresenterHost`, `DiffView.Demo.csproj` |
 | `json/` | A JSON pair for the composite's tests | `CompositeHost` |
 | `locales/` | A neutral and a made-up locale's `.resx`, for the parity checks | `LocaleParityTests` |
-| `test-runs/` | A healthy test run's log and an aborted one's | `CatchCrashTests` |
+| `test-runs/` | Test runs' logs: a healthy one and an aborted one, and `*-ci-*.log`, as `dotnet test` writes them on a CI runner, escapes and all | `CatchCrashTests`, `MutateGatesTests` |
 | `windows/`, `x11/` | What UI Automation and the X11 tools printed, captured from the real tools | `DriveDemoTests` |
 | `mutations/` | The proof harness's own fixtures: sets, pins and test files shaped like a real set's; and `restore-after-revert/`, a test project outside the solution that pins a package of its own, behind shields of its own as `reference/`'s checkouts are, run with `set-restore-after-revert.json` in a copy whose root the set's paths name | `MutateBehaviourTests`; `RestoreAfterRevertTests` for `restore-after-revert/` and its set |
 

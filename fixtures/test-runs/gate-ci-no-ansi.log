@@ -1,0 +1,20 @@
+Running tests from /tmp/capture/DiffView/tests/DiffView.Avalonia.Tests/bin/Debug/net10.0/DiffView.Avalonia.Tests.dll (net10.0|x64)
+failed Bennewitz.Ninja.DiffView.Tests.TemplatePartTests.Every_template_part_a_control_looks_up_is_declared_in_its_theme (466ms)
+  A control looks up a template part its own theme does not declare:
+  DiffView.Avalonia/Themes/DiffViewer.axaml(16): [BNXQ1003] DiffViewer looks up the template part 'PART_Minimap', and this ControlTheme does not declare it. The lookup will return null at runtime and the feature behind it will be silently absent. Add Name="PART_Minimap" to the element that plays that part, or drop the lookup.
+  from /tmp/capture/DiffView/tests/DiffView.Avalonia.Tests/bin/Debug/net10.0/DiffView.Avalonia.Tests.dll (net10.0|x64)
+  A control looks up a template part its own theme does not declare:
+    DiffView.Avalonia/Themes/DiffViewer.axaml(16): [BNXQ1003] DiffViewer looks up the template part 'PART_Minimap', and this ControlTheme does not declare it. The lookup will return null at runtime and the feature behind it will be silently absent. Add Name="PART_Minimap" to the element that plays that part, or drop the lookup.
+    at Bennewitz.Ninja.DiffView.Tests.TemplatePartTests.Every_template_part_a_control_looks_up_is_declared_in_its_theme() in /tmp/capture/DiffView/tests/DiffView.Avalonia.Tests/TemplatePartTests.cs:178
+    at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+    at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+/tmp/capture/DiffView/tests/DiffView.Avalonia.Tests/bin/Debug/net10.0/DiffView.Avalonia.Tests.dll (net10.0|x64) failed with 1 error(s) (1s 284ms)
+Exit code: 2
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 875ms
+Test run completed with non-success exit code: 2 (see: https://aka.ms/testingplatform/exitcodes)

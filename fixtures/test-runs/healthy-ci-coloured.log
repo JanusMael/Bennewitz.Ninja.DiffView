@@ -1,0 +1,17 @@
+Running tests from /tmp/capture/DiffView/tests/DiffView.Core.Tests/bin/Debug/net10.0/DiffView.Core.Tests.dll (net10.0|x64)
+Running tests from /tmp/capture/DiffView/tests/AgentBaseline.Tests/bin/Debug/net10.0/AgentBaseline.Tests.dll (net10.0|x64)
+Running tests from /tmp/capture/DiffView/tests/DiffView.Avalonia.Tests/bin/Debug/net10.0/DiffView.Avalonia.Tests.dll (net10.0|x64)
+[m/tmp/capture/DiffView/tests/DiffView.Core.Tests/bin/Debug/net10.0/DiffView.Core.Tests.dll (net10.0|x64) [32mpassed[m [90m(623ms)[m
+[m/tmp/capture/DiffView/tests/DiffView.Avalonia.Tests/bin/Debug/net10.0/DiffView.Avalonia.Tests.dll (net10.0|x64) [32mpassed[m [90m(782ms)[m
+[m/tmp/capture/DiffView/tests/AgentBaseline.Tests/bin/Debug/net10.0/AgentBaseline.Tests.dll (net10.0|x64) [32mpassed[m [90m(1s 010ms)[m
+
+[32mTest run summary: Passed!
+  [m/tmp/capture/DiffView/tests/DiffView.Avalonia.Tests/bin/Debug/net10.0/DiffView.Avalonia.Tests.dll (net10.0|x64) [32mpassed[m [90m(782ms)[m
+  [m/tmp/capture/DiffView/tests/AgentBaseline.Tests/bin/Debug/net10.0/AgentBaseline.Tests.dll (net10.0|x64) [32mpassed[m [90m(1s 010ms)[m
+  [m/tmp/capture/DiffView/tests/DiffView.Core.Tests/bin/Debug/net10.0/DiffView.Core.Tests.dll (net10.0|x64) [32mpassed[m [90m(623ms)[m
+
+[m  total: 4
+  failed: 0
+[32m  succeeded: 4
+[m  skipped: 0
+  duration: 1s 392ms

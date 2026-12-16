@@ -29,6 +29,9 @@
 //   dotnet run scripts/mutate-gates.cs -- --emit <file>    also write each verdict and trip, for --merge
 //   dotnet run scripts/mutate-gates.cs -- --throwaway      no closing rebuild, the tree going with the run
 //   dotnet run scripts/mutate-gates.cs -- --merge <file>   judge shards' results as one run; repeat it
+//   dotnet run scripts/mutate-gates.cs -- --read <log>     what a captured test run says, read as a mutation's
+//                                                          run is: its outcome, the gate tests it failed and
+//                                                          the guard each stopped on
 //
 // ⭐ --parallel cuts N detached worktrees from this checkout's state under the temp directory, runs one
 // shard in each, and judges the shards' results exactly as one run: every mutation as declared, and every
@@ -124,6 +127,7 @@ string? shardText = null;
 string? parallelText = null;
 string? emit = null;
 bool throwaway = false;
+string? read = null;
 List<string> merge = [];
 
 for (int i = 0; i < args.Length; i++)
@@ -159,6 +163,9 @@ for (int i = 0; i < args.Length; i++)
             break;
         case "--throwaway":
             throwaway = true;
+            break;
+        case "--read" when i + 1 < args.Length:
+            read = Path.GetFullPath(args[++i]);
             break;
         default:
             Console.Error.WriteLine($"mutate-gates: unrecognised argument '{args[i]}'.");
@@ -198,7 +205,9 @@ if (parallelText is not null)
 // Each of these chooses or judges the set in a way the others contradict, so a combination is refused
 // rather than resolved by a precedence nobody would guess.
 string? clash =
-    check && (parallel is not null || merge.Count > 0 || emit is not null || throwaway || list || guardsOnly)
+    read is not null && args.Length > 2
+        ? "--read runs nothing and judges no mutation; it combines with nothing"
+    : check && (parallel is not null || merge.Count > 0 || emit is not null || throwaway || list || guardsOnly)
         ? "--check builds and judges nothing; it combines with --only, --shard and --force alone"
     : parallel is not null && (shard is not null || merge.Count > 0 || only is not null || force || list || guardsOnly)
         ? "--parallel runs every mutation and judges them together; it combines with --emit alone"
@@ -1484,6 +1493,27 @@ if (guardsOnly)
     return 0;
 }
 
+// --read: a captured run, through the reading every mutation's run goes through, so a test can hold that reading
+// without building anything. No mutation is applied, so a gate file's line is its own.
+if (read is not null)
+{
+    Dictionary<string, string[]> asItIs =
+        guards.Select(g => g.File).Distinct().ToDictionary(f => f, f => File.ReadAllLines(f));
+    TestRun captured = ReadRun(File.ReadAllText(read), asItIs, asItIs);
+    Console.WriteLine(captured.Aborted ? "aborted" : captured.Passed ? "passed" : "failed");
+    foreach (string test in captured.Failed)
+    {
+        Console.WriteLine($"  failed   {test}");
+    }
+
+    foreach ((string File, int Line) guard in captured.Tripped)
+    {
+        Console.WriteLine($"  tripped  {Path.GetFileName(guard.File)}:{guard.Line}");
+    }
+
+    return 0;
+}
+
 // --merge: results other runs wrote, judged exactly as one run judges its own.
 if (merge.Count > 0)
 {
@@ -1636,34 +1666,8 @@ try
         }
 
         (_, string testLog) = Run("dotnet", "test", TestProject, "--no-build", "--filter-class", mutation.Targets);
-
-        // ⛔ Judge the summary's outcome word, never the counts. A test-host abort prints
-        // `Test run summary: Failed!` with `failed: 0` and a short total (AGENTS.md §5), so "not Passed!"
-        // is not the same as "a test failed" — without this an abort reads as a kill for all 24 of the
-        // mutations that matter, with an empty failure list.
-        bool passed = testLog.Contains("Test run summary: Passed!", StringComparison.Ordinal);
-        bool failedOutcome = testLog.Contains("Test run summary: Failed!", StringComparison.Ordinal);
-
-        // ⛔ AGENTS.md §5's abort prints `Failed!` WITH `failed: 0` — so "no summary outcome" is not the
-        // only shape one takes; read as a kill it would be diagnosed `wrong-killer`, naming a cause the
-        // failure does not establish. A run that says it failed while reporting no failing test did not run
-        // the gate either — a genuine kill always reports at least one. ⚠ An abort that follows a genuine
-        // failure is still read as that failure: the run fails either way, but the diagnosis can be wrong.
-        bool noFailuresReported = Regex.IsMatch(testLog, @"^\s*failed:\s*0\s*$", RegexOptions.Multiline);
-
-        // ⚠ Read by the words a gate test's name begins with, so a gate test named otherwise is never read
-        // as the one that failed: its kills come back `wrong-killer` naming nobody — measured, when BNAQ1005's
-        // gate was first named Each_….
-        IEnumerable<string> failed = Regex.Matches(testLog, @"\b((?:Every|The|A|No)_\w{8,})")
-            .Select(m => m.Groups[1].Value)
-            .Distinct()
-            .Order();
-
-        // ⭐ Which ASSERTION each failing test stopped on, mapped back to the clean gate file. This is what
-        // turns "killed by the test it names" into "tripped this guard": a test stops at its first failing
-        // assert, so every assert after it is proven by nothing unless some other mutation trips it first.
-        List<(string File, int Line)> tripped = TrippedGuards(testLog, mutatedGateText, cleanGateText);
-        foreach ((string File, int Line) at in tripped)
+        TestRun run = ReadRun(testLog, mutatedGateText, cleanGateText);
+        foreach ((string File, int Line) at in run.Tripped)
         {
             if (!trippedBy.TryGetValue(at, out List<string>? names))
             {
@@ -1673,14 +1677,14 @@ try
             names.Add(mutation.Name);
         }
 
-        if (tripped.Count > 0)
+        if (run.Tripped.Count > 0)
         {
-            Console.WriteLine($"    tripped: {string.Join(", ", tripped.Select(t => $"{Path.GetFileName(t.File)}:{t.Line}"))}");
+            Console.WriteLine($"    tripped: {string.Join(", ", run.Tripped.Select(t => $"{Path.GetFileName(t.File)}:{t.Line}"))}");
         }
 
-        if (!passed && (!failedOutcome || noFailuresReported))
+        if (run.Aborted)
         {
-            Console.WriteLine(failedOutcome
+            Console.WriteLine(run.SaysFailed
                 ? "    *** `Failed!` WITH `failed: 0` — the host died mid-run (AGENTS.md §5). No test failed."
                 : "    *** NO SUMMARY OUTCOME — the test host did not report Passed! or Failed!.");
             Console.WriteLine("    *** Treat as an aborted run, not a kill. Re-run; scripts/catch-crash.sh --check judges a log.");
@@ -1692,40 +1696,40 @@ try
         if (mutation.Expect == Expect.Green)
         {
             // A green is this mutation's result, so a red is the failure — the claim it encodes has moved.
-            if (passed)
+            if (run.Passed)
             {
                 Console.WriteLine("    green, as this mutation is supposed to be");
                 results[mutation.Name] = "green";
             }
             else
             {
-                Console.WriteLine($"    UNEXPECTEDLY KILLED -> {string.Join(", ", failed)}");
+                Console.WriteLine($"    UNEXPECTEDLY KILLED -> {string.Join(", ", run.Failed)}");
                 Console.WriteLine($"    This was meant to stay green: {mutation.ExpectedKiller}");
                 results[mutation.Name] = "unexpected-red";
             }
         }
-        else if (passed)
+        else if (run.Passed)
         {
             Console.WriteLine($"    SURVIVED — green. Expected {mutation.ExpectedKiller} to fail.");
             results[mutation.Name] = "survived";
         }
         else if (mutation.Expect == Expect.Build)
         {
-            Console.WriteLine($"    KILLED BY A TEST, but this mutation exists to be killed by the BUILD -> {string.Join(", ", failed)}");
+            Console.WriteLine($"    KILLED BY A TEST, but this mutation exists to be killed by the BUILD -> {string.Join(", ", run.Failed)}");
             results[mutation.Name] = "wrong-killer";
         }
-        else if (!failed.Contains(mutation.ExpectedKiller, StringComparer.Ordinal))
+        else if (!run.Failed.Contains(mutation.ExpectedKiller, StringComparer.Ordinal))
         {
             // ⭐ The guarantee the harness went without: a kill by *something* is not a kill by the gate.
             // Without this, `killed` means only "the filtered class went not-Passed!", and every "killed by"
             // claim the plan makes rests on a coincidence nobody checked.
-            Console.WriteLine($"    KILLED BY THE WRONG TEST -> {string.Join(", ", failed)}");
+            Console.WriteLine($"    KILLED BY THE WRONG TEST -> {string.Join(", ", run.Failed)}");
             Console.WriteLine($"    Expected {mutation.ExpectedKiller}, which stayed green.");
             results[mutation.Name] = "wrong-killer";
         }
         else
         {
-            Console.WriteLine($"    killed -> {string.Join(", ", failed)}");
+            Console.WriteLine($"    killed -> {string.Join(", ", run.Failed)}");
             results[mutation.Name] = "killed";
         }
 
@@ -2497,6 +2501,34 @@ static IEnumerable<string> ThrowsIn(string file, string[] lines, string? method)
     }
 }
 
+// A test run as every judgement here reads it, from what `dotnet test` wrote.
+//
+// ⛔ The colour comes out first, once, ahead of every reading. On a CI runner `dotnet test` colours what it writes
+// into a pipe as well, a failed test's line beginning with an escape, so a guard read from a line's start was
+// tripped by nothing there and a full run would have failed every guard.
+static TestRun ReadRun(string output, Dictionary<string, string[]> mutated, Dictionary<string, string[]> clean)
+{
+    string log = Plain(output);
+
+    // ⚠ Read by the words a gate test's name begins with, so a gate test named otherwise is never read
+    // as the one that failed: its kills come back `wrong-killer` naming nobody — measured, when BNAQ1005's
+    // gate was first named Each_….
+    string[] failed =
+        [.. Regex.Matches(log, @"\b((?:Every|The|A|No)_\w{8,})").Select(m => m.Groups[1].Value).Distinct().Order()];
+
+    return new TestRun(
+        log.Contains("Test run summary: Passed!", StringComparison.Ordinal),
+        log.Contains("Test run summary: Failed!", StringComparison.Ordinal),
+        Regex.IsMatch(log, @"^\s*failed:\s*0\s*$", RegexOptions.Multiline),
+        failed,
+        TrippedGuards(log, mutated, clean));
+}
+
+// A run's text with every terminal control sequence taken out. The pattern is mutate-behaviour's, whose
+// `Judge.Escape` says what it covers.
+static string Plain(string log) =>
+    Regex.Replace(log, @"\x1B(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1B]*(?:\x07|\x1B\\))", string.Empty);
+
 // The gate-file line each failing test stopped on, mapped back to the clean text. Each failure's trace
 // is read down to the first frame in a gate file — the innermost of ours, which is the assertion or the
 // helper it sits in; xUnit already hides its own frames.
@@ -2603,6 +2635,36 @@ enum Expect
     /// A green here is asserted, not tolerated — if one starts failing, the claim has moved.
     /// </summary>
     Green,
+}
+
+/// <summary>One test run, read from what <c>dotnet test</c> wrote with its colour taken out.</summary>
+/// <param name="Passed">
+/// Whether the summary says <c>Passed!</c>. ⛔ The summary's outcome word is judged, never its counts: a
+/// test-host abort prints <c>Test run summary: Failed!</c> with <c>failed: 0</c> and a short total (AGENTS.md
+/// §5), so "not <c>Passed!</c>" is not the same as "a test failed".
+/// </param>
+/// <param name="SaysFailed">Whether the summary says <c>Failed!</c>.</param>
+/// <param name="NoFailuresReported">Whether the summary counts no failed test.</param>
+/// <param name="Failed">The gate tests the run names, which are the ones that failed, each once and in order.</param>
+/// <param name="Tripped">
+/// ⭐ Which ASSERTION each failing test stopped on, mapped back to the clean gate file. This is what turns
+/// "killed by the test it names" into "tripped this guard": a test stops at its first failing assert, so every
+/// assert after it is proven by nothing unless some other mutation trips it first.
+/// </param>
+sealed record TestRun(
+    bool Passed,
+    bool SaysFailed,
+    bool NoFailuresReported,
+    IReadOnlyList<string> Failed,
+    IReadOnlyList<(string File, int Line)> Tripped)
+{
+    /// <summary>
+    /// Whether the host died without running the gate: no outcome word, or <c>Failed!</c> with no test failed. ⛔
+    /// Read as a kill, the second would be diagnosed <c>wrong-killer</c>, naming a cause the failure does not
+    /// establish: a genuine kill always reports at least one. ⚠ An abort that follows a genuine failure is still
+    /// read as that failure: the run fails either way, but the diagnosis can be wrong.
+    /// </summary>
+    public bool Aborted => !Passed && (!SaysFailed || NoFailuresReported);
 }
 
 /// <summary>A mutation: what it does, the edit, the class to run, and what must happen to it.</summary>

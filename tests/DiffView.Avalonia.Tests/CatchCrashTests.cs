@@ -59,6 +59,22 @@ public sealed class CatchCrashTests
         Assert.Contains("99999", output, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void A_passing_run_a_CI_runner_coloured_is_healthy()
+    {
+        // ⛔ On a CI runner `dotnet test` colours what it writes into a pipe as well, and starts the line after a
+        // coloured one with the reset. The summary's outcome is coloured, so the first count under it begins with an
+        // escape there and nowhere else, and a run that passed was judged to be missing its counts.
+        string coloured = Fixture("healthy-ci-coloured.log");
+        Assert.True(
+            File.ReadAllText(coloured).Contains('\u001b', StringComparison.Ordinal),
+            "healthy-ci-coloured.log holds no escape, so it no longer shows what a runner writes and this test reads nothing of it");
+
+        (int exitCode, string output) = Check(coloured);
+
+        Assert.True(exitCode == 0, "catch-crash rejected a genuine pass for its colour:\n" + output);
+    }
+
     private static (int ExitCode, string Output) Check(string logPath, params string[] extra)
     {
         ProcessStartInfo start = new()

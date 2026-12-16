@@ -466,11 +466,15 @@ no dates, no counts.
   `true`, `dotnet test` writes colour codes into a pipe as well as onto a screen, starting each line it colours with
   one and the line after with the reset; under `--no-ansi`, and wherever it finds an AI agent's variables,
   `CLAUDECODE` among them, it writes plain text. So a reading anchored at a line's start passes on every desk and
-  fails on every runner, as `mutate-behaviour`'s did until `Judge.Plain` took the escapes out before every reading
-  (`MutateBehaviourTests.A_run_a_CI_runner_coloured_is_read_as_the_same_run_without_its_colour`). To see a runner's
-  output here, clear `CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT` and `AI_AGENT`, and set `GITHUB_ACTIONS` and `CI` to
-  `true`; PowerShell's `*>` keeps the escapes, so a redirected log shows them. ⚠ `mutate-gates`' `TrippedGuards` and
-  `catch-crash`'s `Count` still read from a line's start, which CI never asks of either: open item 55.
+  fails on every runner, and each tool here that reads a run takes the escapes out first, once, ahead of every
+  reading: `mutate-behaviour`'s `Judge.Read`, `mutate-gates`' `ReadRun` and `catch-crash`'s `Judge`, with the same
+  pattern in each. Tests
+  `MutateBehaviourTests.A_run_a_CI_runner_coloured_is_read_as_the_same_run_without_its_colour`,
+  `MutateGatesTests.A_gate_run_a_CI_runner_coloured_trips_the_guard_it_trips_without_its_colour`,
+  `CatchCrashTests.A_passing_run_a_CI_runner_coloured_is_healthy`. To see a runner's output here, clear
+  `CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT` and `AI_AGENT`, and set `GITHUB_ACTIONS` and `CI` to `true`; PowerShell's
+  `*>` keeps the escapes, so a redirected log shows them. `mutate-gates --read <log>` says what it reads in such a
+  log, and `catch-crash --check <log>` what it makes of one.
 - **A gesture that can run away is driven under `ScrollTripwire`**, so a regression fails its test rather
   than overflowing the stack and aborting the host. It listens through AvaloniaEdit's weak event manager,
   whose one subscription to a view is made in `TextArea`'s constructor, ahead of the selection handler's:

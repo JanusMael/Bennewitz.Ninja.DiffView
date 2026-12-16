@@ -2320,6 +2320,15 @@ wording.
 
     **Brian chose on 2026-12-15, through `/choices`: a change of its own, after items 52, 53 and 44.**
 
+    ✅ **Fixed 2026-12-15 on `fix/readers-of-a-coloured-run`.** Each takes every escape out of a run once, ahead of
+    every reading. The runs they are held to were captured under Linux as a runner's `dotnet test` writes one: a gate
+    failing under one of the harness's own mutations, coloured and under `--no-ansi`, and a run of three test projects
+    that passed. Over them both readers went wrong as this item said they would, and now both read them right.
+    `mutate-gates --read <log>` is new, the way to show that harness a run, and with it the reading that tells a dead
+    test host from a killed mutation is held by a test for the first time. `MutateGatesTests` holds that harness and a
+    new test of `CatchCrashTests` the other; `Mutations/mutate-gates.json` and `Mutations/catch-crash.json` came out as
+    declared, nine mutations, their controls green. `DECISIONS.md`, *A run is read with its colour taken out*.
+
 56. **An edit above the caret overflowed the stack — found 2026-12-15 by item 52's own tests.** A pane set its caret's
     column to 1 on any line the model pads. Until a re-diff lands, a line an edit moved to such a number is still the
     one built without padding, so AvaloniaEdit put the column back to 0, the pane set 1 again, and the process died

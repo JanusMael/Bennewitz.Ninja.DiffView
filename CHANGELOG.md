@@ -877,6 +877,10 @@ All notable changes to DiffView are recorded here. The format follows
   that was gone. In the same way the matches of a search over more than 2,000 rows could come back to a find bar just
   closed, or over text just edited. What a view has cancelled changes nothing now, however it ended, in all three views.
 
+- **`mutate-gates` and `catch-crash` read a run a CI runner coloured.** The first found no guard tripped in one and the
+  second none of its counts, so a passing run was refused. Each takes every escape out of a run before reading it, as
+  `mutate-behaviour` does, and `mutate-gates --read <log>` says what it reads in a captured run, building nothing.
+
 - **`mutate-behaviour` reads a run a CI runner coloured.** On a runner `dotnet test` writes colour codes into a pipe
   as well, starting each line it colours with one, so the harness found no failed test in a run there and read every
   kill as a host that died: `RestoreAfterRevertTests` failed on every leg of plan 00039's pull request that way. It
