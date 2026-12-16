@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Rendering;
 using Bennewitz.Ninja.DiffView.Tests.Composite;
 using Bennewitz.Ninja.DiffView.Tests.Presenter;
 using Bennewitz.Ninja.DiffView.Core;
@@ -272,17 +273,19 @@ public sealed class InlineDiffViewTests
 
         List<RenderFaultEventArgs> faults = [];
         host.View.RenderFault += (_, e) => faults.Add(e);
+        TextView text = host.Pane.TextArea.TextView;
         host.Pane.PaddingSourceForTesting = _ => throw new InvalidOperationException("bad padding");
-        host.Pane.TextArea.TextView.Redraw();
-        InlineHost.Layout();
-        InlineHost.Layout();
+        text.Redraw();
+        using WriteableBitmap frame = host.Capture();
 
         Assert.Single(faults);
         Assert.Equal(DiffViewState.Degraded, host.View.State);
         Assert.Equal("Degraded", host.View.StatusStrip!.StateText);
         Assert.True(host.Pane.IsDegraded);
-        // The generator disabled itself; the text layer is untouched.
-        Assert.NotEmpty(host.Pane.BackgroundRenderer.LastDrawn);
+        // The generator disabled itself; the text layer is untouched, so a frame drawn after the fault still has line 1.
+        Point origin = text.TranslatePoint(new Point(0, 0), host.Window) ?? throw new InvalidOperationException("The pane is not in the window.");
+        PixelRect firstRow = PixelProbe.Inside(origin.X, origin.Y, origin.X + 150, origin.Y + text.DefaultLineHeight);
+        Assert.True(PixelProbe.Count(frame, firstRow, PixelProbe.IsDark) > 0, "line 1's glyphs should still render");
         Assert.Equal(host.View.Inline!.Lines.Count, host.View.PaneDocument.LineCount);
 
         // The log names the pane it happened on, which is neither side.
