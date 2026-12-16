@@ -14,8 +14,8 @@ using Semi.Avalonia;
 [assembly: AvaloniaTestApplication(typeof(BaselineTestApp))]
 
 // The isolation every test here has always run under, stated as BNCQ3004 asks: ordinary tests share this assembly
-// with the headless ones, and PerAssembly would hand them all one application. Whether the headless tests move to an
-// assembly of their own is open item 45's question.
+// with the headless ones, and PerAssembly would hand them all one application. Plan 00040 kept it, and what it lets
+// happen to a test that is starting is what ClaimingTheUiThreadFirst below is for.
 [assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerTest)]
 
 namespace Bennewitz.Ninja.AgentBaseline.Tests;
@@ -54,6 +54,7 @@ public sealed class BaselineTestApp : Application
                          {
                              DefaultFamilyName = MonoFamilyName,
                              FontFallbacks = [new FontFallback { FontFamily = new FontFamily(MonoFamilyName) }],
-                         });
+                         })
+                         .ClaimingTheUiThreadFirst();
     }
 }
