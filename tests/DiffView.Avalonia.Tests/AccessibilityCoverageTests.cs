@@ -156,8 +156,9 @@ public sealed class AccessibilityCoverageTests
 
     /// <summary>
     /// A floor on the baseline tool's share of the findings scan, set at half the 8 its review window carried
-    /// when the floor came — seven buttons and the view — and below the 11 it carries since plan 00038's two
-    /// section buttons: ten buttons and the view.
+    /// when the floor came — seven buttons and the view — and below the 10 it carries now: nine buttons and the
+    /// view. Its theme button is a tenth, AppServices', whose name is set in code and is asserted over the
+    /// window itself, in <c>StartupTests</c>.
     /// </summary>
     /// <remarks>
     /// ⛔ <b>Asserted against the tool's own subject, as the demo's floor is against the demo's</b>, and for

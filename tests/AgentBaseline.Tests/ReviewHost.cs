@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media.TextFormatting;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
@@ -35,6 +36,9 @@ namespace Bennewitz.Ninja.AgentBaseline.Tests;
 internal sealed class ReviewHost : IDisposable
 {
     private static readonly TimeSpan BuildTimeout = TimeSpan.FromSeconds(30);
+
+    /// <summary>The theme the application asked for before this window was shown, for <see cref="Dispose"/> to put back.</summary>
+    private readonly ThemeVariant? _requestedTheme = Application.Current!.RequestedThemeVariant;
 
     /// <summary>A bare window holding a view, for a session driven from code.</summary>
     internal ReviewHost()
@@ -203,7 +207,15 @@ internal sealed class ReviewHost : IDisposable
         Layout();
     }
 
-    public void Dispose() => Window.Close();
+    /// <summary>
+    /// Closes the window, and has the application ask for the theme it asked for before: the window's theme button
+    /// switches the whole application, and the service behind it leaves the last theme asked for in place.
+    /// </summary>
+    public void Dispose()
+    {
+        Window.Close();
+        Application.Current!.RequestedThemeVariant = _requestedTheme;
+    }
 
     private DiffPanePresenter Pane(string part) =>
         View.GetVisualDescendants().OfType<DiffPanePresenter>().Single(p => p.Name == part);

@@ -1,12 +1,12 @@
 {
   // Plan 00037 step 3: AgentBaseline logs its review, decisions 8 and 9, through the demo's pipeline under its own
-  // name. One line for each move, press of the section walk, verb, save and theme switch, saying where a move or a
-  // press came from and what was marked when a verb did nothing for want of a mark in its pane, and none for a caret's
-  // move; the start-up's command line, corpus, seed, decision file and what it left out, or why it refused; the
-  // window's size as it opens and once a resize rests; the view handed the factory, so its panes' acts land in the
-  // same log with the library's interaction lines alone raised; the options the start-up hands the diagnostics
-  // package, which must accept them; a take's and a drop's edits written as the tool's own, source=host, and typing
-  // as the reader's; and no line carrying the text under review.
+  // name. One line for each move, press of the section walk, verb, save and theme switch, the last of them
+  // AppServices' own, saying where a move or a press came from and what was marked when a verb did nothing for want
+  // of a mark in its pane, and none for a caret's move; the start-up's command line, corpus, seed, decision file and
+  // what it left out, or why it refused; the window's size as it opens and once a resize rests; the view handed the
+  // factory, so its panes' acts land in the same log with the library's interaction lines alone raised; the options
+  // the start-up hands the diagnostics package, which must accept them; a take's and a drop's edits written as the
+  // tool's own, source=host, and typing as the reader's; and no line carrying the text under review.
   //
   //   dotnet run scripts/mutate-behaviour.cs -- --set tests/AgentBaseline.Tests/Mutations/review-log.json
   "project": "tests/AgentBaseline.Tests/AgentBaseline.Tests.csproj",
@@ -51,12 +51,13 @@
       "because": "a line per event is what buries the path a line per act lets a reader follow, decision 1"
     },
     {
-      "name": "the theme switch goes unwritten",
-      "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
-      "old": "ReviewLog.Theme(ReviewLogging.Review, app.RequestedThemeVariant == ThemeVariant.Dark ? \"dark\" : \"light\");",
-      "new": "",
+      "name": "the review writes to a logger other than the process's",
+      "file": "src/AgentBaseline/ReviewLogging.cs",
+      "old": "new SerilogLoggerFactory(Serilog.Log.Logger)",
+      "new": "new SerilogLoggerFactory(Serilog.Core.Logger.None)",
       "killer": "A_scripted_review_writes_one_line_per_move_verb_save_and_theme_switch_and_none_for_a_caret_move",
-      "says": "Collections differ"
+      "says": "Collections differ",
+      "because": "AppServices writes the theme switch to the process's logger, so the review's lines are in one log with it only while they go there too"
     },
     {
       "name": "a take's outcome reaches its hole as the enum",

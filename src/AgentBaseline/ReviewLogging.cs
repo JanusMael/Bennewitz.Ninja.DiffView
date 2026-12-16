@@ -81,13 +81,13 @@ internal static class ReviewLogging
         FileNamePrefix = "agentbaseline",
     };
 
-    /// <summary>Writes through the process's Serilog logger, which the diagnostics package configures.</summary>
-    internal static void Initialize() => Initialize(Serilog.Log.Logger);
-
-    /// <summary>Writes through <paramref name="logger"/>: the process's own, or a test's.</summary>
-    internal static void Initialize(Serilog.ILogger logger)
+    /// <summary>
+    /// Writes through the process's Serilog logger as it is now, which the diagnostics package configures and which
+    /// AppServices' theme switch writes through too.
+    /// </summary>
+    internal static void Initialize()
     {
-        Factory = new InteractionAtInformation(new SerilogLoggerFactory(logger));
+        Factory = new InteractionAtInformation(new SerilogLoggerFactory(Serilog.Log.Logger));
         Review = Factory.CreateLogger(Category);
     }
 

@@ -1,4 +1,12 @@
+using Avalonia;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Logging;
+using Avalonia.Styling;
+using Avalonia.VisualTree;
+using Bennewitz.Ninja.DiffView.Tests;
 
 namespace Bennewitz.Ninja.AgentBaseline.Tests;
 
@@ -441,11 +449,63 @@ public sealed class StartupTests
         ReviewWindow window = new();
         using ReviewHost host = new(window);
 
-        Assert.Same(window, await host.AwaitBuildAsync(() => Startup.Open(plan, window)));
+        Assert.Same(window, await host.AwaitBuildAsync(() => Startup.Open(plan, window, Application.Current!)));
 
         ReviewSession session = Assert.IsType<ReviewSession>(window.Session);
         Assert.Same(plan.Queue, session.Queue);
         Assert.Equal(plan.Earlier, session.Durable.Decisions);
         Assert.Equal(2, session.Durable.Inherited);
+    }
+
+    /// <summary>
+    /// Brian's of 2026-11-16: the theme button names the theme a click switches to, never the one on screen, and a click
+    /// switches the whole application, not the window alone. Until the first one the application asks for no theme of
+    /// its own, which is how Avalonia follows the system's.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task The_window_opens_in_the_systems_theme_and_its_button_switches_the_whole_app_to_the_theme_it_names()
+    {
+        TestLogSink.Instance.Clear();
+        using FixtureTree tree = new();
+        StartupPlan plan = Startup.Prepare(new StartupRequest(ManifestOf(tree), true, null, null), Cancellation);
+        Application app = Application.Current!;
+        ReviewWindow window = new();
+        using ReviewHost host = new(window);
+        await host.AwaitBuildAsync(() => Startup.Open(plan, window, app));
+
+        // The headless platform reports no colours, which Avalonia reads as a light system.
+        Assert.Equal(ThemeVariant.Default, app.RequestedThemeVariant);
+        Assert.Equal(ThemeVariant.Light, window.ActualThemeVariant);
+        AssertNames(window.ThemeButton, "☾ Dark", "Switch to dark theme");
+
+        ClickTheme(window);
+        Assert.Equal(ThemeVariant.Dark, app.RequestedThemeVariant);
+        Assert.Equal(ThemeVariant.Dark, window.ActualThemeVariant);
+        AssertNames(window.ThemeButton, "☀ Light", "Switch to light theme");
+
+        ClickTheme(window);
+        Assert.Equal(ThemeVariant.Light, app.RequestedThemeVariant);
+        Assert.Equal(ThemeVariant.Light, window.ActualThemeVariant);
+        AssertNames(window.ThemeButton, "☾ Dark", "Switch to dark theme");
+
+        TestLogSink.AssertNoWarnings(LogArea.Binding);
+    }
+
+    private static void ClickTheme(ReviewWindow window)
+    {
+        ((IInvokeProvider)ControlAutomationPeer.CreatePeerForElement(window.ThemeButton)).Invoke();
+        ReviewHost.Layout();
+    }
+
+    /// <summary>
+    /// <paramref name="button"/> shows <paramref name="label"/>, is read out as <paramref name="name"/>, and says
+    /// something to a pointer resting on it. The button sets its name and its tooltip in code, so neither gate that
+    /// reads this window's markup, <c>AccessibilityCoverageTests</c> or <c>TooltipCoverageTests</c>, sees them.
+    /// </summary>
+    private static void AssertNames(Button button, string label, string name)
+    {
+        Assert.Equal(label, string.Join(" ", button.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text)));
+        Assert.Equal(name, ControlAutomationPeer.CreatePeerForElement(button).GetName());
+        Assert.False(string.IsNullOrWhiteSpace(ToolTip.GetTip(button) as string), "the theme button says nothing to a pointer resting on it");
     }
 }

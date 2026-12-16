@@ -57,7 +57,7 @@ internal sealed class App(StartupPlan plan) : Application
             Dispatcher.UIThread.UnhandledException += OnUiThreadUnhandledException;
             TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 
-            desktop.MainWindow = Startup.Open(plan, new ReviewWindow());
+            desktop.MainWindow = Startup.Open(plan, new ReviewWindow(), this);
 
             // The F12 window has no owner, so closing the review must end the process.
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
