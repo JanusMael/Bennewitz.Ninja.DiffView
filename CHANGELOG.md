@@ -68,6 +68,9 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Changed
 
+- **Avalonia moves to `12.1.3`, the lowest version a host can now have.** AppServices' Avalonia package needs it, and
+  open item 44 adopts a control of that package's. `12.1.3` draws through the SkiaSharp `12.1.2` did, and nothing the
+  library draws or does changes.
 - **The find bar's row wraps.** Its controls went past the edge of a view narrower than they were, where they could be
   neither seen nor clicked; they go on to a second line now, in the same order for the eye and for Tab. The match count
   keeps a place as wide as the longest count a search can show, in the new `DiffFindBar.LongestCountText`, so typing
