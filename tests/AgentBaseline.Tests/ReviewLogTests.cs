@@ -6,7 +6,8 @@ using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Styling;
+using Bennewitz.Ninja.AppServices.Abstractions;
+using Bennewitz.Ninja.AppServices.AvaloniaUI;
 using Bennewitz.Ninja.DiffView;
 using Bennewitz.Ninja.DiffView.Tests;
 using Serilog;
@@ -115,41 +116,36 @@ public sealed class ReviewLogTests
         ReviewWindow window = new();
         using ReviewHost host = new(window);
         await host.AwaitBuildAsync(() => window.Review(queue));
-        ThemeVariant? requested = Application.Current!.RequestedThemeVariant;
-        try
-        {
-            // ⭐ A caret's move is not an act, in either pane: nothing at all is written for it.
-            int before = log.Lines().Count;
-            ReviewHost.PutCaret(host.Right, 9);
-            ReviewHost.PutCaret(host.Left, 5);
-            ReviewHost.PutCaret(host.Right, 13);
-            Assert.Equal(before, log.Lines().Count);
+        using AvaloniaThemeService theme = new(Application.Current!, ThemeMode.System);
+        window.ThemeButton.Service = theme;
 
-            await DriveAsync(host, window, saved);
-            string switchedTo = window.ActualThemeVariant == ThemeVariant.Dark ? "light" : "dark";
-            Click(window.ThemeButton);
+        // ⭐ A caret's move is not an act, in either pane: nothing at all is written for it.
+        int before = log.Lines().Count;
+        ReviewHost.PutCaret(host.Right, 9);
+        ReviewHost.PutCaret(host.Left, 5);
+        ReviewHost.PutCaret(host.Right, 13);
+        Assert.Equal(before, log.Lines().Count);
 
-            int one = queue.Items[0].Changes;
-            int two = queue.Items[1].Changes;
-            Assert.Equal(
-                [
-                    "[Review.Take] section=\"One\" candidate=\"machine 1\" outcome=replaced source=button",
-                    "[Review.Leave] section=\"Two\" candidate=\"machine 1\" outcome=left source=button",
-                    "[Review.Defer] section=\"Three\" candidate=\"machine 1\" outcome=deferred source=button",
-                    "[Review.Drop] section=\"Two\" outcome=dropped source=button",
-                    $"[Review.Move] direction=next outcome=moved candidate=\"machine 2\" position=2 count=2 changes={two} source=keyboard",
-                    $"[Review.Move] direction=next outcome=atEnd candidate=\"machine 2\" position=2 count=2 changes={two} source=keyboard",
-                    $"[Review.Move] direction=previous outcome=moved candidate=\"machine 1\" position=1 count=2 changes={one} source=button",
-                    "[Review.Save] outcome=cancelled source=button",
-                    $"[Review.Save] outcome=saved path=\"{Path.GetFullPath(saved)}\" staleAccepted=0 source=button",
-                    $"[Review.Theme] theme={switchedTo} source=button",
-                ],
-                log.Lines("[Review."));
-        }
-        finally
-        {
-            Application.Current!.RequestedThemeVariant = requested;
-        }
+        await DriveAsync(host, window, saved);
+        Click(window.ThemeButton);
+
+        // The theme's line is AppServices', written as the button switches it, and the one line the switch has.
+        int one = queue.Items[0].Changes;
+        int two = queue.Items[1].Changes;
+        Assert.Equal(
+            [
+                "[Review.Take] section=\"One\" candidate=\"machine 1\" outcome=replaced source=button",
+                "[Review.Leave] section=\"Two\" candidate=\"machine 1\" outcome=left source=button",
+                "[Review.Defer] section=\"Three\" candidate=\"machine 1\" outcome=deferred source=button",
+                "[Review.Drop] section=\"Two\" outcome=dropped source=button",
+                $"[Review.Move] direction=next outcome=moved candidate=\"machine 2\" position=2 count=2 changes={two} source=keyboard",
+                $"[Review.Move] direction=next outcome=atEnd candidate=\"machine 2\" position=2 count=2 changes={two} source=keyboard",
+                $"[Review.Move] direction=previous outcome=moved candidate=\"machine 1\" position=1 count=2 changes={one} source=button",
+                "[Review.Save] outcome=cancelled source=button",
+                $"[Review.Save] outcome=saved path=\"{Path.GetFullPath(saved)}\" staleAccepted=0 source=button",
+                "[Theme.Toggle] from=System to=Dark",
+            ],
+            log.Lines().Where(l => l.StartsWith("[Review.", StringComparison.Ordinal) || l.StartsWith("[Theme.", StringComparison.Ordinal)));
     }
 
     [AvaloniaFact]
@@ -510,19 +506,22 @@ public sealed class ReviewLogTests
             [e.MessageTemplate.Text, e.RenderMessage(CultureInfo.InvariantCulture), .. e.Properties.Values.Select(v => v.ToString()), e.Exception?.ToString() ?? string.Empty]);
 
     /// <summary>
-    /// The review's log, captured: <see cref="ReviewLogging"/> initialised over a logger into a list at the level the
-    /// tool keeps, so a Debug line reaches it only if the tool raised it, and put back on dispose. Made before the
-    /// window, whose view takes the factory as it is built.
+    /// The tool's log, captured: the process's logger, as the diagnostics package sets it, writing into a list at the
+    /// level the tool keeps, so a Debug line reaches it only if the tool raised it, and both it and
+    /// <see cref="ReviewLogging"/> put back on dispose. Made before the window, whose view takes the factory as it is
+    /// built.
     /// </summary>
     private sealed class CapturedLog : IDisposable
     {
+        private readonly ILogger _before = Log.Logger;
         private readonly Logger _logger;
         private readonly FamilySink.Capture _sink = new();
 
         public CapturedLog()
         {
             _logger = new LoggerConfiguration().MinimumLevel.Information().WriteTo.Sink(_sink).CreateLogger();
-            ReviewLogging.Initialize(_logger);
+            Log.Logger = _logger;
+            ReviewLogging.Initialize();
         }
 
         public IReadOnlyList<LogEvent> Events() => _sink.Events();
@@ -534,6 +533,7 @@ public sealed class ReviewLogTests
         public void Dispose()
         {
             ReviewLogging.ResetForTesting();
+            Log.Logger = _before;
             _logger.Dispose();
         }
     }

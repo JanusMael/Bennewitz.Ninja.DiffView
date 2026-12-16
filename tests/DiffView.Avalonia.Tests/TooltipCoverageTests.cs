@@ -32,8 +32,12 @@ public sealed class TooltipCoverageTests
     /// </remarks>
     private const int LibraryFloor = 15;
 
-    /// <summary>The review window's seven buttons: a floor of the same kind as <see cref="LibraryFloor"/>.</summary>
-    private const int BaselineFloor = 7;
+    /// <summary>
+    /// The review window's nine buttons: a floor of the same kind as <see cref="LibraryFloor"/>. Its theme button is a
+    /// tenth, AppServices', whose tooltip is set in code and is asserted over the window itself, in
+    /// <c>StartupTests</c>.
+    /// </summary>
+    private const int BaselineFloor = 9;
 
     [Fact]
     public void Every_input_control_the_repository_writes_in_markup_carries_a_tooltip()

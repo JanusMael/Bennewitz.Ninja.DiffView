@@ -24,7 +24,7 @@ internal enum ReviewVerb
 /// Every line the review writes, and the one place each is formatted — plan 00037 decisions 2, 8 and 9: the
 /// start-up's command line, corpus, seed, decision file and what the corpus left out; each move, with the candidate
 /// it showed; each press of the section walk, with where it went; each verb, with the section's heading path and what
-/// it did, or with what the window marked instead; each save's outcome; the theme switch; and the window's size.
+/// it did, or with what the window marked instead; each save's outcome; and the window's size.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -35,8 +35,12 @@ internal enum ReviewVerb
 /// </para>
 /// <para>
 /// Where an act came from is <c>source=</c>: a move and a press of the section walk are the keyboard's or a button's,
-/// and every verb, the save and the theme switch are buttons' alone, so their lines carry it as written. A caret's
-/// move writes nothing, typing included: a line is an act, never an event (decision 1).
+/// and every verb and the save are buttons' alone, so their lines carry it as written. A caret's move writes nothing,
+/// typing included: a line is an act, never an event (decision 1).
+/// </para>
+/// <para>
+/// The theme switch has no line here. AppServices' service writes one at each, <c>[Theme.Toggle] from=… to=…</c>, to
+/// the process's own logger, which is the log these lines go to.
 /// </para>
 /// </remarks>
 internal static class ReviewLog
@@ -266,10 +270,6 @@ internal static class ReviewLog
     /// <summary>A save the file system refused, with why: nothing, or not all of it, was written.</summary>
     internal static void SaveFailed(ILogger logger, Exception exception) =>
         logger.LogWarning(exception, "[Review.Save] outcome=failed source=button reason=\"{Reason}\"", exception.Message);
-
-    /// <summary>The theme the operator switched the application to.</summary>
-    internal static void Theme(ILogger logger, string theme) =>
-        logger.LogInformation("[Review.Theme] theme={Theme} source=button", theme);
 
     /// <summary>The window's size and scaling, as it opens and once a resize has rested.</summary>
     internal static void WindowSize(ILogger logger, int width, int height, double scaling) =>

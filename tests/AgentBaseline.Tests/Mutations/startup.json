@@ -3,8 +3,9 @@
   // command line, the plan it reads, what is said before the window opens, the window opened on it, and
   // the line under the panes that says what the durable store knows about the section at the right
   // pane's caret — and, since 2026-11-10, names the baseline's section at the left one, whichever moved
-  // last, in a band of its own, and since plan 00035 shades that section in its pane. Every test in the two
-  // files is held to it: a full run fails while any is killed by none. What the verbs do with the section the
+  // last, in a band of its own, and since plan 00035 shades that section in its pane; and the theme the window
+  // opens in, with the button that switches it. Every test in the two files is held to it: a full run fails while
+  // any is killed by none. What the verbs do with the section the
   // window names is named-section.json's, beside this one.
   //
   //   dotnet run scripts/mutate-behaviour.cs -- --set tests/AgentBaseline.Tests/Mutations/startup.json
@@ -168,6 +169,41 @@
       "old": "window.Review(plan.Queue, plan.Earlier);",
       "new": "window.Review(plan.Queue);",
       "killer": "The_window_opens_on_the_plan_with_every_earlier_decision_in_its_store"
+    },
+    {
+      "name": "the theme button is given no theme to switch",
+      "file": "src/AgentBaseline/Startup.cs",
+      "old": "window.ThemeButton.Service = theme;",
+      "new": "",
+      "killer": "The_window_opens_in_the_systems_theme_and_its_button_switches_the_whole_app_to_the_theme_it_names",
+      "says": "Strings differ",
+      "because": "AppServices' button shows nothing without a service, and a click on it then switches nothing"
+    },
+    {
+      "name": "the window opens in a theme of its own rather than the system's",
+      "file": "src/AgentBaseline/Startup.cs",
+      "old": "ThemeMode.System",
+      "new": "ThemeMode.Light",
+      "killer": "The_window_opens_in_the_systems_theme_and_its_button_switches_the_whole_app_to_the_theme_it_names",
+      "says": "Expected: Default"
+    },
+    {
+      "name": "the theme button has one name whichever theme it switches to",
+      "file": "src/AgentBaseline/ReviewWindow.axaml",
+      "old": "<theme:ThemeToggleButton x:Name=\"ThemeButton\" />",
+      "new": "<theme:ThemeToggleButton x:Name=\"ThemeButton\" AutomationProperties.Name=\"Toggle theme\" />",
+      "killer": "The_window_opens_in_the_systems_theme_and_its_button_switches_the_whole_app_to_the_theme_it_names",
+      "says": "Toggle theme",
+      "because": "a name the host sets wins over the button's own, and this one says nothing of where a click leads"
+    },
+    {
+      "name": "the theme button's tooltip is blank",
+      "file": "src/AgentBaseline/ReviewWindow.axaml",
+      "old": "<theme:ThemeToggleButton x:Name=\"ThemeButton\" />",
+      "new": "<theme:ThemeToggleButton x:Name=\"ThemeButton\" ToolTip.Tip=\"\" />",
+      "killer": "The_window_opens_in_the_systems_theme_and_its_button_switches_the_whole_app_to_the_theme_it_names",
+      "says": "says nothing to a pointer resting on it",
+      "because": "a tooltip the host sets wins too, and the gate over the markup does not read this button"
     },
     {
       "name": "the order is said the other way round",

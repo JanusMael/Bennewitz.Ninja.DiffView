@@ -5,7 +5,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using Avalonia.Styling;
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -70,12 +69,13 @@ namespace Bennewitz.Ninja.AgentBaseline;
 /// the candidate it showed and whether F8 or a button made it; each press of the section walk, with the section and
 /// the pane it landed on or why it went nowhere, and whether Ctrl+N, Ctrl+P or a button made it; each verb, with the
 /// section's heading path and what it did, a refusal included, or with what the window named instead; each save's
-/// outcome; the theme switch; and the window's size as it opens and once a resize has rested. <see cref="ReviewLog"/> formats
-/// each. A caret's move writes nothing. The view is handed <see cref="ReviewLogging.Factory"/>, so its panes' clicks
-/// and selections land in the same log.
+/// outcome; and the window's size as it opens and once a resize has rested. <see cref="ReviewLog"/> formats each, the
+/// theme switch's line alone being AppServices'. A caret's move writes nothing. The view is handed
+/// <see cref="ReviewLogging.Factory"/>, so its panes' clicks and selections land in the same log.
 /// </para>
 /// <para>
-/// <see cref="Startup.Open"/> starts the review the command line names in this window.
+/// <see cref="Startup.Open"/> starts the review the command line names in this window, and gives
+/// <see cref="ThemeButton"/> the application's theme to switch.
 /// </para>
 /// </remarks>
 internal sealed partial class ReviewWindow : Window
@@ -191,10 +191,6 @@ internal sealed partial class ReviewWindow : Window
         KeyBindings.Add(new KeyBinding { Gesture = NextSectionGesture, Command = nextSection, CommandParameter = ReviewLog.Keyboard });
         KeyBindings.Add(new KeyBinding { Gesture = PreviousSectionGesture, Command = previousSection, CommandParameter = ReviewLog.Keyboard });
 
-        ThemeButton.Click += OnThemeButtonClick;
-        ActualThemeVariantChanged += OnActualThemeVariantChanged;
-        ShowThemeLabel();
-
         ChooseSavePath = ChooseInDialogAsync;
         View.TemplateApplied += OnViewTemplateApplied;
 
@@ -262,33 +258,6 @@ internal sealed partial class ReviewWindow : Window
             ScheduleSize();
         }
     }
-
-    /// <summary>
-    /// Switches the whole application to the theme <see cref="ThemeButton"/> names, so the window's chrome and the view's
-    /// tokens move together. Until the first click the application's requested theme is its default, which follows the
-    /// system's; a click sets one, and the system is followed no longer.
-    /// </summary>
-    /// <remarks>
-    /// Brian's of 2026-11-16, in the shape of ClaudeForge's theme button, which AppKit was asked the same day to publish
-    /// for every app; this gives way to that one once it is out.
-    /// </remarks>
-    private void OnThemeButtonClick(object? sender, RoutedEventArgs e)
-    {
-        if (Application.Current is { } app)
-        {
-            app.RequestedThemeVariant = ActualThemeVariant == ThemeVariant.Dark ? ThemeVariant.Light : ThemeVariant.Dark;
-            ReviewLog.Theme(ReviewLogging.Review, app.RequestedThemeVariant == ThemeVariant.Dark ? "dark" : "light");
-        }
-    }
-
-    private void OnActualThemeVariantChanged(object? sender, EventArgs e) => ShowThemeLabel();
-
-    /// <summary>
-    /// Labels <see cref="ThemeButton"/> with the theme a click switches to, never the one shown: a switch labelled with
-    /// the theme on screen reads as the other one the moment it is used, which is what Brian found of its first cut.
-    /// </summary>
-    private void ShowThemeLabel() =>
-        ThemeButton.Content = ActualThemeVariant == ThemeVariant.Dark ? "☀ Light" : "☾ Dark";
 
     private bool HasReview() => session is not null;
 

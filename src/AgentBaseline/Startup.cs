@@ -1,4 +1,7 @@
 using System.Text;
+using Avalonia;
+using Bennewitz.Ninja.AppServices.Abstractions;
+using Bennewitz.Ninja.AppServices.AvaloniaUI;
 
 namespace Bennewitz.Ninja.AgentBaseline;
 
@@ -154,12 +157,24 @@ internal static class Startup
 
     /// <summary>
     /// Starts the review <paramref name="plan"/> describes in <paramref name="window"/> — its queue, and
-    /// every decision the decision file held — and hands the window back.
+    /// every decision the decision file held — and hands the window back, its theme button switching
+    /// <paramref name="application"/>'s theme.
     /// </summary>
-    internal static ReviewWindow Open(StartupPlan plan, ReviewWindow window)
+    /// <remarks>
+    /// The application follows the system's theme until the button's first click, which asks for one: nothing here
+    /// keeps a choice between runs. The theme is the application's, so the window's chrome, the view's tokens and any
+    /// dialog move together. One service holds it for as long as the window is open, because a second one over the
+    /// same application would leave the first with a mode nobody asked for.
+    /// </remarks>
+    internal static ReviewWindow Open(StartupPlan plan, ReviewWindow window, Application application)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(window);
+        ArgumentNullException.ThrowIfNull(application);
+
+        AvaloniaThemeService theme = new(application, ThemeMode.System);
+        window.ThemeButton.Service = theme;
+        window.Closed += (_, _) => theme.Dispose();
 
         window.Review(plan.Queue, plan.Earlier);
         return window;

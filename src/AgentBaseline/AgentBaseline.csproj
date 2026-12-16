@@ -16,6 +16,8 @@
          BaselineTestApp applies, so a test asserts the window the operator sees. -->
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Semi.Avalonia" />
+    <!-- The window's theme button, and the service through which a click switches the whole application. -->
+    <PackageReference Include="Bennewitz.Ninja.AppServices.Avalonia" />
     <!-- Plan 00037 step 3's log: the demo's logging and crash-handling pipeline, from the local feed, with Serilog
          flowing from it, and the bridge that hands the view a Microsoft.Extensions.Logging factory over it. -->
     <PackageReference Include="LayeredEditors.Avalonia.Diagnostics" />

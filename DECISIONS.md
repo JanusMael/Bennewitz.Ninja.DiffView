@@ -5568,6 +5568,9 @@ the window holds no handler on anything that outlives it.
 reusable: every app of his needs one, and ClaudeForge's is woven through its view model and its window state. This
 button gives way to AppKit's once that is published, open item 44.
 
+**Superseded 2026-12-15 — it has given way.** The button is AppServices' `ThemeToggleButton`, and the handler, the
+label and the subscription this section describes are gone: *The review window's theme button is AppServices'*.
+
 ## The reference sources are fetched by AppKit's shared script
 
 On 2026-11-16 the AppKit session sent word that Brian wants one way across his repositories to fetch reference
@@ -5910,6 +5913,9 @@ factory, writes its panes' clicks, selections and folds into the same file.
 **A move says what made it.** F8 and the next button run one command, so the key binding hands the command
 `ReviewLog.Keyboard` as its parameter and a button hands none, which the command reads as a button. A verb, the save
 and the theme switch have a button and no key, and write `source=button` as written.
+
+**Superseded 2026-12-15 — the theme switch's line.** `[Review.Theme]` is gone. AppServices' service writes the switch,
+`[Theme.Toggle] from=System to=Dark`, to the same log: *The review window's theme button is AppServices'*.
 
 **A refusal is `Information`, a failure `Warning`.** A verb or a save the tool refused is the tool doing what it was
 built to do, and its line gives the refusal's message, which names heading paths, titles and labels and never quotes
@@ -6601,3 +6607,35 @@ the UI dispatcher, so open item 45 is as open as before.
 
 **No picture moved.** Before the change was made the whole suite ran under Linux with the new version laid over item
 53's branch as it then stood, and each of the 66 frame baselines passed as it was.
+
+## The review window's theme button is AppServices'
+
+2026-12-15, open item 44. Brian's word of 2026-11-16 was that AgentBaseline's theme button might give way to one
+every app of his could use. AppServices published it, `ThemeToggleButton` in `Bennewitz.Ninja.AppServices.Avalonia`,
+and AgentBaseline takes it at `2026.4.1210`.
+
+**The markup says that the button is there, and nothing more.** It shows ☾ Dark or ☀ Light, the theme a click switches
+to, as the button it replaces did. What it is called is its own now: it is read out as *Switch to dark theme* or
+*Switch to light theme*, where this window's said *Toggle theme* whichever it was, and it is found by `ThemeToggle`,
+where this window's was `ToggleTheme`, so one id finds the button in every application that takes it. Its tooltip is
+the package's too, which says what a click does and no longer that the system's theme is followed until the first.
+
+**The start-up gives it its service, not the window.** A service asks the application for a theme as it is built, and
+an application has one. A window that built its own would put the application back to the system's theme every time a
+window was made, as nearly every test of this tool makes one. Nor is it built in `App`, where AppServices' guide builds
+it, because no headless test reaches `App`: `Startup.Open` takes the application as it takes the window, so a test opens
+the window as the tool does, finds the application asking for no theme, and clicks its way to each.
+
+**The switch is written by the service.** Its line is `[Theme.Toggle] from=System to=Dark`, at `Information`, to
+Serilog's process-wide logger, which the diagnostics package configures and the review already writes through, so it
+lands where `[Review.Theme]` did. That line went with the handler that wrote it, because two lines for one click read
+as two clicks. The tests' captured log stands in for the process's logger now, so they read both as one log.
+
+**Two gates read one button fewer, and a test reads that one.** `BNXQ1002` and `BNXQ1011` find a control in markup by
+its element's name and look for its name and its tooltip beside it. `ThemeToggleButton` is not a name they know, and it
+sets both in code. So the test that opens the window asserts both over the button itself, and a tooltip gate whose floor
+said seven buttons, from before the window had ten, now says the nine it reads.
+
+**Only the theme comes.** The package brings dialogs, file pickers and a bridge for Avalonia's log too, and this tool
+has those from `LayeredEditors.Avalonia.Diagnostics` or from Avalonia. Moving them is plan 00032's, and nothing here
+uses them.

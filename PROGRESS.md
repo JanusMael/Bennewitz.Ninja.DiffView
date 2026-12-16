@@ -1930,6 +1930,11 @@ wording.
     CI makes, with no warning; a full gate run, all 148 mutations as declared and all 97 guards tripped first; and
     every committed proof set, since each resolves Avalonia, 844 mutations in 34 sets and every one as declared.
 
+    ✅ **Done 2026-12-15 on `feat/the-shared-theme-button`.** The window's button is `ThemeToggleButton`, at
+    `2026.4.1210`, and the handler, the label and the log line it needed are gone. `Startup.Open` gives it its service,
+    so a test opens the window as the tool does and clicks through both themes. It carries its own name, tooltip and
+    id, `ThemeToggle`. `DECISIONS.md`, *The review window's theme button is AppServices'*.
+
 45. **A headless flake DiffView's test assemblies are open to — the Templates session, 2026-11-16, routing a finding
     of the ClaudeForge session's.** Under Avalonia's default `PerTest` isolation, a thread that reads
     `Dispatcher.UIThread` before the headless platform builds its compositor takes the UI thread, and a test then fails

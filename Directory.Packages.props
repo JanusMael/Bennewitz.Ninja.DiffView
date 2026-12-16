@@ -34,6 +34,9 @@
          real candidates' actual shape. App-only — AgentBaseline is IsPackable=false, so this reaches
          no package, neither shipped assembly and none of the gates. -->
     <PackageVersion Include="Markdig" Version="1.4.1" />
+    <!-- AppServices' theme switch: its ThemeToggleButton and the service behind it (open item 44). App-only, as
+         Markdig is. It needs Avalonia 12.1.3 or later, so Avalonia's pin goes no lower while this one is here. -->
+    <PackageVersion Include="Bennewitz.Ninja.AppServices.Avalonia" Version="2026.4.1210" />
   </ItemGroup>
 
   <ItemGroup Label="Logging and diagnostics">
