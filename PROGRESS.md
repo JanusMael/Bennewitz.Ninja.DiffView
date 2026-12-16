@@ -1924,8 +1924,8 @@ wording.
     `Bennewitz.Ninja.AppServices.Avalonia`, so it waits now for plan 00037's merge, whose branch changes the window's
     code.
     Read ahead on 2026-12-15: that package, at `2026.4.1203` and at `2026.4.1210` alike, needs Avalonia `12.1.3` or
-    later, and this repository pins `12.1.2`. So Avalonia moves first, a change of its own ahead of this one, and to
-    `12.1.3`, which the family's other Avalonia repositories pin.
+    later, and this repository pinned `12.1.2`. So Avalonia moved first, 2026-12-15 on `build/avalonia-12.1.3`, a change
+    of its own ahead of this one: `DECISIONS.md`, *Avalonia moves to 12.1.3*.
 
 45. **A headless flake DiffView's test assemblies are open to — the Templates session, 2026-11-16, routing a finding
     of the ClaudeForge session's.** Under Avalonia's default `PerTest` isolation, a thread that reads
@@ -4123,7 +4123,7 @@ against the library's key set, where
 | Trimmed self-contained publish of the demo, linux-x64 | 57 MB after Phase 9 — TextMateSharp's grammars and themes (51 MB after Phase 5, 50 MB after Phase 4, 48 MB through Phase 3) | `dotnet publish -c Release -r linux-x64 --self-contained true` |
 | Priming 10,000 padding gaps in one pass | 10.3–10.5 s (two runs) | `Item6_priming_cost_for_ten_thousand_gaps`, this machine, Debug; quadratic in the text view's built-line list |
 | Priming 10,000 padding gaps in batches of 256 with `Redraw()` between batches | 200–240 ms (two runs) | same test, including the layout pass that republishes the extent |
-| Fluent 12.1.2 inventory | 1153 keys, 85 files per variant | `docs/theme-audit.md` |
+| Fluent 12.1.3 inventory | 1153 keys, 85 files per variant | `docs/theme-audit.md` |
 | Semi 12.1.0.1 inventory | 2225–2242 keys, 285 files per variant | `docs/theme-audit.md` |
 | `FluentKeys.Semi.axaml` | 42 mapped, 1912 copied, 72 skipped (36 named sub-templates × 2 variants) | `docs/theme-audit.md` §Compat dictionaries |
 | `SimpleKeys.Semi.axaml` | 38 mapped, 336 copied, 4 restored, 56 skipped | same |

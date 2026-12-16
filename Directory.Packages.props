@@ -5,18 +5,18 @@
   </PropertyGroup>
 
   <ItemGroup Label="Avalonia">
-    <PackageVersion Include="Avalonia" Version="12.1.2" />
-    <PackageVersion Include="Avalonia.Desktop" Version="12.1.2" />
-    <PackageVersion Include="Avalonia.Skia" Version="12.1.2" />
-    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.1.2" />
-    <PackageVersion Include="Avalonia.Themes.Simple" Version="12.1.2" />
-    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.2" />
-    <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.1.2" />
+    <PackageVersion Include="Avalonia" Version="12.1.3" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.1.3" />
+    <PackageVersion Include="Avalonia.Skia" Version="12.1.3" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.1.3" />
+    <PackageVersion Include="Avalonia.Themes.Simple" Version="12.1.3" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.3" />
+    <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.1.3" />
     <!-- Runtime XAML loading, which the base Avalonia package deliberately leaves out because it
          carries the XAML compiler. Test-only: plan 00019's quickstart gate loads the snippet from
          docs/hosting-diffview.md rather than a retyped copy, so the markup a reader pastes is the
          markup under test. Nothing shipped references it. -->
-    <PackageVersion Include="Avalonia.Markup.Xaml.Loader" Version="12.1.2" />
+    <PackageVersion Include="Avalonia.Markup.Xaml.Loader" Version="12.1.3" />
     <PackageVersion Include="Semi.Avalonia" Version="12.1.0.1" />
   </ItemGroup>
 
@@ -90,7 +90,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Testing">
-    <!-- Pinned to the xunit.v3.extensibility.core line Avalonia.Headless.XUnit 12.1.2 is built
+    <!-- Pinned to the xunit.v3.extensibility.core line Avalonia.Headless.XUnit 12.1.3 is built
          against (3.2.2); on 4.0 its test-framework discoverer never hooks in and every
          [AvaloniaFact] runs as a plain test without an Application. -->
     <PackageVersion Include="xunit.v3" Version="3.2.2" />

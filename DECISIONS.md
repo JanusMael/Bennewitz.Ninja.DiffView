@@ -45,6 +45,11 @@ when every checkout is present.
 | DiffPlex | `f500e73f28e28813f942f1f16dec5a34b40e48e3` | DiffPlex tags no 1.9.0 release; this master commit carries `<Version>1.9</Version>` and the 1.9.0 `Differ` |
 | ClaudeForge | `befedb047b6425494de16772b261217a426ecd4d`; local sibling `../cl/ClaudeForge` preferred | The checkout the reuse analysis and the diagnostics package were taken from |
 
+**Superseded 2026-12-15 — a package's pin is read off the package.** The family's kit works each out from the version
+`Directory.Packages.props` pins and the commit that package's nuspec records, and only ClaudeForge, which no package
+pins, names a commit, in `reference/sources.json`: *The reference sources are the family's reference kit, in
+reference/src*. The table is Phase 0's.
+
 ## Documentation is mandatory on public API
 
 Library projects generate XML documentation and CS1591 stays an error under warnings-as-errors,
@@ -6571,3 +6576,28 @@ start, and no test there depends any longer on one that does not; with the first
 
 **Found beside them and left**: a host that changes a source from inside one of the view's own notifications, open
 item 61.
+
+## Avalonia moves to 12.1.3
+
+2026-12-15, a change of its own ahead of open item 44, which takes AppServices' `ThemeToggleButton` into AgentBaseline:
+`Bennewitz.Ninja.AppServices.Avalonia` needs Avalonia `12.1.3` or later, at `2026.4.1203` and at `2026.4.1210` alike,
+and this repository pinned `12.1.2`. Moved by itself, what the framework changes is told apart from what the button
+does.
+
+**`12.1.3` and no later, though nuget.org lists `12.1.6` and `12.2.2`.** `Bennewitz.Ninja.DiffView.Avalonia` is a
+library, and the version it is built against is the lowest a host can have, so it asks for what it needs and no more.
+It is the version AppServices pins too, so a host of both resolves the one each was tested on.
+
+**Every Avalonia package moves and nothing else does.** `12.1.3` depends on the SkiaSharp, the HarfBuzzSharp and the
+`xunit.v3.extensibility.core` that `12.1.2` depends on, so the reason *Test stack* gives for xunit's pin stands, and
+AvaloniaEdit `12.0.0` and Semi.Avalonia `12.1.0.1` each ask for an earlier Avalonia than either.
+
+**It was read before it moved.** Of its 142 files two are in the themes the audit reads, one line each: the Fluent and
+the Simple theme's window decorations give the panel behind a window's title another role. So the report's three digests
+over those folders move and no key, count or compat dictionary does. What else could reach a diff view is a
+`TextBlock`, which keeps its text runs until its content changes, and a popup's place, which no longer counts its
+child's margin. Its headless fix, Avalonia's PR #22222, mends the start and the end of a test session and not who claims
+the UI dispatcher, so open item 45 is as open as before.
+
+**No picture moved.** Before the change was made the whole suite ran under Linux with the new version laid over item
+53's branch as it then stood, and each of the 66 frame baselines passed as it was.

@@ -130,7 +130,7 @@ public sealed class ReferenceAuditTests
     {
         AuditResult result = Result.Value;
 
-        // Fluent 12.1.2 references two keys it never defines; the compat dictionary cannot invent them.
+        // Fluent references two keys it never defines; the compat dictionary cannot invent them.
         ConsumerThemeFindings fluentOnFluent = result.Findings.Single(f => f.Consumer.Config.Name == "Fluent controls" && f.Theme.Config.Name == "Fluent");
         Assert.Equal(["ScrollBarButtonBackgroundDisabled", "ToggleSwitchFillOffDisabled"], fluentOnFluent.Undefined.Select(f => f.Key).Distinct().Order(StringComparer.Ordinal).ToArray());
         ConsumerThemeFindings fluentOnCompat = result.Findings.Single(f => f.Consumer.Config.Name == "Fluent controls" && f.Theme.Config.Name == "Semi + compat");
