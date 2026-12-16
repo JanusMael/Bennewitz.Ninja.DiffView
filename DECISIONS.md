@@ -6343,8 +6343,20 @@ the harness's own runs and no log captured elsewhere, `--judge`'s included, and 
 writer is configured one way breaks the next time one is not. And an escape allowed for before `failed` alone, which
 mends one pattern and leaves every other reading of a run one colour away from the same fault.
 
-**Two more readers are left as they were**, `mutate-gates`' `TrippedGuards` and `catch-crash`'s `Count`, each reading
-from a line's start. CI runs neither over a run, and open item 55 has them.
+**Two more readers were left as they were**, `mutate-gates`' `TrippedGuards` and `catch-crash`'s `Count`, each reading
+from a line's start. CI runs neither over a run, and open item 55 had them.
+
+**Superseded 2026-12-15 — those two take it out too.** Each was given a run captured under Linux as a runner's
+`dotnet test` writes one. `catch-crash` refused a run of three test projects that had passed, for missing its counts:
+the summary's outcome is coloured, so the first count under it begins with the reset. `mutate-gates` read a gate that
+had failed under one of its mutations as failed, and no guard as tripped, the failed test's line and its frame each
+beginning with an escape; a full run's closing judgement would have failed every guard. Each takes the escapes out
+once now, ahead of every reading. A script stands alone, so `Judge.Plain`'s pattern stands in all three.
+
+`mutate-gates` could be shown no run without making one, so it has `--read <log>`: what every judgement of a run rests
+on, its outcome, the gate tests it failed and the guard each stopped on, run over a captured log and nothing built.
+`fixtures/test-runs/` holds the three logs as they were written, the mutated gate's run coloured and under `--no-ansi`
+and the passing run coloured, and `Mutations/catch-crash.json` and `Mutations/mutate-gates.json` put each fault back.
 
 ## The caret's column on a padded line is read and never set
 
