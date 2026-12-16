@@ -4,15 +4,15 @@
 
 **`main` carries everything through PR #64** — PR #64 merged on 2026-12-15 once all twelve of its checks had passed.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1121** here, `Passed!` in
-`en-US` and again in `de-DE`, by local runs over plan 00039's branch: plan 00037's 1118, one test each in step 3's
-`BrushKeyTests` and `RestoreAfterRevertTests`, and one in `MutateBehaviourTests` from step 7's repair, none of them a
-frame.
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1151** here, `Passed!` in
+`en-US` and again in `de-DE`, by local runs over item 52's branch: plan 00039's 1121, and thirty of the branch's own,
+fourteen in `NamedSectionTests`, eight in `CaretColumnTests`, seven in `SectionWalkTests` and one in `ReviewLogTests`,
+none of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
 `scripts/mutate-gates.sh` carries **148** mutations and derives **97** guards from the gate files; CI runs its
-`--guards` half and its `--check` on Linux, and the last full run — over plan 00039's branch, on 2026-12-14, in
+`--guards` half and its `--check` on Linux, and the last full run — over item 52's branch, on 2026-12-15, in
 four worktrees — gave all 148 as declared: 130 killed by the test each names, 16 by the build and 2 green
 by design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 97 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
@@ -1923,6 +1923,9 @@ wording.
     AppServices `2026.4.1203` published it on 2026-12-03, `ThemeToggleButton` in
     `Bennewitz.Ninja.AppServices.Avalonia`, so it waits now for plan 00037's merge, whose branch changes the window's
     code.
+    Read ahead on 2026-12-15: that package, at `2026.4.1203` and at `2026.4.1210` alike, needs Avalonia `12.1.3` or
+    later, and this repository pins `12.1.2`. So Avalonia moves first, a change of its own ahead of this one, and to
+    `12.1.3`, which the family's other Avalonia repositories pin.
 
 45. **A headless flake DiffView's test assemblies are open to — the Templates session, 2026-11-16, routing a finding
     of the ClaudeForge session's.** Under Avalonia's default `PerTest` isolation, a thread that reads
@@ -2240,9 +2243,10 @@ wording.
     shown. The walk goes on from where the dropped section was. `DECISIONS.md`, *A verb acts on the section the window
     marks, and on no other*.
 
-    ⏳ **Proven in part**: the window's eleven test classes pass, 125 of 125, and the five proof sets it changes came out
-    as declared, 248 mutations in two runs, `named-section.json` new among them. Still to come: the branch's commit of
-    CodeQuality's pin, both suites, every set the branch owes and a full gate run.
+    **Proven over the branch, CodeQuality's new pin included**: the suite on Windows, 1151 of 1151 in English and again
+    in German, each log judged healthy by `catch-crash --expect auto`; a full gate run, all 148 mutations as declared
+    and all 97 guards tripped first; and the 31 proof sets the branch owes, all 820 of their mutations as declared,
+    `named-section.json` and `caret-column.json` new among them. The Linux legs are its pull request's CI.
 
 53. **The find bar's one row runs past a narrow view — PR #63's German leg, 2026-12-11.** In German on Linux the
     side-by-side view's find bar, with a count showing, is wider than 900 px: in a 900-pixel window the view
@@ -2268,6 +2272,13 @@ wording.
     solid black, so the two readings may both hold; whether a covered window grabs as well is unmeasured. Plan 00039
     left §9 as it is, the two correcting the record of driving the demo on Linux rather than the family's
     conventions; they go to the change that next touches §9.
+
+    QuailTail wrote again on 2026-12-15, for information: its Linux harnesses run off screen now, each on an X display
+    of its own, TigerVNC's `Xvnc` with `openbox`, started for one command and ended with it. All 31 pass there
+    unchanged, three at a time in 5.6 minutes, with nothing on the desktop, which is its own measurement. The script
+    names no application, so DiffView's Linux driver could run the same way and stop borrowing a desktop in use;
+    `xdotool` should work there, which QuailTail has read and not yet measured. It helps only a program that speaks
+    X11, and it tests neither the GPU nor GNOME's window manager. Whether DiffView takes it up is Brian's.
 
 55. **Two more readers of a run read it from a line's start — PR #64's first CI run, 2026-12-14.** On a CI runner
     `dotnet test` colours what it writes into a pipe as well, starting each line it colours with an escape and the
