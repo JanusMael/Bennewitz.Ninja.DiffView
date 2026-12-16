@@ -1,0 +1,124 @@
+{
+  // The runs of the suite CI and the release take the word of, each counted in the step that makes it.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/suite-count.json
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds
+  // MutateBehaviourTests, which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.SuiteCountTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/SuiteCountTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "CI takes the suite's word",
+      "file": ".github/workflows/ci.yml",
+      "old": "          dotnet run scripts/catch-crash.cs -- --check suite.log --expect auto -c Debug\n\n      # ⚠ Away from Linux",
+      "new": "\n      # ⚠ Away from Linux",
+      "killer": "Every_run_of_the_suite_is_counted_in_the_step_that_makes_it",
+      "says": "ci.yml's step 'name: Test' runs the suite and counts 0 of 1"
+    },
+    {
+      "name": "the culture leg is held to no number",
+      "file": ".github/workflows/ci.yml",
+      "old": "--check suite.log --expect auto -c Debug\n\n      - name: Upload test results",
+      "new": "--check suite.log\n\n      - name: Upload test results",
+      "killer": "Every_run_of_the_suite_is_counted_in_the_step_that_makes_it",
+      "says": "ci.yml's step 'name: Test (DIFFVIEW_TEST_UI_CULTURE=de-DE)' runs the suite and counts 0 of 1"
+    },
+    {
+      "name": "the release counts the tests of another build",
+      "file": ".github/workflows/release.yml",
+      "old": "--check suite.log --expect auto -c Release\n\n      # The suite pinned",
+      "new": "--check suite.log --expect auto -c Debug\n\n      # The suite pinned",
+      "killer": "Every_run_of_the_suite_is_counted_in_the_step_that_makes_it",
+      "says": "release.yml's step 'name: Test' runs the suite and counts 0 of 1"
+    },
+    {
+      "name": "the count comes ahead of the run",
+      "file": ".github/workflows/release.yml",
+      "old": "          dotnet test --solution DiffView.slnx --no-build -c Release --report-xunit --results-directory ./test-results 2>&1 | tee suite.log\n          dotnet run scripts/catch-crash.cs -- --check suite.log --expect auto -c Release\n\n      # A refused count",
+      "new": "          dotnet run scripts/catch-crash.cs -- --check suite.log --expect auto -c Release\n          dotnet test --solution DiffView.slnx --no-build -c Release --report-xunit --results-directory ./test-results 2>&1 | tee suite.log\n\n      # A refused count",
+      "killer": "Every_run_of_the_suite_is_counted_in_the_step_that_makes_it",
+      "says": "release.yml's step 'name: Test (DIFFVIEW_TEST_UI_CULTURE=de-DE)' runs the suite and counts 0 of 1"
+    },
+    {
+      "name": "a run leaves no log behind",
+      "file": ".github/workflows/release.yml",
+      "old": "./test-results 2>&1 | tee suite.log\n          dotnet run scripts/catch-crash.cs -- --check suite.log --expect auto -c Release\n\n      # The suite pinned",
+      "new": "./test-results\n          dotnet run scripts/catch-crash.cs -- --check suite.log --expect auto -c Release\n\n      # The suite pinned",
+      "killer": "Every_run_of_the_suite_is_counted_in_the_step_that_makes_it",
+      "says": "release.yml's step 'name: Test' runs the suite and counts 0 of 1"
+    },
+    {
+      "name": "a run goes back to being folded over several lines",
+      "file": ".github/workflows/ci.yml",
+      "old": "          DIFFVIEW_TEST_UI_CULTURE: de-DE\n        shell: bash\n        run: |\n          dotnet test --solution DiffView.slnx --no-build -c Debug --report-trx --report-xunit --results-directory ./test-results 2>&1 | tee suite.log\n          dotnet run scripts/catch-crash.cs -- --check suite.log --expect auto -c Debug\n",
+      "new": "          DIFFVIEW_TEST_UI_CULTURE: de-DE\n        run: >\n          dotnet test --solution DiffView.slnx\n          --no-build -c Debug\n          --report-trx\n          --results-directory ./test-results\n",
+      "killer": "Every_run_of_the_suite_is_counted_in_the_step_that_makes_it",
+      "says": "ci.yml's step 'name: Test (DIFFVIEW_TEST_UI_CULTURE=de-DE)' runs the suite and counts 0 of 1",
+      "because": "a reading that knew a run by the form it is asked to have would pass over this one while another step satisfied it"
+    },
+    {
+      "name": "a step with no name runs the suite, its command folded inside the words",
+      "file": ".github/workflows/ci.yml",
+      "old": "--check suite.log --expect auto -c Debug\n\n      # ⚠ Away from Linux",
+      "new": "--check suite.log --expect auto -c Debug\n\n      - run: >\n          dotnet\n          test --solution DiffView.slnx --no-build -c Debug\n\n      # ⚠ Away from Linux",
+      "killer": "Every_run_of_the_suite_is_counted_in_the_step_that_makes_it",
+      "says": "ci.yml's step 'run: >' runs the suite and counts 0 of 1",
+      "because": "a reading that cut the steps at their names took this one for part of the counted step ahead of it"
+    },
+    {
+      "name": "a counted step runs the suite a second time and counts one",
+      "file": ".github/workflows/release.yml",
+      "old": "--check suite.log --expect auto -c Release\n\n      # A refused count",
+      "new": "--check suite.log --expect auto -c Release\n          dotnet test --solution DiffView.slnx --no-build -c Release\n\n      # A refused count",
+      "killer": "Every_run_of_the_suite_is_counted_in_the_step_that_makes_it",
+      "says": "release.yml's step 'name: Test (DIFFVIEW_TEST_UI_CULTURE=de-DE)' runs the suite and counts 1 of 2"
+    },
+    {
+      "name": "a step counts and takes no notice",
+      "file": ".github/workflows/release.yml",
+      "old": "--check suite.log --expect auto -c Release\n\n      # A refused count",
+      "new": "--check suite.log --expect auto -c Release || true\n\n      # A refused count",
+      "killer": "Every_run_of_the_suite_is_counted_in_the_step_that_makes_it",
+      "says": "release.yml's step 'name: Test (DIFFVIEW_TEST_UI_CULTURE=de-DE)' runs the suite and counts 0 of 1"
+    },
+    {
+      "name": "a step that pipes its run leaves the shell to the runner",
+      "file": ".github/workflows/ci.yml",
+      "old": "          DIFFVIEW_TEST_UI_CULTURE: de-DE\n        shell: bash\n",
+      "new": "          DIFFVIEW_TEST_UI_CULTURE: de-DE\n",
+      "killer": "Every_run_of_the_suite_is_counted_in_the_step_that_makes_it",
+      "says": "names no shell",
+      "because": "the runner's own bash has no pipefail, so a suite that failed would leave the step to tee's exit code"
+    },
+    {
+      "name": "a step names a bash with switches of its own",
+      "file": ".github/workflows/ci.yml",
+      "old": "          DIFFVIEW_TEST_UI_CULTURE: de-DE\n        shell: bash\n",
+      "new": "          DIFFVIEW_TEST_UI_CULTURE: de-DE\n        shell: bash -e {0}\n",
+      "killer": "Every_run_of_the_suite_is_counted_in_the_step_that_makes_it",
+      "says": "names no shell",
+      "because": "pipefail comes with the bare name alone"
+    },
+    {
+      "name": "the reading looks for a command nobody runs",
+      "file": "tests/DiffView.Avalonia.Tests/SuiteCountTests.cs",
+      "old": "@\"dotnet\\s+test\\b\"",
+      "new": "@\"dotnet\\s+vstest\\b\"",
+      "killer": "Every_run_of_the_suite_is_counted_in_the_step_that_makes_it",
+      "says": "This reading finds no step of ci.yml that runs the suite",
+      "because": "a reading that finds no run holds nothing to a count, and must fail rather than pass over it"
+    },
+    {
+      "name": "a step keeps its run under another name",
+      "file": ".github/workflows/release.yml",
+      "old": "tee suite.log\n          dotnet run scripts/catch-crash.cs -- --check suite.log --expect auto -c Release\n\n      # A refused count",
+      "new": "tee german.log\n          dotnet run scripts/catch-crash.cs -- --check german.log --expect auto -c Release\n\n      # A refused count",
+      "expect": "green",
+      "because": "the log's name is the step's own: the count has only to read the file the run wrote"
+    }
+  ]
+}
