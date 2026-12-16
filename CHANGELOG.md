@@ -842,6 +842,13 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Fixed
 
+- **A test that goes missing fails CI and the release** — plan 00040. A headless test whose setup throws was left out
+  of a run that passed and exited 0: now and then one, when another thread took the UI thread as the test started, and
+  every one of them when the test application could not be set up. Each step that runs the suite counts what ran now and
+  keeps xunit's report, which names a lost test and why; a test holds every workflow to that; an ordinary test in each
+  window test project sets its application up; and each setup takes the UI thread as its first step. Nothing shipped
+  changes.
+
 - **A verb of the review window acts on the section the window marks, and on no other.** Each read its own pane's
   caret, so a *Drop* pressed after a take went to the section under a left caret nothing had moved, while the mark
   and the line stood on the section just taken. Take, Leave and Defer act while the mark is in the right pane, and
