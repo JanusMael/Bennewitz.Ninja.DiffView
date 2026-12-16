@@ -12,7 +12,7 @@ in `ConnectorClipTests`, none of them a frame.
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
 `scripts/mutate-gates.sh` carries **148** mutations and derives **97** guards from the gate files; CI runs its
-`--guards` half and its `--check` on Linux, and the last full run — over `build/avalonia-12.1.3`, on 2026-12-15, in
+`--guards` half and its `--check` on Linux, and the last full run — over item 44's branch, on 2026-12-15, in
 four worktrees — gave all 148 as declared: 130 killed by the test each names, 16 by the build and 2 green
 by design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 97 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
@@ -1933,7 +1933,10 @@ wording.
     ✅ **Done 2026-12-15 on `feat/the-shared-theme-button`.** The window's button is `ThemeToggleButton`, at
     `2026.4.1210`, and the handler, the label and the log line it needed are gone. `Startup.Open` gives it its service,
     so a test opens the window as the tool does and clicks through both themes. It carries its own name, tooltip and
-    id, `ThemeToggle`. `DECISIONS.md`, *The review window's theme button is AppServices'*.
+    id, `ThemeToggle`. `DECISIONS.md`, *The review window's theme button is AppServices'*. Proven there: the suite in
+    English and again in German, 1189 of 1189 on Windows and 1255 of 1255 on Linux; the trimmed publish CI makes, with
+    no warning; a full gate run, all 148 mutations as declared and all 97 guards tripped first; and the review
+    tool's 15 proof sets, since each resolves the package, 594 mutations and every one as declared.
 
 45. **A headless flake DiffView's test assemblies are open to — the Templates session, 2026-11-16, routing a finding
     of the ClaudeForge session's.** Under Avalonia's default `PerTest` isolation, a thread that reads
