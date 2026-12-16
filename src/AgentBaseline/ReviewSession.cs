@@ -17,7 +17,7 @@ namespace Bennewitz.Ninja.AgentBaseline;
 /// ⛔ <b>The left is assigned once, here, and never again.</b> Assigning a side a source that differs
 /// from the one it holds replaces that side's <c>TextDocument</c> — AGENTS.md §6 — and with it every
 /// edit and the undo stack, however faithfully the new source copies the text across. Cycling assigns
-/// the right alone, which <c>DiffBuildController.OnSourceChanged</c> keeps strictly per side, and each
+/// the right alone, which <c>DiffBuildController.TakeSource</c> keeps strictly per side, and each
 /// build compares the candidate against the left as it now stands: once the left has been edited, the
 /// build reads its live text rather than the seed's.
 /// </para>

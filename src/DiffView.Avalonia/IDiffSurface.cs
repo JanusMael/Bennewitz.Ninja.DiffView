@@ -61,8 +61,12 @@ internal interface IDiffSurface
     /// <summary>A model has been applied to the panes and the out-of-pane surfaces. Editor: re-runs the open search against the new row space. Viewer: nothing.</summary>
     void OnModelApplied();
 
-    /// <summary>A side's source was replaced and it has a new document. Editor: wires the four document handlers. Viewer: nothing.</summary>
-    void OnSourceReplaced(DiffSide side, TextDocument document);
+    /// <summary>
+    /// A side was assigned a source, which its document follows: at once, or once the view has finished what it is
+    /// saying. Editor: lets go of the document on its way out — its handlers, the edit made to it, and the stamp of the
+    /// file it came from. Viewer: nothing.
+    /// </summary>
+    void OnSourceAssigned(DiffSide side);
 
     /// <summary>The current change moved, or the change count did. Navigation is on both surfaces, so both answer this.</summary>
     void OnChangeSetMoved();
@@ -93,8 +97,8 @@ internal interface IDiffSurface
     /// <summary>
     /// A side's document was replaced. The controller owns the storage; raising the change is the
     /// control's, because the property is registered against the control's own type and a
-    /// <c>DirectProperty</c> of one sibling is not in the other's registry. Editor: the public
-    /// accessor's notification. Viewer: nothing — it registers no document property, because any
+    /// <c>DirectProperty</c> of one sibling is not in the other's registry. Editor: its handlers go
+    /// onto the new document, then the public accessor's notification. Viewer: nothing — it registers no document property, because any
     /// registration would let the editor's public identity read the viewer's document.
     /// </summary>
     void OnDocumentReplaced(DiffSide side, TextDocument oldValue, TextDocument newValue);

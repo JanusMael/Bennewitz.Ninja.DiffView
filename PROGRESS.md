@@ -2432,6 +2432,17 @@ wording.
 
     **Scheduled by Brian on 2026-12-16, through `/choices`, after plan 00040**: the host's last assignment wins.
 
+    ✅ **Built 2026-12-16 on `fix/the-hosts-last-assignment-wins`.** A source or an option set from a handler waits until
+    the view has finished saying what it was saying, and what waited is then one build, both documents taken up first:
+    `BuildRequests`, which both views hold. A build answered before it ran never runs, and one answered as it landed
+    raises neither `BuildCompleted` nor `BuildFailed`. Reading what else the wait touched found a hazard of its own
+    making ahead of the commit: a side has its new source's path from the assignment on, so a `Save` from the same
+    handler would have written the old text over the new file. The side lets go of its old document as its source is
+    assigned now, the edit, the handlers and the file's stamp with it. `DECISIONS.md`, *The host's last assignment wins,
+    and a view finishes speaking first*; the hosting guide says what a host sees. ⚠ **Owed before its push**, the work
+    being paused that day: the whole suite in both cultures, whose total then replaces the one under *Resume*, and a
+    full gate run.
+
 62. **Two small mends to what tests the tests — found in plan 00040's measurements, 2026-12-16, and scheduled by Brian
     the same day, a change of their own after the plan.**
     `InlineDiffViewTests.A_throwing_decorator_degrades_the_control_and_the_text_still_renders` passes over a pane whose

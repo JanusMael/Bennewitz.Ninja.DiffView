@@ -2931,6 +2931,9 @@ The stamp of the file on disk is not passed. The editor reads `LeftSource` / `Ri
 which are already the new values: `OnSourceChanged` runs off the property-change path, so the styled
 property has been written by the time anything is notified.
 
+**Superseded 2026-12-16.** The call is two: `OnSourceAssigned`, as the source is assigned, and `OnDocumentReplaced`, as
+the document follows it, which may be later: *The host's last assignment wins, and a view finishes speaking first*.
+
 ## The repository is `Bennewitz.Ninja.DiffView`, not `DiffView`
 
 Plan 00018 named `https://github.com/JanusMael/DiffView` and the metadata carried it. The repository
@@ -6725,3 +6728,43 @@ xunit's thread until the session has run the test: once the two are one thread, 
 after the dispatch leaves that thread, 300 times of 300, where `ConfigureAwaitOptions.ForceYielding`, the mend the
 family's guide gave, left it in none. `HeadlessSetupTests` yields after each dispatch for that reason, and Inspections
 was told on Brian's word on 2026-12-16.
+
+## The host's last assignment wins, and a view finishes speaking first
+
+Open item 61, scheduled by Brian on 2026-12-16. A view says that a build starts, and what one came to, as some ten
+property changes in a row, and a host may assign a source from a handler of any of them. The build it asked for began
+there, inside a change half made. Assigned as a build was announced, it threw `ObjectDisposedException` out of the host's
+own assignment, because it had disposed the token the outer build went on to read, or had the same text compared two to
+four times. Assigned as a build landed, it left the view saying `Ready`, with no document, while the host's build ran.
+
+**What was asked for waits until the view has finished, and then it is one build.** `BuildRequests` holds it, a class of
+its own because the side-by-side controller and the unified view each had a copy of the order, and a second copy is
+where they would part. It takes up both sides' documents first, says that a build starts, and runs it only once nothing
+it said has been answered with another request.
+
+| | What a host sees | Why not |
+|---|---|---|
+| **The view finishes, then takes up the last request** — taken | Each change it was told of is true as it is told, and the last thing said is about the last thing asked | |
+| The outer change stops as soon as it finds that a newer one began | The same at the end, but the rest of the change never said | A check after every line that raises something, some twenty in each view, and the one forgotten is the defect again |
+| The assignment is posted to the dispatcher | The same, a turn later | A host that assigns and reads `State` on its next line, as every test here does, would read the state before it |
+| The host is told not to | An exception, with a better message | It is what a binding between two views does without meaning to |
+
+**What it costs a host is said in the hosting guide.** Until its handler returns, the side's document is the one before,
+and an edit made to it there is lost with it. A build answered with another raises neither `BuildCompleted` nor
+`BuildFailed`: it was not the last word, and a host that counts them counts what it was shown. Those two come after
+everything else, so a build asked for from one of them starts at once, as it did.
+
+**The wait opened a way to lose a file, so the side lets go at the assignment.** A side has its new source's path from
+the moment it is assigned, and while the document waited it had the old text too. A `Save` from the same handler then
+wrote the old text over the new file, wherever the old side had come from no file and so left no stamp to compare. The
+edit, the handlers and the stamp go as the source is assigned now, in `IDiffSurface.OnSourceAssigned`, and the handlers
+go onto the new document in `OnDocumentReplaced`. That replaces *`OnSourceReplaced` is called before the document is
+assigned, and that ordering is the contract* above, whose one call did both.
+
+**Proven.** Of the eighteen new cases in `InFlightTests`, seventeen were tried on the code before the change, as it was
+meant to fail, and sixteen did. One of those failed for nothing, answering a property the unified view never raises, and
+answers `Document` now; the fifteen others met the exception, the repeated compares or a `Ready` view whose build was
+running. The seventeenth passed, because it answered `State`, the last thing said, and answers `ChangeCount` now. The
+eighteenth, the `Save`, came with the hazard it is about. So those three rest on the mutations, as each of the class's
+tests does: `Mutations/in-flight.json` holds 22, of which 21 are red and one is green by a stated law, and the four
+other sets the change owed came out as declared with it.

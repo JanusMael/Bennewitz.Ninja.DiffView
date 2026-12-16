@@ -66,6 +66,13 @@ Assigning either source starts a build on a background thread. The control moves
 `DiffViewState.Building` to `DiffViewState.Ready`, and you can watch `SideBySideDiffView.State` or
 handle `SideBySideDiffView.BuildCompleted`.
 
+You may assign a source, or set an option, from a handler of any of the view's own property changes.
+The last one you assign wins. The view finishes what it was saying first, so until your handler
+returns, the side's document is still the one before, and an edit you make to it is lost with it. A
+build your handler has answered with another raises neither `SideBySideDiffView.BuildCompleted` nor
+`SideBySideDiffView.BuildFailed`; the one you asked for does. `SideBySideDiffView.BuildCompleted` comes
+after all of that, so it is the simplest place to start the next build from.
+
 ## Theming: the one step you cannot skip
 
 **Merge the theme, or you get a blank control.** The templates resolve nothing without it, and a
