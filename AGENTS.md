@@ -231,8 +231,22 @@ no dates, no counts.
 - **Both headless test assemblies state the isolation they run under**, `[assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerTest)]`
   beside `AvaloniaTestApplication` in `HeadlessTestApp.cs` and `BaselineTestApp.cs`, because `BNCQ3004` asks that the
   choice be written. `PerTest` is the level both always ran under: ordinary tests share each assembly with the
-  headless ones, and `PerAssembly` would hand them all one application. `PROGRESS.md` tracks whether the headless
-  tests move to an assembly of their own.
+  headless ones, and `PerAssembly` would hand them all one application.
+- ⛔ **Under `PerTest` a headless test can be lost, and xunit 3.2.2 says nothing of it.** The session lets go of the UI
+  thread as each test starts, and a thread that reads `Dispatcher.UIThread` or makes an Avalonia object before that
+  test's setup takes it again owns it. The setup then throws before xunit has said that the test starts, and the test is
+  missing from a run that passes, as every headless test is where the test application cannot be set up at all.
+  `UiThreadClaim`, the last call of each test application's builder, takes the thread as the setup's first step and
+  names a thread that got there first. It leaves under a microsecond of that moment and not none, so what notices is the
+  count below. It goes once AvaloniaUI/Avalonia#22021 is mended, which the comment on the headless package's pin says to
+  look for. Tests `HeadlessSetupTests.The_test_application_can_be_set_up`, an ordinary test because the error of one is
+  kept, `HeadlessSetupTests.The_setup_of_a_headless_test_claims_the_UI_thread`,
+  `HeadlessSetupTests.The_claim_comes_before_the_first_step_of_the_setup` and
+  `HeadlessSetupTests.A_setup_that_finds_the_UI_thread_taken_names_the_thread_that_took_it`; `DECISIONS.md`, *A headless
+  test that goes missing fails the run*.
+- ⛔ **A test that awaits a dispatch to the headless session yields after it**, `await Task.Yield()`, whatever the
+  dispatch did: its task completes on the session's thread and the test goes on there, and the next `[AvaloniaFact]`
+  blocks that thread waiting for itself. `ConfigureAwait`, `ForceYielding` among its options, does not leave it.
 - **The static-analysis gates' mutations are committed, not scratch: `scripts/mutate-gates.sh`.**
   Each mutation declares what must happen to it — a **named test** must fail, the **build** must
   reject it with a **named diagnostic**, or it must stay **green** because it encodes a gate's blind
@@ -462,6 +476,18 @@ no dates, no counts.
   number down.** `Judge` compares with `!=`, so a stale count is wrong in both directions at once —
   every clean run reports a false abort, and the one-test-short run the flag exists to catch passes.
   With `--check`, discovery reads the build that is here now, so judge a log from the build that made it.
+- ⛔ **`Passed!` is not enough either: every run of the suite a workflow takes the word of is counted in the step that
+  makes it.** A lost test leaves the outcome `Passed!`, none failed and the exit code 0, and only the total is short. So
+  each such step pipes its run into `suite.log` and goes on to `catch-crash --check suite.log --expect auto` in the
+  run's own configuration, under a `shell: bash` of its own, since GitHub runs a step that names no shell without
+  `pipefail`. Test `SuiteCountTests.Every_run_of_the_suite_is_counted_in_the_step_that_makes_it`, which reads the
+  workflows' text: a suite run from a script or by a test project's path, and a step told to carry on past a failure,
+  are left to review. **Which tests are missing, and why, is in xunit's own report alone**, `--report-xunit`, under
+  `//errors/error`: CI keeps it beside the trx, and the release when a step of it fails.
+- **Every row of a theory is one xunit can write down** — strings, numbers, enums and the like. A theory with a row it
+  cannot write down is listed as one test and runs as one for each row, so the count refuses a whole run in which
+  nothing is wrong. `catch-crash` says to look there when more tests ran than were listed. Test
+  `CatchCrashTests.A_run_of_more_tests_than_were_listed_is_refused_for_what_can_cause_it`.
 - ⛔ **A run on a CI runner is coloured, and no run an agent makes is.** With `GITHUB_ACTIONS` or `TF_BUILD` set to
   `true`, `dotnet test` writes colour codes into a pipe as well as onto a screen, starting each line it colours with
   one and the line after with the reset; under `--no-ansi`, and wherever it finds an AI agent's variables,

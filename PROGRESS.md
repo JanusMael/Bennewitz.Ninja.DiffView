@@ -4,15 +4,15 @@
 
 **`main` carries everything through PR #64** — PR #64 merged on 2026-12-15 once all twelve of its checks had passed.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1192** here, `Passed!`
-in `en-US` and again in `de-DE`, by local runs over item 55's branch: item 53's 1189, itself item 52's 1151 and
-thirty-eight of its own, and three of this branch's, two in `MutateGatesTests` and one in `CatchCrashTests`, none of
-them a frame.
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1202** here, `Passed!`
+in `en-US` and again in `de-DE`, by local runs over plan 00040's branch: item 55's 1192 and ten of this branch's, four
+in `HeadlessSetupTests` for each of the two window projects, one in `SuiteCountTests` and one in `CatchCrashTests`, none
+of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
 `scripts/mutate-gates.sh` carries **148** mutations and derives **97** guards from the gate files; CI runs its
-`--guards` half and its `--check` on Linux, and the last full run — over item 55's branch, on 2026-12-16, in
+`--guards` half and its `--check` on Linux, and the last full run — over plan 00040's branch, on 2026-12-16, in
 four worktrees — gave all 148 as declared: 130 killed by the test each names, 16 by the build and 2 green
 by design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 97 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
@@ -1464,7 +1464,9 @@ wording.
     moved past `v2026.4.1030` on Templates' `main`, to ship as `2026.4.1031`; once it does, `check --repo`
     reads this copy as behind until it is synced — a sync, not a blocker for AppKit — and the sync takes the
     script and not the template's xunit.v3 4.0.2: `Directory.Packages.props` says why this repository stays
-    on 3.2.2, and AvaloniaUI/Avalonia#22072 is the upstream issue.
+    on 3.2.2. The upstream issue, filed as AvaloniaUI/Avalonia#22072, is now
+    AvaloniaUI/Avalonia.Headless.Integrations#3, in the repository the headless test packages have moved to, whose
+    nightly builds have run on 4.x since 2026-12-04 and whose releases do not yet.
 
     ⭐ **Sent 2026-11-01, on Brian's word: a request that the conventions set `eol=lf` for markdown**, so every
     family repository checks its markdown out as LF. This box's `core.autocrlf` is `true`, and his global
@@ -1965,6 +1967,24 @@ wording.
     since it moves every headless test, and plan 00039 left it out of its scope. On 2026-12-15 he chose, through
     `/choices`, when it is written: after items 52, 53, 44 and 55.
 
+    ✅ **Done 2026-12-16, as plan 00040 and not as the move.** Measured for the plan, the flake does not fail a test: the
+    test goes missing from a run that says `Passed!` and exits 0, and so does every headless test at once where the test
+    application cannot be set up. It has happened here once, most likely, in CI's Ubuntu job of 2026-10-01. Brian chose,
+    through `/choices`, to keep an application for each test and have a lost one fail the run, over ending the race by
+    having tests share one. CI and the release count what ran in the step that runs it, and keep xunit's report, which
+    names a lost test and its error; `SuiteCountTests` holds every workflow to the count; `HeadlessSetupTests` sets each
+    project's test application up from an ordinary test; and `UiThreadClaim` takes the UI thread as each setup's first
+    step, which leaves under a microsecond of the moment. `DECISIONS.md`, *A headless test that goes missing fails the
+    run*. Proven there: the four workflow steps run as their runner runs them, 1202 of 1202 on Windows and 1268 of 1268
+    on Linux in both languages, with no assembly the release packs written after its build; the same step over a broken
+    test application, refused at the count on both; four proof sets, 33 mutations and every one as declared; and a full
+    gate run. ⚠ **Beside six builds left running after each headless test, the plan asked for three runs with nothing
+    missing, and one of the three lost a test**, which the count refused and xunit's report named. Ten were lost in five
+    such runs before.
+
+    **What it waits for is Avalonia's**: once AvaloniaUI/Avalonia#22021 is mended, `UiThreadClaim` goes, and the comment
+    on the headless package's pin says to look each time that pin moves.
+
 46. **The reference sources, fetched by AppKit's shared script — the AppKit session, 2026-11-16, on Brian's direction
     that day.** One way across his repositories: AppKit's `reference/fetch-reference.cs`, which merges DiffView's,
     XamlQuality's and ClaudeForge's scripts, in place of `scripts/fetch-reference.cs` and its wrappers. Brian gave the
@@ -2227,6 +2247,10 @@ wording.
     take, drop or decision accounts for, or the library gains a switch that hides the arrows and AgentBaseline sets
     it.
 
+    **Brian chose the first on 2026-12-16, through `/choices`:** the arrows, `Alt+Left` and the menu's copy entries
+    stay, and the report a save writes lists every line of the baseline that no decision accounts for, whether a copy or
+    typing put it there. A change of its own after plan 00040.
+
 52. **A drop takes the section under the left pane's caret, which the window may not be naming — the second pass,
     2026-12-11.** Brian walked the right pane with the keys, took the section the walk had reached, and pressed
     *Drop* two seconds later. The drop went to the section under the left pane's caret, which nothing had moved from
@@ -2406,6 +2430,17 @@ wording.
     Neither the demo nor AgentBaseline changes a source from a handler, so nobody here meets it, and it is as old as
     `35a0be6`. Not fixed: which of two requests wins, and what a host is told in between, is a design of its own.
 
+    **Scheduled by Brian on 2026-12-16, through `/choices`, after plan 00040**: the host's last assignment wins.
+
+62. **Two small mends to what tests the tests — found in plan 00040's measurements, 2026-12-16, and scheduled by Brian
+    the same day, a change of their own after the plan.**
+    `InlineDiffViewTests.A_throwing_decorator_degrades_the_control_and_the_text_still_renders` passes over a pane whose
+    text is hidden: it reads what the background renderer drew last, which a frame drawn before the fault answers, where
+    its two twins in `DiffPanePresenterTests` capture a frame after it and look for the text. And `mutate-behaviour`'s
+    reader of a test file takes `public void` and `public async Task` for a test but not a plain `public Task`, so seven
+    tests, five in `MenuSnapshotTests` and two in `MinimapSnapshotTests`, could stand in a set unproven with nothing
+    said.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
@@ -2416,7 +2451,9 @@ same day, items 39, 26 and 40 landed as PRs #55, #56 and #57 on 2026-11-12, item
 closed with plan 00039, DiffView's `repo-conventions` sync, which Brian put after that merge on 2026-12-03 and which
 landed as PR #64 on 2026-12-15. **The queue, as his answers of 2026-12-14 and 2026-12-15 leave it, each a change of
 its own:** items 52, 53, 44 and 55 in that order, each built on a branch of its own cut from the one before, with the
-move to Avalonia `12.1.3` on one more ahead of item 44; then item 45's plan. CodeQuality `2026.4.1212`, which plan
+move to Avalonia `12.1.3` on one more ahead of item 44; then item 45's plan. On 2026-12-16 he said to push those five
+branches in turn, each merged once its checks were green, and put three changes after plan 00040, each its own: item
+62's two small mends, item 61 and item 51. CodeQuality `2026.4.1212`, which plan
 00039 left unread, went in on item 52's branch as a commit of its own, item 52 owing a full gate run for its change to
 the window's markup.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from
@@ -2424,8 +2461,8 @@ PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11, for th
 `AGENTS.md` §9, and item 55 from PR #64's first CI run. Items 56 and 57 are two defects of the library's own that item
 52's tests found, each fixed on its branch in a commit of its own ahead of it; item 58 is a third, which pictures of
 item 53's bar showed, fixed the same way on that branch. Items 59 and 60 are two more, which a trial of Avalonia
-`12.1.3` on Linux turned up, fixed together on that branch too, and item 61, found beside them, waits for Brian to
-schedule it. **Every other open item was
+`12.1.3` on Linux turned up, fixed together on that branch too, and item 61 was found beside them. **Every other open
+item was
 scheduled by Brian on 2026-10-30**: item 24 conforms on its branch, `apply` and the new required check left to Brian, and item
 14 follows it; items 19, 20 and 21 are done together on `chore/the-small-items`, stacked on it, with item
 19's attended run at 200% made on 2026-11-06; and item 23's brief went to the Inspections repository. Item 25 came the
@@ -2458,7 +2495,8 @@ from a session here.
 **`scripts/catch-crash.sh` judges a test run.** `--check <log>` reads a captured one; with no
 argument it re-runs the suite until it catches an abort and keeps that log. It exists because a
 host that dies mid-run prints `Failed!` with `failed: 0` and a short total, which any grep reads
-as success. **`--expect auto`** makes a short total a failure too: it reads the suite's size from
+as success. **`--expect auto`**, which CI and the release give it after each run of the suite, makes a short
+total a failure too, a run that says `Passed!` among them: it reads the suite's size from
 `dotnet test --list-tests` against the current build, so no number is written here — a written one
 is wrong in both directions the moment a test is added.
 

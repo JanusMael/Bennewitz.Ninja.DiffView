@@ -9,7 +9,7 @@ too, and the root `Directory.Build.targets` links no friend grants into them (`F
 | Tool | What it does | Run by |
 |---|---|---|
 | `assert-packages` | Checks the packages a pack produced against `packages.push`, reading each id from its `.nuspec`: every declared id packed, nothing else, and the README each carries linking only absolutely | the release, after its pack, the preflight's included |
-| `catch-crash` | Judges a test run from its summary's outcome rather than its counts, or re-runs the suite until it catches an abort; `--expect auto` makes a short total a failure | anyone, after a test run |
+| `catch-crash` | Judges a test run from its summary's outcome rather than its counts, or re-runs the suite until it catches an abort; `--expect auto` makes a total that is not the suite's a failure, though the run says it passed | CI and the release, after each run of the suite; anyone, after a test run |
 | `drive-demo` | Drives the running demo: launch, key, click, drag, capture, hover, probe. `drive-demo-uia.ps1` is its UI Automation reader and `drive-demo-interactive.ps1` the attended pass, both Windows-only | by hand; root `AGENTS.md` §9 |
 | `pack-diagnostics` | Packs ClaudeForge's diagnostics package into the local feed the demo restores from | CI, before every restore |
 | `gen-strings` | Writes the neutral `Strings.resx` from `DiffViewStrings.EnglishDefaults` | after a string changes |

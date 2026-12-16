@@ -6651,3 +6651,77 @@ said seven buttons, from before the window had ten, now says the nine it reads.
 **Only the theme comes.** The package brings dialogs, file pickers and a bridge for Avalonia's log too, and this tool
 has those from `LayeredEditors.Avalonia.Diagnostics` or from Avalonia. Moving them is plan 00032's, and nothing here
 uses them.
+
+## A headless test that goes missing fails the run
+
+2026-12-16, plan 00040, open item 45. As each headless test starts, Avalonia's session lets go of the UI thread, and
+takes it again only as the compositor is built, near the end of that test's setup. A thread that reads
+`Dispatcher.UIThread` in between owns it, and the test that is starting is lost: AvaloniaUI/Avalonia#22021. The library
+does read it on a pool thread, as each build and each search ends, so a test that leaves one running is enough.
+
+**The item said that such a test fails. It does not: it is missing from a run that passes.** The error comes before
+xunit has said that the test starts. xunit 3.2.2 keeps it as a cleanup failure of the test's case, with no test counted,
+and the part of it that reports to `dotnet test` drops that message. So the run says `Passed!`, one test short, and
+exits 0. The drop is xunit#3660, mended in 4.0.3, which no released Avalonia test package runs on.
+
+**A setup that always throws is lost the same way, every headless test at once.** With one letter left out of the
+address the library publishes for its theme, the build passes and so does the run: 562 tests of 1193, none failed, every
+headless test of both window projects missing. CI and the release each took such a run at its word.
+
+**It has happened here once, most likely.** Of the 976 suites that passed in the CI runs GitHub still keeps, 2026-09-18
+to 2026-12-15, one was short: the Ubuntu job of 2026-10-01, 710 tests where the German leg beside it ran 711. Its log
+says neither which nor why. The race is asleep otherwise: watched over a whole run, every build and every search came
+back to the test that began it, which the rule that a build is awaited is for and nothing enforces.
+
+**The choice was Brian's, and he took the smaller way.** He had put the item to a plan as a move, every headless test
+into an assembly of its own where all share one application, and the plan put that move beside three others:
+
+| | The race | What it risks |
+|---|---|---|
+| **An application for each test, as before, and a lost test fails the run** — taken | Rarer, not ended | A test lost all the same is a red check, or a refused release, to run again |
+| One application for each assembly, the tests where they stand | Ended | What a test leaves behind is the next one's, and xunit draws their order afresh for each run. Two tests minded it, and one of them failed three Linux runs of six until it was mended |
+| The same in an assembly of their own, the move | Ended | The same, between headless tests alone, for 36 files moved and 14 split |
+| Tests that dispatch to the session in their own bodies | As before, a lost test failing by name | Nothing new, for some 595 test methods rewritten |
+
+Ending the race by sharing what each test now has to itself would put another failure at random in its place, and that
+is the trouble the item is about. Should the race wake, the run says so now and keeps the test's name.
+
+**What holds it.** Each workflow step that runs the suite counts what ran in the same step, `catch-crash --check
+suite.log --expect auto`, which reads the suite's size from the build and refuses both runs above; the step names
+`shell: bash`, because only then does GitHub run it with `pipefail`. `SuiteCountTests` holds every workflow to that.
+xunit's own report names each lost test and its error, which neither the run's output nor the trx does, so CI keeps it
+beside the trx and the release when a step fails. `HeadlessSetupTests` sets each project's test application up once from
+an ordinary test, whose error is kept. And `UiThreadClaim` has the session's thread take the UI thread as the first step
+of each setup, through a public hook of `AppBuilder`, naming the thread that got there first if one did.
+
+**A theory's rows are ones xunit can write down.** A theory with a row it cannot is listed as one test and runs as one
+for each row, so the count would refuse a whole run over nothing. Every theory here was already so, and `catch-crash`
+points at the theory when more tests ran than were listed, where its words had sent the reader the other way.
+
+**Measured**, on Avalonia `12.1.3` and xunit 3.2.2:
+
+| What was asked | Answer |
+|---|---|
+| One read of the dispatcher at a random moment of each dispatch, 20,000 to 100,000 of them | The moment is 15 to 21 µs a test, and 0.28 to 0.50 µs with the claim. With one application it is none |
+| A thread that reads it without a pause | 1,997 dispatches of 2,000 lost, and half to nine in ten of them with the claim, so the claim is no help there. With one application, none |
+| The window suite beside six builds left running after each headless test | Ten tests lost in five runs without the claim, one in six runs with it, every run `Passed!` |
+| CI's two steps and the release's, as their runner runs them, coloured | Exit 0 each time: 1202 of 1202 on Windows for CI's two, 1268 of 1268 on Linux for all four, and no error in xunit's reports. No assembly the release packs was written after its build |
+| `ci.yml`'s `Test` with the theme's address mistyped and the setup's tests taken away | The build passes and the run says `Passed!`. The step exits 1, *"only 563 of an expected 1194 tests ran"* on Windows and 563 of 1260 on Linux, and the reports name all 631 lost tests on Windows, each with the address that has no XAML |
+| What the count adds | About seven seconds to a run of minutes |
+
+**One check of the plan's did not come out as it was written.** Its step 2 asks for three runs beside those abandoned
+builds with nothing missing, as three had gone before it was approved. The three made of the finished work, 748 tests
+each, lost one test between them: `ViewerNavigationTests`' test of the folds, in the second. It is the moment the claim
+leaves, under a load no run of ours has, and the plan says that the race is rarer and not ended; so the figure above
+counts all six runs, and no more were made in search of three clean ones. What the change is for held: `dotnet test`
+said `Passed!`, `catch-crash` refused the run, *"only 747 of an expected 748 tests ran"*, and xunit's report gave the
+test's name with the claim's words, *"Thread 30 ('.NET TP Worker') took the UI thread as this test was being set up"*.
+
+The plan's section 2 has what was dismissed, a line each.
+
+**A fixture that claims the dispatcher, as ClaudeForge and Templates have, deadlocks under `[AvaloniaFact]`.** A
+dispatch's task completes on the session's thread and whatever awaits it goes on there, while `[AvaloniaFact]` blocks
+xunit's thread until the session has run the test: once the two are one thread, it waits for itself. A `Task.Yield()`
+after the dispatch leaves that thread, 300 times of 300, where `ConfigureAwaitOptions.ForceYielding`, the mend the
+family's guide gave, left it in none. `HeadlessSetupTests` yields after each dispatch for that reason, and Inspections
+was told on Brian's word on 2026-12-16.
