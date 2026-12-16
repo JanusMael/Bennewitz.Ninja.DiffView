@@ -2441,6 +2441,18 @@ wording.
     tests, five in `MenuSnapshotTests` and two in `MinimapSnapshotTests`, could stand in a set unproven with nothing
     said.
 
+63. **XamlQuality `2026.4.1216` is on nuget.org — the Inspections session, 2026-12-16.** It carries the fix this
+    repository asked for, Inspections' PR #200: the theme audit roots each file it digests at its own source, so moving
+    one checkout no longer moves another's row. That session expects three rows of `docs/theme-audit.md` to move once
+    with the bump from `2026.4.1111`, Simple, Semi + compat and ClaudeForge, so the report is regenerated with it. It
+    says that no finding of the rules run here moved on our code, and counts ten new rules, `BNXQ1012` to `BNXQ1021`,
+    none of which does anything until a gate constructs it. A pin move owes a full gate run. Not scheduled; whether to
+    adopt any of the ten is Brian's.
+
+    It landed plan 00040's eight findings too, as its PR #208, in `docs/avalonia-gotchas.md` and
+    `docs/codequality.md`, measuring the fixture's deadlock again and finding the same, and its own CI reads xunit's
+    report now and fails when that names a lost test.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
