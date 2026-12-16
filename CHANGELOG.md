@@ -849,6 +849,13 @@ All notable changes to DiffView are recorded here. The format follows
   window test project sets its application up; and each setup takes the UI thread as its first step. Nothing shipped
   changes.
 
+- **A host may assign a source, or set an option, from a handler of any of a view's property changes, and its last
+  assignment wins.** Assigned as the view said that a build was starting, it threw `ObjectDisposedException` out of the
+  host's own assignment; assigned as a build landed, it left the view saying `Ready` with no document until the host's
+  build landed too. The view now finishes what it is saying, then takes up what was asked for meanwhile as one build.
+  A build answered that way raises neither `BuildCompleted` nor `BuildFailed`, and the one that replaced it does.
+  `SideBySideDiffView`, `DiffViewer` and `InlineDiffView` alike; the hosting guide says what a handler sees.
+
 - **A verb of the review window acts on the section the window marks, and on no other.** Each read its own pane's
   caret, so a *Drop* pressed after a take went to the section under a left caret nothing had moved, while the mark
   and the line stood on the section just taken. Take, Leave and Defer act while the mark is in the right pane, and

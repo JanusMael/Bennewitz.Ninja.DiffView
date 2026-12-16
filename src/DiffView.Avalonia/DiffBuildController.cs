@@ -40,9 +40,12 @@ internal sealed class DiffBuildController
 {
     private readonly IDiffSurface _surface;
 
+    private readonly BuildRequests _requests;
+
     internal DiffBuildController(IDiffSurface surface)
     {
         _surface = surface;
+        _requests = new BuildRequests(TakeSource, AnnounceBuild, build => CurrentBuild = build);
     }
 
     /// <summary>The control this drives, for the value of a styled property and for the visual.</summary>
@@ -165,14 +168,22 @@ internal sealed class DiffBuildController
     private void OnSourceChanged(DiffSide side, PaneSource? source)
     {
         DiffViewLog.SourceAssigned(_buildLogger, side, source);
+
+        // At once, though the document may wait: the side has the new source's path from here on, and what was typed into
+        // the old one must not be saved there.
+        _surface.OnSourceAssigned(side);
+        _requests.SourceAssigned(side);
+    }
+
+    /// <summary>
+    /// Puts a side's source in place of the one before: its document, what is known of its text, and its grammar. The
+    /// old model described the old text, so a build that keeps none of it follows.
+    /// </summary>
+    private void TakeSource(DiffSide side)
+    {
+        PaneSource? source = side == DiffSide.Left ? LeftSource : RightSource;
         TextInfo? info = source is null ? null : TextProbe.Probe(source);
         TextDocument document = new(source?.Text ?? string.Empty);
-
-        // The surface sheds what it held about the old document first — the editor unwires its
-        // two handlers, forgets the edit and the modified lines, and re-stamps the file on disk —
-        // because the assignment below is what makes the old one unreachable.
-        _surface.OnSourceReplaced(side, document);
-
         if (side == DiffSide.Left)
         {
             _leftInfo = info;
@@ -191,9 +202,6 @@ internal sealed class DiffBuildController
             // The grammar follows the file, not the build, so it is chosen here.
             pane.SyntaxFileName = SyntaxFileNameOf(source);
         }
-
-        // The old model described the old text; nothing of it applies to the new document.
-        RequestBuild(keepModel: false);
     }
 
     /// <summary>What the grammar is chosen from: the file the side came from, or what it is called.</summary>
@@ -236,7 +244,12 @@ internal sealed class DiffBuildController
                ?? DiffViewStrings.Get(side == DiffSide.Left ? DiffViewStrings.LeftTitle : DiffViewStrings.RightTitle);
     }
 
-    private void RequestBuild(bool keepModel)
+    /// <summary>
+    /// Says that a build starts over the sides as they are, and returns what runs it; or, with a side missing, that the
+    /// view is empty, and returns null. <see cref="BuildRequests"/> runs it, and only where nothing said here was
+    /// answered with another request.
+    /// </summary>
+    private Func<Task>? AnnounceBuild(bool keepModel)
     {
         PaneSource? left = EffectiveSource(DiffSide.Left);
         PaneSource? right = EffectiveSource(DiffSide.Right);
@@ -250,13 +263,14 @@ internal sealed class DiffBuildController
             _status?.Dismiss();
             UpdateHeaders();
             UpdateStrip();
-            return;
+            return null;
         }
 
         CancelBuild();
         int generation = ++_generation;
         CancellationTokenSource cts = new();
         _buildCts = cts;
+        CancellationToken token = cts.Token;
         DiffOptions options = ComposeOptions();
 
         if (!keepModel)
@@ -271,17 +285,13 @@ internal sealed class DiffBuildController
         SetBanner(DiffBannerKind.None, null, null);
         Status.SetActive(DiffViewStrings.Get(DiffViewStrings.BuildRunning));
         StartSlowTimer(generation);
-        DiffViewLog.BuildStarted(_buildLogger, generation, options);
         UpdateHeaders();
         UpdateStrip();
-
-        // A build can land inside this call, its worker done before it was awaited. Landing has by then said what is in
-        // flight: nothing, or the build a host began in answer to this one.
-        Task build = RunBuildAsync(generation, left, right, options, cts.Token);
-        if (!build.IsCompleted)
+        return () =>
         {
-            CurrentBuild = build;
-        }
+            DiffViewLog.BuildStarted(_buildLogger, generation, options);
+            return RunBuildAsync(generation, left, right, options, token);
+        };
     }
 
     private async Task RunBuildAsync(int generation, PaneSource left, PaneSource right, DiffOptions options, CancellationToken token)
@@ -326,24 +336,40 @@ internal sealed class DiffBuildController
             return;
         }
 
-        StopSlowTimer();
-        CurrentBuild = null;
-
         // The token is asked here too, on the thread that cancels. A source cleared after the builder last looked at it
         // cancels a build that brings a result all the same, and starts none to supersede it.
-        if (cancelled || token.IsCancellationRequested)
+        bool dropped = cancelled || token.IsCancellationRequested;
+        bool last = _requests.Land(() =>
         {
-            DiffViewLog.BuildCancelled(_buildLogger, generation);
+            StopSlowTimer();
+            CurrentBuild = null;
+            if (dropped)
+            {
+                DiffViewLog.BuildCancelled(_buildLogger, generation);
+            }
+            else if (failure is not null)
+            {
+                ApplyFailure(generation, failure);
+            }
+            else
+            {
+                ApplyResult(generation, result!, options);
+            }
+        });
+
+        // Raised once everything has been said, so a host may ask for the next build here and find it in flight.
+        if (dropped || !last)
+        {
             return;
         }
 
         if (failure is not null)
         {
-            ApplyFailure(generation, failure);
+            _surface.RaiseBuildFailed(new DiffBuildFailedEventArgs(failure));
         }
         else
         {
-            ApplyResult(generation, result!, options);
+            _surface.RaiseBuildCompleted(new DiffBuildCompletedEventArgs(result!));
         }
     }
 
@@ -401,7 +427,6 @@ internal sealed class DiffBuildController
 
         UpdateHeaders();
         UpdateStrip();
-        _surface.RaiseBuildCompleted(new DiffBuildCompletedEventArgs(result));
     }
 
     private void ApplyFailure(int generation, DiffBuildException failure)
@@ -413,7 +438,6 @@ internal sealed class DiffBuildController
         Status.SetFailure(failure.Message);
         UpdateHeaders();
         UpdateStrip();
-        _surface.RaiseBuildFailed(new DiffBuildFailedEventArgs(failure));
     }
 
     /// <summary>
@@ -1735,7 +1759,7 @@ internal sealed class DiffBuildController
     /// <summary>Runs the build again with the current sources and options.</summary>
     internal void Retry()
     {
-        RequestBuild(keepModel: true);
+        _requests.Rebuild();
     }
 
     /// <summary>Sets <c>ForceAlignment</c> from the too-different banner.</summary>
@@ -1873,9 +1897,9 @@ internal sealed class DiffBuildController
     }
 
     /// <summary>Rebuilds now from the panes' live text, whatever the debounce was doing.</summary>
-    internal void ReDiff(bool keepModel)
+    internal void ReDiff()
     {
-        RequestBuild(keepModel);
+        _requests.Rebuild();
     }
 
     // ── The surface's lifecycle, in the order the control sees it ──────────────────────────
@@ -1998,7 +2022,7 @@ internal sealed class DiffBuildController
                  || change.Property == SideBySideDiffView.MaxWordDiffLineLengthProperty
                  || change.Property == SideBySideDiffView.ForceAlignmentProperty)
         {
-            RequestBuild(keepModel: true);
+            _requests.Rebuild();
         }
         else if (change.Property == SideBySideDiffView.SyncHorizontalScrollProperty && _sync is not null)
         {

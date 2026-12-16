@@ -288,11 +288,12 @@ public class DiffViewer : TemplatedControl, IDiffSurface
 
     /// <summary>
     /// A build produced a document and the panes show it. Its <see cref="DiffBuildCompletedEventArgs.Result"/>
-    /// is how a host reaches the model, the diagnostics and the warnings.
+    /// is how a host reaches the model, the diagnostics and the warnings. Raised last, and not for a build that a handler
+    /// of one of the property changes before it answered with another.
     /// </summary>
     public event EventHandler<DiffBuildCompletedEventArgs>? BuildCompleted;
 
-    /// <summary>A build failed; the control is <see cref="DiffViewState.Failed"/>.</summary>
+    /// <summary>A build failed; the control is <see cref="DiffViewState.Failed"/>. Raised as <see cref="BuildCompleted"/> is.</summary>
     public event EventHandler<DiffBuildFailedEventArgs>? BuildFailed;
 
     /// <summary>A pane's decorator threw and disabled itself; the control is <see cref="DiffViewState.Degraded"/>.</summary>
@@ -852,7 +853,7 @@ public class DiffViewer : TemplatedControl, IDiffSurface
     }
 
     /// <inheritdoc/>
-    void IDiffSurface.OnSourceReplaced(DiffSide side, TextDocument document)
+    void IDiffSurface.OnSourceAssigned(DiffSide side)
     {
         // Nothing listens to a document here: the panes cannot be typed into.
     }

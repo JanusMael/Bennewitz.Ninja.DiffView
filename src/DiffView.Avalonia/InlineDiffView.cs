@@ -294,6 +294,7 @@ public class InlineDiffView : TemplatedControl
     private ILogger? _renderLogger;
     private ILogger? _findLogger;
     private ILogger? _interactionLogger;
+    private readonly BuildRequests _requests;
     private int _generation;
     private CancellationTokenSource? _buildCts;
     private ITimer? _slowTimer;
@@ -320,6 +321,7 @@ public class InlineDiffView : TemplatedControl
     /// <summary>Creates the control with its compiled theme merged into its own resources.</summary>
     public InlineDiffView()
     {
+        _requests = new BuildRequests(TakeSource, AnnounceBuild, build => CurrentBuild = build);
         Resources.MergedDictionaries.Add(new InlineDiffViewTheme());
         _retry = new DelegateCommand(Retry, () => State == DiffViewState.Failed);
         _force = new DelegateCommand(ForceAlign, () => BannerKind == DiffBannerKind.TooDifferentToAlign);
@@ -355,10 +357,13 @@ public class InlineDiffView : TemplatedControl
         SetStateCore(DiffViewState.Empty, DiffViewStrings.Get(DiffViewStrings.StateEmptyMessage), log: false);
     }
 
-    /// <summary>A build produced a document and the pane shows it.</summary>
+    /// <summary>
+    /// A build produced a document and the pane shows it. Raised last, and not for a build that a handler of one of the
+    /// property changes before it answered with another.
+    /// </summary>
     public event EventHandler<DiffBuildCompletedEventArgs>? BuildCompleted;
 
-    /// <summary>A build failed; the control is <see cref="DiffViewState.Failed"/>.</summary>
+    /// <summary>A build failed; the control is <see cref="DiffViewState.Failed"/>. Raised as <see cref="BuildCompleted"/> is.</summary>
     public event EventHandler<DiffBuildFailedEventArgs>? BuildFailed;
 
     /// <summary>The pane's decorator threw and disabled itself; the control is <see cref="DiffViewState.Degraded"/>.</summary>
@@ -1004,7 +1009,7 @@ public class InlineDiffView : TemplatedControl
     /// <summary>Runs the build again with the current sources and options; the pane's faults are cleared.</summary>
     public void Retry()
     {
-        RequestBuild(keepModel: true);
+        _requests.Rebuild();
     }
 
     /// <summary>Aligns the sides regardless of similarity: sets <see cref="ForceAlignment"/>, which rebuilds.</summary>
@@ -1216,7 +1221,7 @@ public class InlineDiffView : TemplatedControl
                  || change.Property == MaxWordDiffLineLengthProperty
                  || change.Property == ForceAlignmentProperty)
         {
-            RequestBuild(keepModel: true);
+            _requests.Rebuild();
         }
         else if (change.Property == IsCaretBlinkEnabledProperty && _pane is not null)
         {
@@ -1272,6 +1277,16 @@ public class InlineDiffView : TemplatedControl
     private void OnSourceChanged(DiffSide side, PaneSource? source)
     {
         DiffViewLog.SourceAssigned(_buildLogger, side, source);
+        _requests.SourceAssigned(side);
+    }
+
+    /// <summary>
+    /// Puts a side's source in place of the one before: its document, what is known of its text, and the grammar. The
+    /// old model described the old text, so a build that keeps none of it follows.
+    /// </summary>
+    private void TakeSource(DiffSide side)
+    {
+        PaneSource? source = side == DiffSide.Left ? LeftSource : RightSource;
         TextInfo? info = source is null ? null : TextProbe.Probe(source);
         TextDocument document = new(source?.Text ?? string.Empty);
         if (side == DiffSide.Left)
@@ -1290,8 +1305,6 @@ public class InlineDiffView : TemplatedControl
         {
             _pane.SyntaxFileName = SyntaxFileName();
         }
-
-        RequestBuild(keepModel: false);
     }
 
     /// <summary>What the grammar is chosen from: the right side's file, falling back to the left's.</summary>
@@ -1300,7 +1313,12 @@ public class InlineDiffView : TemplatedControl
         return RightSource?.Path ?? RightSource?.Title ?? LeftSource?.Path ?? LeftSource?.Title;
     }
 
-    private void RequestBuild(bool keepModel)
+    /// <summary>
+    /// Says that a build starts over the sides as they are, and returns what runs it; or, with a side missing, that the
+    /// view is empty, and returns null. <see cref="BuildRequests"/> runs it, and only where nothing said here was
+    /// answered with another request.
+    /// </summary>
+    private Func<Task>? AnnounceBuild(bool keepModel)
     {
         PaneSource? left = LeftSource;
         PaneSource? right = RightSource;
@@ -1314,13 +1332,14 @@ public class InlineDiffView : TemplatedControl
             _status?.Dismiss();
             UpdateHeaders();
             UpdateStrip();
-            return;
+            return null;
         }
 
         CancelBuild();
         int generation = ++_generation;
         CancellationTokenSource cts = new();
         _buildCts = cts;
+        CancellationToken token = cts.Token;
         DiffOptions options = ComposeOptions();
 
         if (!keepModel)
@@ -1334,17 +1353,13 @@ public class InlineDiffView : TemplatedControl
         SetBanner(DiffBannerKind.None, null, null);
         Status.SetActive(DiffViewStrings.Get(DiffViewStrings.BuildRunning));
         StartSlowTimer(generation);
-        DiffViewLog.BuildStarted(_buildLogger, generation, options);
         UpdateHeaders();
         UpdateStrip();
-
-        // A build can land inside this call, its worker done before it was awaited. Landing has by then said what is in
-        // flight: nothing, or the build a host began in answer to this one.
-        Task build = RunBuildAsync(generation, left, right, options, cts.Token);
-        if (!build.IsCompleted)
+        return () =>
         {
-            CurrentBuild = build;
-        }
+            DiffViewLog.BuildStarted(_buildLogger, generation, options);
+            return RunBuildAsync(generation, left, right, options, token);
+        };
     }
 
     private async Task RunBuildAsync(int generation, PaneSource left, PaneSource right, DiffOptions options, CancellationToken token)
@@ -1389,24 +1404,40 @@ public class InlineDiffView : TemplatedControl
             return;
         }
 
-        StopSlowTimer();
-        CurrentBuild = null;
-
         // The token is asked here too, on the thread that cancels. A source cleared after the builder last looked at it
         // cancels a build that brings a result all the same, and starts none to supersede it.
-        if (cancelled || token.IsCancellationRequested)
+        bool dropped = cancelled || token.IsCancellationRequested;
+        bool last = _requests.Land(() =>
         {
-            DiffViewLog.BuildCancelled(_buildLogger, generation);
+            StopSlowTimer();
+            CurrentBuild = null;
+            if (dropped)
+            {
+                DiffViewLog.BuildCancelled(_buildLogger, generation);
+            }
+            else if (failure is not null)
+            {
+                ApplyFailure(generation, failure);
+            }
+            else
+            {
+                ApplyResult(generation, result!, options);
+            }
+        });
+
+        // Raised once everything has been said, so a host may ask for the next build here and find it in flight.
+        if (dropped || !last)
+        {
             return;
         }
 
         if (failure is not null)
         {
-            ApplyFailure(generation, failure);
+            BuildFailed?.Invoke(this, new DiffBuildFailedEventArgs(failure));
         }
         else
         {
-            ApplyResult(generation, result!, options);
+            BuildCompleted?.Invoke(this, new DiffBuildCompletedEventArgs(result!));
         }
     }
 
@@ -1464,7 +1495,6 @@ public class InlineDiffView : TemplatedControl
 
         UpdateHeaders();
         UpdateStrip();
-        BuildCompleted?.Invoke(this, new DiffBuildCompletedEventArgs(result));
     }
 
     private void ApplyFailure(int generation, DiffBuildException failure)
@@ -1476,7 +1506,6 @@ public class InlineDiffView : TemplatedControl
         Status.SetFailure(failure.Message);
         UpdateHeaders();
         UpdateStrip();
-        BuildFailed?.Invoke(this, new DiffBuildFailedEventArgs(failure));
     }
 
     /// <summary>

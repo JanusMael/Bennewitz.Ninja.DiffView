@@ -1,8 +1,9 @@
 {
-  // A build or a search that has landed is in flight no longer, and one a view cancelled changes nothing, open items
-  // 59 and 60: InFlightTests. The side-by-side view and the unified one each run builds and searches of their own, so
-  // each of the four guards stands twice and is taken out twice. The green edit swaps the operands of a logical or,
-  // neither of which does anything but say.
+  // A build or a search that has landed is in flight no longer, one a view cancelled changes nothing, and a build a host
+  // asks for from inside one of a view's own notifications has the last word, open items 59 to 61: InFlightTests. The
+  // two views share the order their builds are taken up in, BuildRequests, and each runs its builds and its searches
+  // itself, so what stands in BuildRequests is taken out once and what stands in both views twice. The green edit swaps
+  // the operands of a logical or, neither of which does anything but say.
   //
   //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/in-flight.json
   //
@@ -15,29 +16,125 @@
   ],
   "mutations": [
     {
-      "name": "the side-by-side view's build is called in flight however it returned",
-      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
-      "old": "        if (!build.IsCompleted)\n        {\n            CurrentBuild = build;\n        }",
-      "new": "        CurrentBuild = build;",
+      "name": "a build is called in flight however it returned, seen in the side-by-side view",
+      "file": "src/DiffView.Avalonia/BuildRequests.cs",
+      "old": "if (run?.Invoke() is { IsCompleted: false } build)",
+      "new": "if (run?.Invoke() is { } build)",
       "killer": "A_build_that_lands_before_its_start_returns_leaves_none_in_flight_in_the_side_by_side_view",
+      "says": "RanToCompletion"
+    },
+    {
+      "name": "a build is called in flight however it returned, seen in the unified view",
+      "file": "src/DiffView.Avalonia/BuildRequests.cs",
+      "old": "if (run?.Invoke() is { IsCompleted: false } build)",
+      "new": "if (run?.Invoke() is { } build)",
+      "killer": "A_build_that_lands_before_its_start_returns_leaves_none_in_flight_in_the_unified_view",
       "says": "RanToCompletion"
     },
     {
       "name": "a build that landed clears the one a host began in answer to it",
       "file": "src/DiffView.Avalonia/DiffBuildController.cs",
-      "old": "        if (!build.IsCompleted)\n        {\n            CurrentBuild = build;\n        }",
-      "new": "        CurrentBuild = build.IsCompleted ? null : build;",
+      "old": "build => CurrentBuild = build);",
+      "new": "build => CurrentBuild = null);",
       "killer": "A_build_a_host_starts_as_another_lands_is_the_one_in_flight",
-      "says": "Assert.Same() Failure",
-      "because": "landing has said what is in flight by the time its start returns, so the start may add to it and not decide it again"
+      "says": "Assert.NotNull() Failure",
+      "because": "the second build is the one still running, so the view must hold it"
     },
     {
-      "name": "the unified view's build is called in flight however it returned",
-      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
-      "old": "        if (!build.IsCompleted)\n        {\n            CurrentBuild = build;\n        }",
-      "new": "        CurrentBuild = build;",
-      "killer": "A_build_that_lands_before_its_start_returns_leaves_none_in_flight_in_the_unified_view",
-      "says": "RanToCompletion"
+      "name": "what a host asks for while a view speaks is taken up there and then, seen as a build starts in the side-by-side view",
+      "file": "src/DiffView.Avalonia/BuildRequests.cs",
+      "old": "        if (_announcing)\n        {\n            return;\n        }",
+      "new": "",
+      "killer": "A_source_a_host_assigns_as_a_build_is_announced_is_the_one_the_side_by_side_view_builds",
+      "says": "Assert.Equal() Failure"
+    },
+    {
+      "name": "what a host asks for while a view speaks is taken up there and then, seen as a build starts in the unified view",
+      "file": "src/DiffView.Avalonia/BuildRequests.cs",
+      "old": "        if (_announcing)\n        {\n            return;\n        }",
+      "new": "",
+      "killer": "A_source_a_host_assigns_as_a_build_is_announced_is_the_one_the_unified_view_builds",
+      "says": "Assert.Equal() Failure"
+    },
+    {
+      "name": "what a host asks for while a view speaks is taken up there and then, seen as a build lands in the side-by-side view",
+      "file": "src/DiffView.Avalonia/BuildRequests.cs",
+      "old": "        if (_announcing)\n        {\n            return;\n        }",
+      "new": "",
+      "killer": "A_source_a_host_assigns_as_a_build_lands_has_the_last_word_in_the_side_by_side_view",
+      "says": "Actual:   Ready"
+    },
+    {
+      "name": "what a host asks for while a view speaks is taken up there and then, seen as a build lands in the unified view",
+      "file": "src/DiffView.Avalonia/BuildRequests.cs",
+      "old": "        if (_announcing)\n        {\n            return;\n        }",
+      "new": "",
+      "killer": "A_source_a_host_assigns_as_a_build_lands_has_the_last_word_in_the_unified_view",
+      "says": "Actual:   Ready"
+    },
+    {
+      "name": "a build is run for every answer a host gives",
+      "file": "src/DiffView.Avalonia/BuildRequests.cs",
+      "old": "                run = announce(!left && !right);",
+      "new": "                _ = (run = announce(!left && !right))?.Invoke();",
+      "killer": "A_host_that_answers_each_source_taken_up_with_another_has_only_its_last_built",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "one side of two assigned together is taken up and the other is not",
+      "file": "src/DiffView.Avalonia/BuildRequests.cs",
+      "old": "                if (left)\n                {\n                    takeSource(DiffSide.Left);\n                }\n\n                if (right)",
+      "new": "                if (left)\n                {\n                    takeSource(DiffSide.Left);\n                }\n                else if (right)",
+      "killer": "Two_sources_a_host_assigns_from_one_handler_make_one_build",
+      "says": "Expected: \"two\""
+    },
+    {
+      "name": "an option set from a handler drops the model on screen",
+      "file": "src/DiffView.Avalonia/BuildRequests.cs",
+      "old": "                run = announce(!left && !right);",
+      "new": "                run = announce(false);",
+      "killer": "An_option_a_host_sets_as_a_build_lands_keeps_that_builds_model_until_its_own_lands",
+      "says": "Actual:   null"
+    },
+    {
+      "name": "a failure is raised though a host has answered it with another source",
+      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "old": "if (dropped || !last)",
+      "new": "if (dropped || (!last && failure is null))",
+      "killer": "A_source_a_host_assigns_as_a_build_fails_is_built_and_the_failure_is_not_raised",
+      "says": "Expected: 0"
+    },
+    {
+      "name": "a result is raised though a host has cleared a side in answer to it",
+      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "old": "if (dropped || !last)",
+      "new": "if (dropped)",
+      "killer": "A_source_a_host_clears_as_a_build_lands_leaves_the_view_empty",
+      "says": "Expected: 0"
+    },
+    {
+      "name": "a side keeps the edit made to the document on its way out",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "            _rightEdited = false;\n            _rightDirty = false;\n            _rightStamp = StampOf(RightSource);",
+      "new": "            _rightStamp = StampOf(RightSource);",
+      "killer": "A_save_a_host_makes_as_soon_as_it_has_assigned_a_source_does_not_write_the_old_text_to_the_new_file",
+      "says": "Saved"
+    },
+    {
+      "name": "a side still listens to the document on its way out",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "            _controller.RightDocument.TextChanged -= OnRightTextChanged;\n",
+      "new": "",
+      "killer": "A_save_a_host_makes_as_soon_as_it_has_assigned_a_source_does_not_write_the_old_text_to_the_new_file",
+      "says": "Saved"
+    },
+    {
+      "name": "a side does not listen to the document that took its place",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "            newValue.TextChanged += OnRightTextChanged;\n",
+      "new": "",
+      "killer": "A_save_a_host_makes_as_soon_as_it_has_assigned_a_source_does_not_write_the_old_text_to_the_new_file",
+      "says": "Assert.True() Failure"
     },
     {
       "name": "the side-by-side view's search is called in flight however it returned",
@@ -58,16 +155,16 @@
     {
       "name": "the side-by-side view applies a build it cancelled, when the build ended all the same",
       "file": "src/DiffView.Avalonia/DiffBuildController.cs",
-      "old": "if (cancelled || token.IsCancellationRequested)",
-      "new": "if (cancelled)",
+      "old": "bool dropped = cancelled || token.IsCancellationRequested;",
+      "new": "bool dropped = cancelled;",
       "killer": "A_source_cleared_as_its_build_ends_leaves_the_side_by_side_view_empty",
       "says": "Actual:   Ready"
     },
     {
       "name": "the unified view applies a build it cancelled, when the build ended all the same",
       "file": "src/DiffView.Avalonia/InlineDiffView.cs",
-      "old": "        if (cancelled || token.IsCancellationRequested)\n        {\n            DiffViewLog.BuildCancelled(",
-      "new": "        if (cancelled)\n        {\n            DiffViewLog.BuildCancelled(",
+      "old": "bool dropped = cancelled || token.IsCancellationRequested;",
+      "new": "bool dropped = cancelled;",
       "killer": "A_source_cleared_as_its_build_ends_leaves_the_unified_view_empty",
       "says": "Actual:   Ready"
     },
@@ -90,8 +187,8 @@
     {
       "name": "the two ways to know of a cancel are asked in the other order",
       "file": "src/DiffView.Avalonia/DiffBuildController.cs",
-      "old": "if (cancelled || token.IsCancellationRequested)",
-      "new": "if (token.IsCancellationRequested || cancelled)",
+      "old": "bool dropped = cancelled || token.IsCancellationRequested;",
+      "new": "bool dropped = token.IsCancellationRequested || cancelled;",
       "expect": "green",
       "because": "a logical or of two operands with no effect of their own commutes"
     }

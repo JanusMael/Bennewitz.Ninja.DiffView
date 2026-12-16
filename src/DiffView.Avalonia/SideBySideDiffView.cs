@@ -417,10 +417,13 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
         _controller.Initialize();
     }
 
-    /// <summary>A build produced a document and the panes show it.</summary>
+    /// <summary>
+    /// A build produced a document and the panes show it. Raised last, and not for a build that a handler of one of the
+    /// property changes before it answered with another.
+    /// </summary>
     public event EventHandler<DiffBuildCompletedEventArgs>? BuildCompleted;
 
-    /// <summary>A build failed; the control is <see cref="DiffViewState.Failed"/>.</summary>
+    /// <summary>A build failed; the control is <see cref="DiffViewState.Failed"/>. Raised as <see cref="BuildCompleted"/> is.</summary>
     public event EventHandler<DiffBuildFailedEventArgs>? BuildFailed;
 
     /// <summary>A pane's decorator threw and disabled itself; the control is <see cref="DiffViewState.Degraded"/>.</summary>
@@ -1345,7 +1348,7 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
             {
                 _reDiffTimer?.Dispose();
                 _reDiffTimer = null;
-                _controller.ReDiff(keepModel: true);
+                _controller.ReDiff();
             }),
             state: null,
             ReDiffDelay,
@@ -2160,7 +2163,7 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
     {
         _reDiffTimer?.Dispose();
         _reDiffTimer = null;
-        _controller.ReDiff(keepModel: true);
+        _controller.ReDiff();
     }
 
     // ── State, banner, strip, headers ──────────────────────────────────────────────────────
@@ -3092,7 +3095,7 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
     }
 
     /// <inheritdoc/>
-    void IDiffSurface.OnSourceReplaced(DiffSide side, TextDocument document)
+    void IDiffSurface.OnSourceAssigned(DiffSide side)
     {
         // An edit still resting was made to the document being replaced, so its line is written now,
         // while the lines it names are still the ones it touched.
@@ -3103,8 +3106,8 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
         _reDiffTimer?.Dispose();
         _reDiffTimer = null;
 
-        // The controller has not assigned the new document yet, so these still read the old one —
-        // which is the only moment its handlers can be taken off.
+        // These still read the document on its way out, and it may stay a while: one changed from here on is no edit of
+        // the side's, or a save would write it to the new source's file.
         if (side == DiffSide.Left)
         {
             _controller.LeftDocument.TextChanged -= OnLeftTextChanged;
@@ -3113,8 +3116,6 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
             _leftEdited = false;
             _leftDirty = false;
             _leftStamp = StampOf(LeftSource);
-            document.TextChanged += OnLeftTextChanged;
-            document.Changed += OnLeftDocumentChanged;
         }
         else
         {
@@ -3124,8 +3125,6 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
             _rightEdited = false;
             _rightDirty = false;
             _rightStamp = StampOf(RightSource);
-            document.TextChanged += OnRightTextChanged;
-            document.Changed += OnRightDocumentChanged;
         }
     }
 
@@ -3147,6 +3146,18 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
     /// <inheritdoc/>
     void IDiffSurface.OnDocumentReplaced(DiffSide side, TextDocument oldValue, TextDocument newValue)
     {
+        // Ahead of the notification, so an edit a host makes from a handler of it is the side's.
+        if (side == DiffSide.Left)
+        {
+            newValue.TextChanged += OnLeftTextChanged;
+            newValue.Changed += OnLeftDocumentChanged;
+        }
+        else
+        {
+            newValue.TextChanged += OnRightTextChanged;
+            newValue.Changed += OnRightDocumentChanged;
+        }
+
         // The storage is the controller's and the notification is this type's: a DirectProperty
         // registered against this control is not in a sibling's registry, so SetAndRaise cannot
         // reach across and the change is raised here instead.
