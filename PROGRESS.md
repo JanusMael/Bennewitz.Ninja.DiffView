@@ -2345,6 +2345,37 @@ wording.
     its control green. Read once over the view's whole width, in Semi, nothing else draws above the panes: 201 pixels
     there changed with a scroll, and 530 with the find bar open, and none does now.
 
+59. **A finished build was still called in flight — a trial on Linux, 2026-12-15.** The whole suite ran there over
+    `fix/the-find-bar-wraps` with Avalonia `12.1.3` in, and one of 1,246 tests failed in German:
+    `EditUnderFoldTests.A_revert_after_a_same_line_edit_leaves_each_fold_over_the_lines_it_covered` read
+    `CurrentBuild` as a task that had run to completion where it asks for none. It is item 37's mechanism, a build whose
+    worker is done before it is awaited landing inside its own start, which then wrote its finished task over the null
+    that landing had set. Nothing but tests reads it. Three had the premise, so any slow leg could go red by chance,
+    `main`'s among them.
+
+60. **What a view cancelled could still land — found 2026-12-15 in reading item 59.** An outcome was applied while its
+    generation was the latest, and a cancel that starts nothing leaves it so: a source cleared as its build ended
+    brought the view back `Ready` over a side that was gone, and a find bar closed as a search of more than 2,000 rows
+    ended got its matches back. It is as old as the first build worker, `35a0be6`, and the first search, `dbedecf`, in
+    all three views for a build and in the two that search for a search.
+
+    ✅ **Both fixed 2026-12-15 on `fix/the-find-bar-wraps`, in a commit of their own.** A start records its task only
+    while it is unfinished, and a landing asks the token beside the generation. All nine of `InFlightTests` failed over
+    the old code, three runs in three, and `Mutations/in-flight.json` came out as declared, its green control with it.
+    In a copy whose quick builds all land inside their start, AgentBaseline's 339 tests passed, and of the window
+    suite's 741 nothing failed but the eleven that read the reference checkouts, which the copy had not, and two
+    scratch tests of item 61. `DECISIONS.md`, *A cancelled build changes nothing, and a landed one is in flight no
+    longer*.
+
+61. **A host that changes a source from inside one of the view's own notifications — found 2026-12-15 beside items 59
+    and 60.** A view raises `State`, `Document` and `IsStale` as it announces a build and as it lands one, and a host
+    may assign a source from a handler of any of them. Scratch tests asked both views. As a build is announced, the
+    host's own assignment throws `ObjectDisposedException`: the build it began inside that one has disposed the token
+    source the outer goes on to read. As a model lands, nothing throws, and the view says `Ready` while the host's build
+    runs and there is no document, until that one lands. `BuildCompleted` and `BuildFailed` come last and are safe.
+    Neither the demo nor AgentBaseline changes a source from a handler, so nobody here meets it, and it is as old as
+    `35a0be6`. Not fixed: which of two requests wins, and what a host is told in between, is a design of its own.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
@@ -2361,7 +2392,9 @@ Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later 
 PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11, for the change that next touches
 `AGENTS.md` §9, and item 55 from PR #64's first CI run. Items 56 and 57 are two defects of the library's own that item
 52's tests found, each fixed on its branch in a commit of its own ahead of it; item 58 is a third, which pictures of
-item 53's bar showed, fixed the same way on that branch. **Every other open item was
+item 53's bar showed, fixed the same way on that branch. Items 59 and 60 are two more, which a trial of Avalonia
+`12.1.3` on Linux turned up, fixed together on that branch too, and item 61, found beside them, waits for Brian to
+schedule it. **Every other open item was
 scheduled by Brian on 2026-10-30**: item 24 conforms on its branch, `apply` and the new required check left to Brian, and item
 14 follows it; items 19, 20 and 21 are done together on `chore/the-small-items`, stacked on it, with item
 19's attended run at 200% made on 2026-11-06; and item 23's brief went to the Inspections repository. Item 25 came the

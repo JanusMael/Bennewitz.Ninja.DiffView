@@ -966,6 +966,9 @@ public class InlineDiffView : TemplatedControl
     /// <summary>The build routine; tests replace it to make a build slow or throw.</summary>
     internal Func<PaneSource, PaneSource, DiffOptions, CancellationToken, DiffBuildResult> Builder { get; set; }
 
+    /// <summary>Runs a build off the UI thread; tests replace it to have one land before its start returns.</summary>
+    internal Func<Func<DiffBuildResult>, CancellationToken, Task<DiffBuildResult>> Worker { get; set; } = Task.Run;
+
     /// <summary>The search routine; tests replace it to hold a search open or watch its thread.</summary>
     internal Func<SideBySideDocument, IPaneText, IPaneText, string, FindOptions, CancellationToken, FindResult> Searcher { get; set; }
 
@@ -1335,7 +1338,13 @@ public class InlineDiffView : TemplatedControl
         UpdateHeaders();
         UpdateStrip();
 
-        CurrentBuild = RunBuildAsync(generation, left, right, options, cts.Token);
+        // A build can land inside this call, its worker done before it was awaited. Landing has by then said what is in
+        // flight: nothing, or the build a host began in answer to this one.
+        Task build = RunBuildAsync(generation, left, right, options, cts.Token);
+        if (!build.IsCompleted)
+        {
+            CurrentBuild = build;
+        }
     }
 
     private async Task RunBuildAsync(int generation, PaneSource left, PaneSource right, DiffOptions options, CancellationToken token)
@@ -1346,7 +1355,7 @@ public class InlineDiffView : TemplatedControl
         try
         {
             // Text was captured on the UI thread; the worker never sees a TextDocument.
-            result = await Task.Run(() => Builder(left, right, options, token), token).ConfigureAwait(false);
+            result = await Worker(() => Builder(left, right, options, token), token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -1363,15 +1372,15 @@ public class InlineDiffView : TemplatedControl
 
         if (Dispatcher.UIThread.CheckAccess())
         {
-            Complete(generation, result, failure, cancelled, options);
+            Complete(generation, result, failure, cancelled, options, token);
         }
         else
         {
-            await Dispatcher.UIThread.InvokeAsync(() => Complete(generation, result, failure, cancelled, options));
+            await Dispatcher.UIThread.InvokeAsync(() => Complete(generation, result, failure, cancelled, options, token));
         }
     }
 
-    private void Complete(int generation, DiffBuildResult? result, DiffBuildException? failure, bool cancelled, DiffOptions options)
+    private void Complete(int generation, DiffBuildResult? result, DiffBuildException? failure, bool cancelled, DiffOptions options, CancellationToken token)
     {
         if (generation != _generation)
         {
@@ -1382,7 +1391,10 @@ public class InlineDiffView : TemplatedControl
 
         StopSlowTimer();
         CurrentBuild = null;
-        if (cancelled)
+
+        // The token is asked here too, on the thread that cancels. A source cleared after the builder last looked at it
+        // cancels a build that brings a result all the same, and starts none to supersede it.
+        if (cancelled || token.IsCancellationRequested)
         {
             DiffViewLog.BuildCancelled(_buildLogger, generation);
             return;
@@ -2316,7 +2328,13 @@ public class InlineDiffView : TemplatedControl
         DocumentPaneText left = DocumentPaneText.Capture(LeftDocument);
         DocumentPaneText right = DocumentPaneText.Capture(RightDocument);
         DiffViewLog.FindStarted(_findLogger, generation, query.Length, options);
-        CurrentFind = RunFindAsync(generation, document, left, right, query, options, cts.Token);
+
+        // At or below the threshold the search runs here and has landed by now, which leaves none in flight.
+        Task find = RunFindAsync(generation, document, left, right, query, options, cts.Token);
+        if (!find.IsCompleted)
+        {
+            CurrentFind = find;
+        }
     }
 
     private async Task RunFindAsync(
@@ -2352,15 +2370,15 @@ public class InlineDiffView : TemplatedControl
         TimeSpan elapsed = Stopwatch.GetElapsedTime(started);
         if (Dispatcher.UIThread.CheckAccess())
         {
-            CompleteFind(generation, result, failure, cancelled, elapsed);
+            CompleteFind(generation, result, failure, cancelled, elapsed, token);
         }
         else
         {
-            await Dispatcher.UIThread.InvokeAsync(() => CompleteFind(generation, result, failure, cancelled, elapsed));
+            await Dispatcher.UIThread.InvokeAsync(() => CompleteFind(generation, result, failure, cancelled, elapsed, token));
         }
     }
 
-    private void CompleteFind(int generation, FindResult? result, Exception? failure, bool cancelled, TimeSpan elapsed)
+    private void CompleteFind(int generation, FindResult? result, Exception? failure, bool cancelled, TimeSpan elapsed, CancellationToken token)
     {
         if (generation != _findGeneration)
         {
@@ -2369,7 +2387,10 @@ public class InlineDiffView : TemplatedControl
         }
 
         CurrentFind = null;
-        if (cancelled)
+
+        // The token is asked here too, on the thread that cancels: closing the bar, an edit, another query or a new
+        // model each cancels a search that may have made its last look at it, and starts none yet to supersede it.
+        if (cancelled || token.IsCancellationRequested)
         {
             DiffViewLog.FindCancelled(_findLogger, generation);
             return;

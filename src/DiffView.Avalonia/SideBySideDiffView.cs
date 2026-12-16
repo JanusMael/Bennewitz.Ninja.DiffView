@@ -942,6 +942,13 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
         set => _controller.Builder = value;
     }
 
+    /// <summary>Runs a build off the UI thread; tests replace it to have one land before its start returns.</summary>
+    internal Func<Func<DiffBuildResult>, CancellationToken, Task<DiffBuildResult>> Worker
+    {
+        get => _controller.Worker;
+        set => _controller.Worker = value;
+    }
+
     /// <summary>The search routine; tests replace it to hold a search open or watch its thread.</summary>
     internal Func<SideBySideDocument, IPaneText, IPaneText, string, FindOptions, CancellationToken, FindResult> Searcher { get; set; }
 
@@ -2518,7 +2525,13 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
         DocumentPaneText left = DocumentPaneText.Capture(LeftDocument);
         DocumentPaneText right = DocumentPaneText.Capture(RightDocument);
         DiffViewLog.FindStarted(_findLogger, generation, query.Length, options);
-        CurrentFind = RunFindAsync(generation, document, left, right, query, options, cts.Token);
+
+        // At or below the threshold the search runs here and has landed by now, which leaves none in flight.
+        Task find = RunFindAsync(generation, document, left, right, query, options, cts.Token);
+        if (!find.IsCompleted)
+        {
+            CurrentFind = find;
+        }
     }
 
     private async Task RunFindAsync(
@@ -2554,15 +2567,15 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
         TimeSpan elapsed = Stopwatch.GetElapsedTime(started);
         if (Dispatcher.UIThread.CheckAccess())
         {
-            CompleteFind(generation, result, failure, cancelled, elapsed);
+            CompleteFind(generation, result, failure, cancelled, elapsed, token);
         }
         else
         {
-            await Dispatcher.UIThread.InvokeAsync(() => CompleteFind(generation, result, failure, cancelled, elapsed));
+            await Dispatcher.UIThread.InvokeAsync(() => CompleteFind(generation, result, failure, cancelled, elapsed, token));
         }
     }
 
-    private void CompleteFind(int generation, FindResult? result, Exception? failure, bool cancelled, TimeSpan elapsed)
+    private void CompleteFind(int generation, FindResult? result, Exception? failure, bool cancelled, TimeSpan elapsed, CancellationToken token)
     {
         if (generation != _findGeneration)
         {
@@ -2572,7 +2585,10 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
         }
 
         CurrentFind = null;
-        if (cancelled)
+
+        // The token is asked here too, on the thread that cancels: closing the bar, an edit, another query or a new
+        // model each cancels a search that may have made its last look at it, and starts none yet to supersede it.
+        if (cancelled || token.IsCancellationRequested)
         {
             DiffViewLog.FindCancelled(_findLogger, generation);
             return;

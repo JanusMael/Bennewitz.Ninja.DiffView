@@ -275,7 +275,13 @@ internal sealed class DiffBuildController
         UpdateHeaders();
         UpdateStrip();
 
-        CurrentBuild = RunBuildAsync(generation, left, right, options, cts.Token);
+        // A build can land inside this call, its worker done before it was awaited. Landing has by then said what is in
+        // flight: nothing, or the build a host began in answer to this one.
+        Task build = RunBuildAsync(generation, left, right, options, cts.Token);
+        if (!build.IsCompleted)
+        {
+            CurrentBuild = build;
+        }
     }
 
     private async Task RunBuildAsync(int generation, PaneSource left, PaneSource right, DiffOptions options, CancellationToken token)
@@ -286,7 +292,7 @@ internal sealed class DiffBuildController
         try
         {
             // Text was captured on the UI thread; the worker never sees a TextDocument.
-            result = await Task.Run(() => Builder(left, right, options, token), token).ConfigureAwait(false);
+            result = await Worker(() => Builder(left, right, options, token), token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -303,15 +309,15 @@ internal sealed class DiffBuildController
 
         if (Dispatcher.UIThread.CheckAccess())
         {
-            Complete(generation, result, failure, cancelled, options);
+            Complete(generation, result, failure, cancelled, options, token);
         }
         else
         {
-            await Dispatcher.UIThread.InvokeAsync(() => Complete(generation, result, failure, cancelled, options));
+            await Dispatcher.UIThread.InvokeAsync(() => Complete(generation, result, failure, cancelled, options, token));
         }
     }
 
-    private void Complete(int generation, DiffBuildResult? result, DiffBuildException? failure, bool cancelled, DiffOptions options)
+    private void Complete(int generation, DiffBuildResult? result, DiffBuildException? failure, bool cancelled, DiffOptions options, CancellationToken token)
     {
         if (generation != _generation)
         {
@@ -322,7 +328,10 @@ internal sealed class DiffBuildController
 
         StopSlowTimer();
         CurrentBuild = null;
-        if (cancelled)
+
+        // The token is asked here too, on the thread that cancels. A source cleared after the builder last looked at it
+        // cancels a build that brings a result all the same, and starts none to supersede it.
+        if (cancelled || token.IsCancellationRequested)
         {
             DiffViewLog.BuildCancelled(_buildLogger, generation);
             return;
@@ -1655,6 +1664,12 @@ internal sealed class DiffBuildController
     /// <summary>The build routine; tests replace it to make a build slow or throw.</summary>
     internal Func<PaneSource, PaneSource, DiffOptions, CancellationToken, DiffBuildResult> Builder { get; set; } =
         static (left, right, options, token) => DiffDocumentBuilder.Build(left, right, token, options);
+
+    /// <summary>
+    /// Runs <see cref="Builder"/> off the UI thread. A test replaces it to have a build land before its start
+    /// returns, which one does on the pool whenever its worker finishes before it is awaited.
+    /// </summary>
+    internal Func<Func<DiffBuildResult>, CancellationToken, Task<DiffBuildResult>> Worker { get; set; } = Task.Run;
 
     /// <summary>The in-flight build, completing when its outcome has been applied or discarded.</summary>
     internal Task? CurrentBuild { get; private set; }

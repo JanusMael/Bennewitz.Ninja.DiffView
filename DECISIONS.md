@@ -489,6 +489,11 @@ with a `Debug` line. Cancellation and supersession are `Debug`; the Myers run it
 interruptible, which is why the similarity gate runs first. Progress shows after
 `SlowBuildThreshold` (100 ms) on a `TimeProvider` timer, so a fast build never flashes it.
 
+**Corrected 2026-12-15 — the latest generation is not enough.** A cancel that starts no build leaves the
+cancelled one the latest, and its outcome was applied when it ended all the same. The token is asked as the
+outcome lands now, beside the generation: *A cancelled build changes nothing, and a landed one is in flight no
+longer*.
+
 ## A render fault is raised after the render pass that caught it
 
 A decorator's throw is caught inside `TextView.Render`, and a listener that changes a
@@ -6527,3 +6532,42 @@ line of its own, which costs every bar a second line to spare the narrow ones.
 `FindBarRowTests` asks both views, at fourteen widths in nine languages and at four fractional scalings, whether every
 control is in the bar and none covers another; whether Tab keeps its order on one line and on several; and whether any
 control moves as a query is typed and its matches walked. `Mutations/find-bar-row.json` undoes each of them.
+
+## A cancelled build changes nothing, and a landed one is in flight no longer
+
+Open items 59 and 60, on Brian's word of 2026-11-10 that races found are fixed. A trial of Avalonia `12.1.3` ran the
+whole suite on Linux over this branch on 2026-12-15, and one test of its 1,246 failed in German, none in English.
+`EditUnderFoldTests.A_revert_after_a_same_line_edit_leaves_each_fold_over_the_lines_it_covered` asks that no build be in
+flight before it reverts, and was handed one that had finished. Nothing in it was Avalonia's. Reading why turned up the
+second fault, which a person can meet.
+
+**A build that landed inside its own start was still called in flight.** It is the mechanism of *A state before a build
+lands is read with the build held* again: a worker that is done before it is awaited has its outcome applied inside the
+call that started it. Landing set `CurrentBuild` to null, and that call then wrote the finished task over it. A search
+of 2,000 rows or fewer runs on the UI thread, so each one landed that way and `CurrentFind` held its finished task until
+the next. Only tests read either, three of them on the premise the slow leg broke. A start records its task now while it
+is unfinished and not otherwise.
+
+**A cancel that starts nothing let the cancelled work land.** An outcome was applied while its generation was the
+latest, and clearing a source cancels a build without starting another, so the cancelled one stays the latest. The
+builder looks at its token for the last time before it puts the model together, and a source cleared after that was
+answered by a `Ready` view comparing a side that was gone. A search looks once every 256 rows, and an edit, the find
+bar's close, another query and a new model each cancel one that way, so its matches could come back to a bar just
+closed. The token is asked again as an outcome lands, on the UI thread, where every cancel is made, so none can fall
+between the look and the landing.
+
+**Dismissed**: recording null for a task that has finished, which clears the build a host starts in answer to the one
+that landed; raising the generation on a cancel, which logs a build nothing superseded as superseded and leaves
+`CurrentBuild` holding it; posting every landing to the dispatcher, so that none falls inside its start, which mends the
+first fault alone and moves the moment at which every quick build lands, for every host; and loosening the three tests,
+whose premise is right.
+
+**Proven by making it happen**, as that section did. What runs a view's builder is a seam now, `Worker`, and one that is
+done before it is awaited has a build land inside its start every time. `InFlightTests` asks the side-by-side view and
+the unified one, all nine of its tests failed over the old code three runs in three, and `Mutations/in-flight.json`
+takes each guard away. Both window suites then ran in a copy whose every build of less than 300 ms lands inside its
+start, and no test there depends any longer on one that does not; with the first mend taken out of that copy, the three
+`EditUnderFoldTests` failed and the other six passed.
+
+**Found beside them and left**: a host that changes a source from inside one of the view's own notifications, open
+item 61.
