@@ -2251,6 +2251,10 @@ wording.
     stay, and the report a save writes lists every line of the baseline that no decision accounts for, whether a copy or
     typing put it there. A change of its own after plan 00040.
 
+    **And on 2026-12-21, through `/choices`:** the report lists what the baseline lost as well, in a list of its own,
+    each lost line named by its section and its text: a line deleted by hand, or by a copy over rows where the candidate
+    has none, is recorded by no decision either, and a rule gone with no drop is the quiet case.
+
 52. **A drop takes the section under the left pane's caret, which the window may not be naming — the second pass,
     2026-12-11.** Brian walked the right pane with the keys, took the section the walk had reached, and pressed
     *Drop* two seconds later. The drop went to the section under the left pane's caret, which nothing had moved from
@@ -2330,6 +2334,8 @@ wording.
     names no application, so DiffView's Linux driver could run the same way and stop borrowing a desktop in use;
     `xdotool` should work there, which QuailTail has read and not yet measured. It helps only a program that speaks
     X11, and it tests neither the GPU nor GNOME's window manager. Whether DiffView takes it up is Brian's.
+
+    **Brian chose on 2026-12-21, through `/choices`:** with the next change to §9, beside the two readings above.
 
 55. **Two more readers of a run read it from a line's start — PR #64's first CI run, 2026-12-14.** On a CI runner
     `dotnet test` colours what it writes into a pipe as well, starting each line it colours with an escape and the
@@ -2470,6 +2476,9 @@ wording.
     `docs/codequality.md`, measuring the fixture's deadlock again and finding the same, and its own CI reads xunit's
     report now and fails when that names a lost test.
 
+    **Brian chose on 2026-12-21, through `/choices`:** the pin moves, a change of its own after item 51, with
+    `docs/theme-audit.md` regenerated and a full gate run. Whether to switch on any of the ten rules is for later.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
@@ -2482,7 +2491,9 @@ landed as PR #64 on 2026-12-15. **The queue, as his answers of 2026-12-14 and 20
 its own:** items 52, 53, 44 and 55 in that order, each built on a branch of its own cut from the one before, with the
 move to Avalonia `12.1.3` on one more ahead of item 44; then item 45's plan. On 2026-12-16 he said to push those five
 branches in turn, each merged once its checks were green, and put three changes after plan 00040, each its own: item
-62's two small mends, item 61 and item 51. CodeQuality `2026.4.1212`, which plan
+62's two small mends, item 61 and item 51. On 2026-12-21 he lifted the pause he had put on the work on 2026-12-16, and
+said to push the four local branches after the five, in turn, each merged once green — plan 00040's, item 62's, item
+61's and item 51's — and put item 63's pin after them. CodeQuality `2026.4.1212`, which plan
 00039 left unread, went in on item 52's branch as a commit of its own, item 52 owing a full gate run for its change to
 the window's markup.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from
