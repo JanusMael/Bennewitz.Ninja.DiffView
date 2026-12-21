@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Bennewitz.Ninja.DiffView.Core;
 
@@ -38,8 +39,9 @@ internal sealed record SavedBaseline(string BaselinePath, string ReportPath, str
 /// decision this run made, in the order made — the decision log §1 calls the product. Decisions an earlier
 /// run made it counts and does not list: the decision file keeps them. ⭐ A take is listed as the save reads
 /// it, decision 9c: one the saved text no longer carries as it was taken is said as edited, or as removed
-/// where nothing stands at its path, and never as taken. After the decisions it lists the staleness the save
-/// went ahead over, or says there was none.
+/// where nothing stands at its path, and never as taken. After the decisions it lists the lines the baseline
+/// holds and the lines it lacks that no decision accounts for (<see cref="UnaccountedLines"/>), open item 51, and
+/// then the staleness the save went ahead over, each list saying so where it has nothing.
 /// </para>
 /// <para>
 /// ⛔ <b>A review stale where nothing accepted it is refused before a byte is written.</b> Decision 11 warns
@@ -170,6 +172,8 @@ internal static class BaselineOutput
             }
         }
 
+        AppendUnaccounted(report, UnaccountedLines.In(session.Accumulator, seed.Document.Text, made));
+
         report.Append("\n## Staleness accepted\n\n");
         if (accepted.Count == 0)
         {
@@ -186,6 +190,81 @@ internal static class BaselineOutput
         }
 
         return report.ToString();
+    }
+
+    /// <summary>
+    /// Writes what reached the baseline, or left it, by no decision (<see cref="UnaccountedLines"/>) into
+    /// <paramref name="report"/>: the lines it holds, each with its number, then the lines it lacks, each in a block for
+    /// each section with any. A block, and not the table the decisions are in, so a line reads as it stands, a pipe or a
+    /// backtick in it included.
+    /// </summary>
+    private static void AppendUnaccounted(StringBuilder report, UnaccountedLines unaccounted)
+    {
+        report.Append("\n## Lines no decision accounts for\n\n");
+        if (unaccounted.Gained.Count == 0 && unaccounted.Lost.Count == 0)
+        {
+            report.Append("None: this baseline holds what the seed with this run's decisions made to it holds, and nothing else.\n");
+            return;
+        }
+
+        report.Append("Each list reads this baseline against the seed with this run's decisions made to it. A line typed, ")
+            .Append("deleted, copied from the right pane or put back by an undo is recorded as no decision. Blank lines are ")
+            .Append("not listed, and nor is a paragraph that only breaks its lines otherwise.\n");
+
+        int width = unaccounted.Gained.Count == 0
+            ? 0
+            : unaccounted.Gained[^1].Number.ToString(CultureInfo.InvariantCulture).Length;
+        report.Append("\n### What the baseline holds and no decision put there\n\n");
+        AppendBlocks(report, [.. unaccounted.Gained.Select(l => (l.HeadingPath, Numbered(l, width)))]);
+        report.Append("\n### What the baseline lacks and no decision took out\n\n");
+        AppendBlocks(report, [.. unaccounted.Lost.Select(l => (l.HeadingPath, l.Text))]);
+    }
+
+    /// <summary><paramref name="line"/> after its number, set right in <paramref name="width"/> columns.</summary>
+    private static string Numbered(GainedLine line, int width) =>
+        $"{line.Number.ToString(CultureInfo.InvariantCulture).PadLeft(width)}  {line.Text}";
+
+    /// <summary>
+    /// <paramref name="lines"/> in a block for each run of them under one heading path, or <c>None.</c> for none.
+    /// </summary>
+    private static void AppendBlocks(StringBuilder report, IReadOnlyList<(string? HeadingPath, string Line)> lines)
+    {
+        if (lines.Count == 0)
+        {
+            report.Append("None.\n");
+            return;
+        }
+
+        // Longer than any run of backticks in the lines, so none of them ends a block.
+        string fence = new('`', Math.Max(3, lines.Max(l => LongestRunOfBackticks(l.Line)) + 1));
+        for (int i = 0; i < lines.Count; i++)
+        {
+            (string? headingPath, string line) = lines[i];
+            if (i == 0 || !string.Equals(headingPath, lines[i - 1].HeadingPath, StringComparison.Ordinal))
+            {
+                report.Append(i == 0 ? string.Empty : $"{fence}\n\n")
+                    .Append(headingPath is { } path ? $"In {MarkdownOutline.Spoken(path)}:" : "Above the first heading:")
+                    .Append("\n\n").Append(fence).Append("text\n");
+            }
+
+            report.Append(line).Append('\n');
+        }
+
+        report.Append(fence).Append('\n');
+    }
+
+    /// <summary>The length of the longest run of backticks in <paramref name="text"/>: 0 for none.</summary>
+    private static int LongestRunOfBackticks(string text)
+    {
+        int longest = 0;
+        int run = 0;
+        foreach (char c in text)
+        {
+            run = c == '`' ? run + 1 : 0;
+            longest = Math.Max(longest, run);
+        }
+
+        return longest;
     }
 
     /// <summary>

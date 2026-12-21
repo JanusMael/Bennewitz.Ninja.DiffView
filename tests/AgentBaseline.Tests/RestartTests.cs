@@ -235,6 +235,8 @@ public sealed class RestartTests
                 "## Decisions, in the order made\n\n"
                 + "One decision made before this run came with it and is not listed here: the decision file beside this "
                 + "report keeps it.\n\nNone: no section was taken, left or dropped.\n"
+                + "\n## Lines no decision accounts for\n\n"
+                + "None: this baseline holds what the seed with this run's decisions made to it holds, and nothing else.\n"
                 + "\n## Staleness accepted\n\nNone: no candidate was stale when this baseline was saved.\n",
                 File.ReadAllText(BaselineOutput.ReportPathFor(later)),
                 StringComparison.Ordinal);
@@ -430,6 +432,8 @@ public sealed class RestartTests
             "## Decisions, in the order made\n\n"
             + "2 decisions made before this run came with it and are not listed here: the decision file beside this report "
             + "keeps them.\n\n| # | Decision | Section | From |\n|---|---|---|---|\n| 1 | taken | Two | machine 1 |\n"
+            + "\n## Lines no decision accounts for\n\n"
+            + "None: this baseline holds what the seed with this run's decisions made to it holds, and nothing else.\n"
             + "\n## Staleness accepted\n\nNone: no candidate was stale when this baseline was saved.\n",
             File.ReadAllText(BaselineOutput.ReportPathFor(second)),
             StringComparison.Ordinal);

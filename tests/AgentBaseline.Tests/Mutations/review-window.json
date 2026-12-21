@@ -389,6 +389,14 @@
       "killer": "The_report_logs_every_durable_decision_in_the_order_made_the_title_and_a_pipe_included"
     },
     {
+      "name": "a report with nothing unaccounted for writes two empty lists",
+      "file": "src/AgentBaseline/BaselineOutput.cs",
+      "old": "if (unaccounted.Gained.Count == 0 && unaccounted.Lost.Count == 0)",
+      "new": "if (unaccounted.Gained.Count < 0)",
+      "killer": "The_report_logs_every_durable_decision_in_the_order_made_the_title_and_a_pipe_included",
+      "says": "Assert.Equal() Failure: Strings differ"
+    },
+    {
       "name": "a drop's outcome is concatenated rather than interpolated",
       "file": "src/AgentBaseline/ReviewWindow.axaml.cs",
       "old": "return $\"Dropped {MarkdownOutline.Spoken(path)} from the baseline.\";",

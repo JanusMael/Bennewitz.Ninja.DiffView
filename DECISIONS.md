@@ -6768,3 +6768,46 @@ running. The seventeenth passed, because it answered `State`, the last thing sai
 eighteenth, the `Save`, came with the hazard it is about. So those three rest on the mutations, as each of the class's
 tests does: `Mutations/in-flight.json` holds 22, of which 21 are red and one is green by a stated law, and the four
 other sets the change owed came out as declared with it.
+
+## A saved report lists the lines that no decision accounts for
+
+Open item 51. The review window hosts the library's editor, and that editor copies by the diff's alignment: the arrows
+in the line numbers, `Alt+Left` and the copy entries of a pane's menu. Plan 00034 decision 5 kept a take from copying
+that way, because over a reordered candidate it writes one rule over another, and a copy records no decision either.
+Brian copied a line so on 2026-11-30. On 2026-12-16 he chose to keep the copies and have the report own up to them: it lists
+every line of the baseline that no decision accounts for, whether a copy or typing put it there. On 2026-12-21 he chose
+to have it list what is gone as well, in a list of its own: a copy deletes where the candidate has no line, a hand
+deletes, and a rule gone with no drop is the quiet case a log of decisions would otherwise never show.
+
+**It is read from the text and not gathered as edits are made.** What the decisions leave is the seed with each take and
+each drop of this run made to it, and `UnaccountedLines` reads the baseline against that both ways: what the baseline
+holds beyond it, each line with its number, and what it holds beyond the baseline, each line with the section it stood
+in, having no number in any file the reader can open.
+
+| | What it gets right | Why not |
+|---|---|---|
+| **The baseline against the seed with this run's decisions made to it** — taken | A copy taken over by a later take, an edit undone and a line typed back as it was are nothing to report, with nothing said for it. It reads what a save already has | |
+| A note of each edit as it is made | It could say which lines a copy brought and which were typed | Every edit, undo and redo moves the lines noted before it, and a note that slips by one names the wrong line. Brian's choice does not ask which it was |
+| A line diff of the two whole documents | One call | A section moved by hand reads as one deleted and one written, every line of it |
+
+**Sections are paired by heading path, then the rest as one text.** A take and a drop find a section by its path, so
+this does too, and a section moved by hand lists nothing. A heading renamed by hand changes the path of every section
+under it. Paired by path alone, each of those would be listed whole, once each way; what no path pairs is read as one
+text against the other instead, and the heading's one line is listed each way.
+
+**A paragraph is held to its words, each way.** Before the two are compared, the other text is re-broken in the lines of
+the one being listed, the reading a candidate is shown by, so wrapping a paragraph otherwise lists nothing in either
+list: plan 00036 made that the same version everywhere else. So a line gained is listed in the baseline's breaks and a
+line lost in the breaks it stood in, and a line changed by a word is in both lists. Blank lines are not listed.
+
+**A take undone is listed both ways.** What it replaced is back and gained, what it brought is gone and lost: the
+decision recorded accounts for neither, and the report says of the take itself that it was removed or edited, as it did.
+
+**Proven.** `tests/AgentBaseline.Tests/Mutations/unaccounted-lines.json` holds 22 mutations, one of them green, a
+condition negated with its branches exchanged, and `save.json` gains five and `review-window.json` one, each ahead of
+its set's green control. Run over the change in four worktrees with `stores.json`, which the change to `RestartTests`
+owed, the four sets gave all 174 mutations as declared and killed every declared test: all 18 of
+`UnaccountedLinesTests`, 9 of `SaveTests`' tests, 13 of the review window's and 13 of the stores'. A first run over it
+found every set's baseline red and mutated nothing: three tests of the whole report, two in `RestartTests` and one in
+`ReviewWindowTests`, did not yet expect the new section, and a report's change now runs the whole project before its
+proofs.
