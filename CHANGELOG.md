@@ -8,6 +8,11 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Added
 
+- **AgentBaseline's report lists what no decision accounts for** — open item 51. A saved provenance report gains
+  *Lines no decision accounts for*, which reads the baseline against the seed with the run's takes and drops made to
+  it: the lines the baseline holds beyond that, each with its number, and the lines it lacks, each with the section
+  it stood in. A line typed, deleted or copied by the view's arrows is recorded as no decision, and these lists are
+  where the log owns up to it. A paragraph only broken otherwise lists nothing, and nor does a blank line.
 - **Every act on the library's own surfaces is logged** — plan 00037. Beside a pane's clicks, selections and folds,
   `DiffViewLogCategories.Interaction` carries at `Debug` a command from the key map,
   `[Diff.Command] command=NextChange source=keyboard`; a choice from one of the library's menus, by its verb or its

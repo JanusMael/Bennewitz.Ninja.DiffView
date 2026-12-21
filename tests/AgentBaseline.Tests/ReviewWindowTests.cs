@@ -117,6 +117,8 @@ public sealed class ReviewWindowTests
             + "| 1 | taken | One | machine 1 |\n"
             + "| 2 | taken | Two | machine 2 |\n"
             + "| 3 | dropped | Four | — |\n"
+            + "\n## Lines no decision accounts for\n\n"
+            + "None: this baseline holds what the seed with this run's decisions made to it holds, and nothing else.\n"
             + "\n## Staleness accepted\n\nNone: no candidate was stale when this baseline was saved.\n",
             File.ReadAllText(Path.Combine(tree.PathOf("Baseline"), "AGENTS.provenance.md")));
 

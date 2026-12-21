@@ -2,6 +2,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Logging;
 using Bennewitz.Ninja.DiffView.Tests;
 
@@ -298,6 +299,75 @@ public sealed class SaveTests
         // ⭐ Plan 00036 decision 2: whether a take was edited is read as identities are, so neither of these was.
         Assert.Contains(
             "| 1 | taken | One | machine 1 |\n| 2 | taken | Two | machine 1 |\n",
+            File.ReadAllText(saved.ReportPath),
+            StringComparison.Ordinal);
+
+        TestLogSink.AssertNoWarnings(LogArea.Binding);
+    }
+
+    [AvaloniaFact]
+    public async Task The_report_lists_the_lines_a_copy_and_typing_put_in_or_took_out_and_none_a_take_did()
+    {
+        TestLogSink.Instance.Clear();
+        using FixtureTree tree = new();
+        ReviewQueue queue = QueueOf(tree, Machine1);
+        string output = Path.Combine(tree.MakeDirectory("Baseline"), "AGENTS.md");
+        using ReviewHost host = new();
+        ReviewSession session = await host.AwaitBuildAsync(() => new ReviewSession(queue, host.View));
+
+        // One's line by Alt+Left, which copies by the diff and records nothing, and Two by a take.
+        host.View.NextChange();
+        host.Press(host.Right, Key.Left, RawInputModifiers.Alt, PhysicalKey.ArrowLeft);
+        Assert.Contains("\nAlpha, as machine 1 has it.\n", host.View.LeftDocument.Text, StringComparison.Ordinal);
+        Assert.Equal(TakeResult.Replaced, session.Take(SectionOf(session, "Two")));
+
+        // And two lines by hand: one above the first heading, and one whose backticks would end a block of three.
+        host.Type(host.Left, 0, "Typed first.\n\n");
+        host.Type(host.Left, host.View.LeftDocument.TextLength, "\nTyped ```last``` | here.\n");
+
+        SavedBaseline saved = BaselineOutput.Write(session, output);
+
+        string[] baseline = File.ReadAllLines(output);
+        Assert.Equal("Alpha, as machine 1 has it.", baseline[7 - 1]);
+        Assert.Contains(
+            "\n## Lines no decision accounts for\n\n"
+            + "Each list reads this baseline against the seed with this run's decisions made to it. A line typed, deleted, "
+            + "copied from the right pane or put back by an undo is recorded as no decision. Blank lines are not listed, and "
+            + "nor is a paragraph that only breaks its lines otherwise.\n\n"
+            + "### What the baseline holds and no decision put there\n\n"
+            + "Above the first heading:\n\n````text\n 1  Typed first.\n````\n\n"
+            + "In \"One\":\n\n````text\n 7  Alpha, as machine 1 has it.\n````\n\n"
+            + "In \"Two\":\n\n````text\n13  Typed ```last``` | here.\n````\n\n"
+            + "### What the baseline lacks and no decision took out\n\n"
+            + "In \"One\":\n\n```text\nAlpha.\n```\n\n"
+            + "## Staleness accepted\n",
+            File.ReadAllText(saved.ReportPath),
+            StringComparison.Ordinal);
+
+        TestLogSink.AssertNoWarnings(LogArea.Binding);
+    }
+
+    [AvaloniaFact]
+    public async Task The_report_lists_a_line_deleted_by_hand_and_says_the_baseline_holds_nothing_beyond()
+    {
+        TestLogSink.Instance.Clear();
+        using FixtureTree tree = new();
+        ReviewQueue queue = QueueOf(tree, Machine1);
+        string output = Path.Combine(tree.MakeDirectory("Baseline"), "AGENTS.md");
+        using ReviewHost host = new();
+        ReviewSession session = await host.AwaitBuildAsync(() => new ReviewSession(queue, host.View));
+
+        // Two's body, deleted as the Delete key would delete it: no drop, and nothing put in its place.
+        host.View.LeftDocument.Remove(host.View.LeftDocument.Text.IndexOf("Beta.", StringComparison.Ordinal), "Beta.".Length);
+
+        SavedBaseline saved = BaselineOutput.Write(session, output);
+
+        Assert.DoesNotContain("Beta.", File.ReadAllText(output), StringComparison.Ordinal);
+        Assert.Contains(
+            "### What the baseline holds and no decision put there\n\nNone.\n\n"
+            + "### What the baseline lacks and no decision took out\n\n"
+            + "In \"Two\":\n\n```text\nBeta.\n```\n\n"
+            + "## Staleness accepted\n",
             File.ReadAllText(saved.ReportPath),
             StringComparison.Ordinal);
 

@@ -5,10 +5,11 @@
 **`main` carries everything through PR #71** — PR #71 merged on 2026-12-22 with eleven of its twelve checks passed;
 the twelfth was a macOS job GitHub cancelled for want of a runner, whose twin in the other run passed.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1220** here, `Passed!`
-in `en-US` and again in `de-DE`, by local runs over item 61's branch on 2026-12-21: plan 00040's 1202, of which item
-55's 1192 and ten of the plan's own, none from item 62's mends, and eighteen of item 61's in `InFlightTests`, six facts
-and four theories of twelve rows, none of them a frame.
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1240** here, `Passed!`
+in `en-US` and again in `de-DE`, by local runs over item 51's branch on 2026-12-21: plan 00040's 1202, of which item
+55's 1192 and ten of the plan's own, none from item 62's mends, eighteen of item 61's in `InFlightTests`, six facts
+and four theories of twelve rows, and twenty of item 51's, eighteen in `UnaccountedLinesTests` and two in
+`SaveTests`, all facts; none of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
@@ -2255,6 +2256,18 @@ wording.
     **And on 2026-12-21, through `/choices`:** the report lists what the baseline lost as well, in a list of its own,
     each lost line named by its section and its text: a line deleted by hand, or by a copy over rows where the candidate
     has none, is recorded by no decision either, and a rule gone with no drop is the quiet case.
+
+    ✅ **Built 2026-12-21 on `feat/the-report-lists-what-no-decision-accounts-for`.** The report a save writes has a
+    section of its own, *Lines no decision accounts for*, with two lists: what the baseline holds and no decision put
+    there, each line by its number, and what it lacks and no decision took out, each line under the section it stood
+    in, and `None:` with a sentence when both are empty. `UnaccountedLines` reads the baseline against the seed with
+    this run's takes and drops made to it. Sections pair by heading path, what no path pairs is read as one text
+    against the other, and each side is re-broken in the other's lines first, so a paragraph only wrapped otherwise
+    lists nothing and a line changed by a word is in both lists. `DECISIONS.md`, *A saved report lists the lines that
+    no decision accounts for*. Twenty tests, 18 in `UnaccountedLinesTests` and 2 in `SaveTests`; four proof sets owed
+    gave all 174 mutations as declared. The whole suite passed on 2026-12-21, 1240 of 1240 on Windows in `en-US` and
+    again in `de-DE`, each log judged healthy by `catch-crash --expect auto`. ⚠ **Owed before its push**: a full gate
+    run over its tip, which covers item 61's as well.
 
 52. **A drop takes the section under the left pane's caret, which the window may not be naming — the second pass,
     2026-12-11.** Brian walked the right pane with the keys, took the section the walk had reached, and pressed

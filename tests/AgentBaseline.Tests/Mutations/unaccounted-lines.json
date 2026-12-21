@@ -1,0 +1,187 @@
+// Open item 51: the lines a baseline holds and the lines it lacks that no decision accounts for. What the decisions
+// leave is the seed with each take and each drop of the run made to it, and the baseline is read against that each way,
+// by its words.
+{
+  "project": "tests/AgentBaseline.Tests/AgentBaseline.Tests.csproj",
+  "tests": [
+    "tests/AgentBaseline.Tests/UnaccountedLinesTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "a take accounts for nothing",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "if (decision is { Kind: DecisionKind.Taken, Text: { } taken })",
+      "new": "if (decision is { Kind: DecisionKind.Taken, Text: { Length: 0 } taken })",
+      "killer": "A_take_accounts_for_the_lines_it_brought_and_not_for_one_typed_among_them",
+      "says": "Assert.Empty() Failure: Collection was not empty"
+    },
+    {
+      "name": "a take leaves the version it replaced standing, so one undone lists nothing",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "            if (at >= 0)\n            {\n                left.RemoveAt(at);\n            }",
+      "new": "            if (at >= 0 && decision.Kind == DecisionKind.Dropped)\n            {\n                left.RemoveAt(at);\n            }\n            else if (at >= 0)\n            {\n                at++;\n            }",
+      "killer": "A_take_undone_lists_what_it_had_replaced_as_gained_and_what_it_brought_as_lost",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "the decisions are read last to first",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "foreach (SectionDecision decision in made)",
+      "new": "foreach (SectionDecision decision in made.Reverse())",
+      "killer": "Of_two_takes_of_one_section_the_later_accounts_for_what_stands",
+      "says": "Assert.Empty() Failure: Collection was not empty"
+    },
+    {
+      "name": "a version left is read as one removed",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "if (decision.Kind == DecisionKind.Rejected)",
+      "new": "if ((int)decision.Kind == -1)",
+      "killer": "A_version_left_accounts_for_nothing_so_its_lines_copied_in_are_listed",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "a drop leaves the section it removed accounted for",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "if (decision.Kind == DecisionKind.Rejected)",
+      "new": "if (decision.Kind != DecisionKind.Taken)",
+      "killer": "A_section_dropped_and_typed_back_is_listed_whole",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "a paragraph is held to where its lines break",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "new PaneSource(ShownCandidate.Of(other, text).Text)",
+      "new": "new PaneSource(other)",
+      "killer": "A_paragraph_whose_lines_break_otherwise_is_not_listed_even_beside_one_that_is_new",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "a section of the same version is compared line by line",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "if (SectionIdentity.HashOf(held.Text) != SectionIdentity.HashOf(owed[at].Text))",
+      "new": "if (SectionIdentity.HashOf(held.Text).Length > 0)",
+      "killer": "A_list_items_second_line_set_in_otherwise_is_the_version_it_was",
+      "says": "Assert.Empty() Failure: Collection was not empty"
+    },
+    {
+      "name": "what no path pairs is held to nothing",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "Compare(unpaired, owed, gained, lost);",
+      "new": "Compare(unpaired, [], gained, lost);",
+      "killer": "A_heading_renamed_by_hand_is_one_line_each_way_and_the_section_under_it_none",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "what no path pairs is passed over",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "        Compare(unpaired, owed, gained, lost);\n",
+      "new": "",
+      "killer": "A_section_taken_that_the_seed_lacks_is_accounted_for",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "the sections are paired in order and not by their paths",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "int at = IndexAt(owed, held.HeadingPath);",
+      "new": "int at = owed.Count > 0 ? 0 : -1;",
+      "killer": "A_section_moved_by_hand_is_the_section_it_was",
+      "says": "Assert.Empty() Failure: Collection was not empty"
+    },
+    {
+      "name": "a section the decisions leave answers for every one at its path",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "            owed.RemoveAt(at);\n",
+      "new": "",
+      "killer": "Two_sections_at_one_heading_path_are_each_held_to_the_seeds_own",
+      "says": "Assert.Empty() Failure: Collection was not empty"
+    },
+    {
+      "name": "what stands above the first heading is not read",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "            new Passage(null, 1, outline.Preamble),\n",
+      "new": "",
+      "killer": "A_line_above_the_first_heading_is_listed_in_no_section",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "a line paired with one it differs from is passed over",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": ".Where(row => row.Kind != DiffLineKind.Unchanged)",
+      "new": ".Where(row => row.Kind == DiffLineKind.Inserted)",
+      "killer": "A_line_changed_by_a_word_is_listed_both_ways",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "a line's number is the one before its own",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "new Line(p.FirstLine + i, p.HeadingPath, line)",
+      "new": "new Line(p.FirstLine + i - 1, p.HeadingPath, line)",
+      "killer": "A_line_put_into_a_section_is_listed_with_its_number_and_its_section_and_no_other_is",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "blank lines are listed",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "return beyond.Where(line => !string.IsNullOrWhiteSpace(line.Text));",
+      "new": "return beyond;",
+      "killer": "A_line_put_into_a_section_is_listed_with_its_number_and_its_section_and_no_other_is",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "the lines no path pairs come last, wherever they stand",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "[.. gained.OrderBy(l => l.Number).Select(",
+      "new": "[.. gained.Select(",
+      "killer": "The_lines_are_listed_in_the_baselines_order",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "what the baseline lacks is not read",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "        lost.AddRange(Beyond(was, now));\n",
+      "new": "",
+      "killer": "A_line_deleted_from_a_section_is_listed_as_lost_under_it_and_nothing_as_gained",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "the lines lost are read as the lines gained",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "lost.AddRange(Beyond(was, now));",
+      "new": "lost.AddRange(Beyond(now, was));",
+      "killer": "A_line_changed_by_a_word_is_listed_both_ways",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "the lines lost are listed in the order they were compared",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "[.. lost.OrderBy(l => l.Number).Select(",
+      "new": "[.. lost.Select(",
+      "killer": "The_lost_lines_are_listed_in_the_order_they_stood_a_takes_among_them",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "a take's lines keep the number nothing gave them, ahead of every other",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "            left[i] = left[i] with { FirstLine = next };\n",
+      "new": "",
+      "killer": "The_lost_lines_are_listed_in_the_order_they_stood_a_takes_among_them",
+      "says": "Assert.Equal() Failure: Collections differ"
+    },
+    {
+      "name": "an empty side is read as the one blank line it splits into",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "        if (these.Count == 0)\n        {\n            // An empty text still splits into one line, which a diff would name and these do not hold.\n            return [];\n        }\n\n",
+      "new": "",
+      "killer": "A_section_deleted_with_no_drop_is_listed_whole_as_lost_and_with_a_drop_nothing_is",
+      "says": "ArgumentOutOfRangeException"
+    },
+    {
+      "name": "where a take goes is asked the other way about",
+      "file": "src/AgentBaseline/UnaccountedLines.cs",
+      "old": "left.Insert(at >= 0 ? at : left.Count, ",
+      "new": "left.Insert(at < 0 ? left.Count : at, ",
+      "expect": "green",
+      "because": "a control: a condition negated with its two branches exchanged chooses as it did, so every passage stands where it stood — an edit that changes nothing must leave every test green, or the run is judging something other than the code it edited"
+    }
+  ]
+}

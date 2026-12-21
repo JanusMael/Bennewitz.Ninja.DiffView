@@ -197,6 +197,46 @@
       "killer": "The_report_says_a_take_the_left_holds_with_its_paragraphs_broken_otherwise_was_taken"
     },
     {
+      "name": "the report says nothing of the lines no decision accounts for",
+      "file": "src/AgentBaseline/BaselineOutput.cs",
+      "old": "        AppendUnaccounted(report, UnaccountedLines.In(session.Accumulator, seed.Document.Text, made));\n",
+      "new": "",
+      "killer": "The_report_lists_the_lines_a_copy_and_typing_put_in_or_took_out_and_none_a_take_did",
+      "says": "Assert.Contains() Failure"
+    },
+    {
+      "name": "the lines are fenced in three backticks whatever runs of them they hold",
+      "file": "src/AgentBaseline/BaselineOutput.cs",
+      "old": "new('`', Math.Max(3, lines.Max(l => LongestRunOfBackticks(l.Line)) + 1))",
+      "new": "new('`', 3)",
+      "killer": "The_report_lists_the_lines_a_copy_and_typing_put_in_or_took_out_and_none_a_take_did",
+      "says": "Assert.Contains() Failure"
+    },
+    {
+      "name": "the numbers are set in the width of the first",
+      "file": "src/AgentBaseline/BaselineOutput.cs",
+      "old": ": unaccounted.Gained[^1].Number.ToString(CultureInfo.InvariantCulture).Length;",
+      "new": ": unaccounted.Gained[0].Number.ToString(CultureInfo.InvariantCulture).Length;",
+      "killer": "The_report_lists_the_lines_a_copy_and_typing_put_in_or_took_out_and_none_a_take_did",
+      "says": "Assert.Contains() Failure"
+    },
+    {
+      "name": "the lines the baseline lacks are not written",
+      "file": "src/AgentBaseline/BaselineOutput.cs",
+      "old": "AppendBlocks(report, [.. unaccounted.Lost.Select(l => (l.HeadingPath, l.Text))]);",
+      "new": "AppendBlocks(report, []);",
+      "killer": "The_report_lists_a_line_deleted_by_hand_and_says_the_baseline_holds_nothing_beyond",
+      "says": "Assert.Contains() Failure"
+    },
+    {
+      "name": "a list with nothing in it says nothing",
+      "file": "src/AgentBaseline/BaselineOutput.cs",
+      "old": "            report.Append(\"None.\\n\");\n",
+      "new": "",
+      "killer": "The_report_lists_a_line_deleted_by_hand_and_says_the_baseline_holds_nothing_beyond",
+      "says": "Assert.Contains() Failure"
+    },
+    {
       "name": "this run's decisions are listed as a list rather than as a collection expression",
       "file": "src/AgentBaseline/BaselineOutput.cs",
       "old": "[.. kept.Skip(session.Durable.Inherited)]",

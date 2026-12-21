@@ -191,6 +191,8 @@ public sealed class BaselineOutputTests
                 + "| 1 | left | *the title* | rack 3 \\| slot 2 |\n"
                 + "| 2 | taken | One | rack 3 \\| slot 2 |\n"
                 + "| 3 | dropped | Four | — |\n"
+                + "\n## Lines no decision accounts for\n\n"
+                + "None: this baseline holds what the seed with this run's decisions made to it holds, and nothing else.\n"
                 + "\n## Staleness accepted\n\nNone: no candidate was stale when this baseline was saved.\n",
                 File.ReadAllText(BaselineOutput.ReportPathFor(output)));
         }
@@ -219,6 +221,8 @@ public sealed class BaselineOutputTests
             Assert.Equal(Encoding.UTF8.GetBytes(Seed), File.ReadAllBytes(output));
             Assert.EndsWith(
                 "\n\n## Decisions, in the order made\n\nNone: no section was taken, left or dropped.\n"
+                + "\n## Lines no decision accounts for\n\n"
+                + "None: this baseline holds what the seed with this run's decisions made to it holds, and nothing else.\n"
                 + "\n## Staleness accepted\n\nNone: no candidate was stale when this baseline was saved.\n",
                 File.ReadAllText(saved.ReportPath),
                 StringComparison.Ordinal);
