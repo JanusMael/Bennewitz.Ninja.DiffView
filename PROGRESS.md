@@ -4,10 +4,10 @@
 
 **`main` carries everything through PR #69** — PR #69 merged on 2026-12-21 once all twelve of its checks had passed.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1202** here, `Passed!`
-in `en-US` and again in `de-DE`, by local runs over plan 00040's branch: item 55's 1192 and ten of this branch's, four
-in `HeadlessSetupTests` for each of the two window projects, one in `SuiteCountTests` and one in `CatchCrashTests`, none
-of them a frame.
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1220** here, `Passed!`
+in `en-US` and again in `de-DE`, by local runs over item 61's branch on 2026-12-21: plan 00040's 1202, of which item
+55's 1192 and ten of the plan's own, none from item 62's mends, and eighteen of item 61's in `InFlightTests`, six facts
+and four theories of twelve rows, none of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
@@ -2445,9 +2445,10 @@ wording.
     making ahead of the commit: a side has its new source's path from the assignment on, so a `Save` from the same
     handler would have written the old text over the new file. The side lets go of its old document as its source is
     assigned now, the edit, the handlers and the file's stamp with it. `DECISIONS.md`, *The host's last assignment wins,
-    and a view finishes speaking first*; the hosting guide says what a host sees. ⚠ **Owed before its push**, the work
-    being paused that day: the whole suite in both cultures, whose total then replaces the one under *Resume*, and a
-    full gate run.
+    and a view finishes speaking first*; the hosting guide says what a host sees. The whole suite passed on
+    2026-12-21, 1220 of 1220 on Windows in `en-US` and again in `de-DE`, each log judged healthy by `catch-crash
+    --expect auto`. ⚠ **Owed before its push**: a full gate run, which one over item 51's tip covers, item 51 being cut
+    from this branch.
 
 62. **Two small mends to what tests the tests — found in plan 00040's measurements, 2026-12-16, and scheduled by Brian
     the same day, a change of their own after the plan.**
