@@ -14,7 +14,7 @@ and four theories of twelve rows, and twenty of item 51's, eighteen in `Unaccoun
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
 `scripts/mutate-gates.sh` carries **148** mutations and derives **97** guards from the gate files; CI runs its
-`--guards` half and its `--check` on Linux, and the last full run — over plan 00040's branch, on 2026-12-16, in
+`--guards` half and its `--check` on Linux, and the last full run — over item 51's branch, on 2026-12-21, in
 four worktrees — gave all 148 as declared: 130 killed by the test each names, 16 by the build and 2 green
 by design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 97 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
@@ -2266,8 +2266,9 @@ wording.
     lists nothing and a line changed by a word is in both lists. `DECISIONS.md`, *A saved report lists the lines that
     no decision accounts for*. Twenty tests, 18 in `UnaccountedLinesTests` and 2 in `SaveTests`; four proof sets owed
     gave all 174 mutations as declared. The whole suite passed on 2026-12-21, 1240 of 1240 on Windows in `en-US` and
-    again in `de-DE`, each log judged healthy by `catch-crash --expect auto`. ⚠ **Owed before its push**: a full gate
-    run over its tip, which covers item 61's as well.
+    again in `de-DE`, each log judged healthy by `catch-crash --expect auto`. A full gate run over its tip, in four
+    worktrees on the same day, gave all 148 mutations as declared and tripped all 97 guards first; it stands for item
+    61's as well.
 
 52. **A drop takes the section under the left pane's caret, which the window may not be naming — the second pass,
     2026-12-11.** Brian walked the right pane with the keys, took the section the walk had reached, and pressed
@@ -2461,8 +2462,8 @@ wording.
     assigned now, the edit, the handlers and the file's stamp with it. `DECISIONS.md`, *The host's last assignment wins,
     and a view finishes speaking first*; the hosting guide says what a host sees. The whole suite passed on
     2026-12-21, 1220 of 1220 on Windows in `en-US` and again in `de-DE`, each log judged healthy by `catch-crash
-    --expect auto`. ⚠ **Owed before its push**: a full gate run, which one over item 51's tip covers, item 51 being cut
-    from this branch.
+    --expect auto`. Its full gate run is item 51's, made over that branch's tip on 2026-12-21, item 51 being cut
+    from this one: all 148 mutations as declared and all 97 guards tripped first.
 
 62. **Two small mends to what tests the tests — found in plan 00040's measurements, 2026-12-16, and scheduled by Brian
     the same day, a change of their own after the plan.**
