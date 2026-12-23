@@ -6811,3 +6811,37 @@ owed, the four sets gave all 174 mutations as declared and killed every declared
 found every set's baseline red and mutated nothing: three tests of the whole report, two in `RestartTests` and one in
 `ReviewWindowTests`, did not yet expect the new section, and a report's change now runs the whole project before its
 proofs.
+
+## XamlQuality moves to 2026.4.1216, whose audit roots each file at its own source
+
+Open item 63, Brian's choice of 2026-12-21. XamlQuality `2026.4.1216` carries the fix this repository asked for,
+Inspections' PR #200: the theme audit digests each file's path from that file's own source, so moving one checkout no
+longer moves another's row of `docs/theme-audit.md`. The package stays test-only here.
+
+**The release was read by a probe, as item 14's were, not by its source.** Between the two tags 91 source files
+changed, and among them are rules the gates construct: the template parts, the peers, both slot rules, both
+item-container rules and the key bindings' focus. Items 30 and 40 read their releases by the source, one rule moving
+in each; here that would be a reading of every rule by hand. So a scratch probe, never committed, read every rule the
+package exports, found by reflection so that one source compiled at both pins, each as constructed by default, over
+`src`, the library's markup, the demo's and AgentBaseline's, and over `src` and the library's markup again with the
+model, the UI assembly and AvaloniaEdit's handed in. It ran at `2026.4.1111` and at `2026.4.1216` over `5fb6fba`.
+None of the 66 readings both pins take moved: the same counts, the same findings and the same skipped subjects, word
+for word. What the gates construct otherwise, with names or with assemblies of their own, the suite reads at the new
+pin.
+
+**The ten new rules stay off.** `BNXQ1012` to `BNXQ1021` each do nothing until a gate constructs it. Over the same six
+scans eight of them read nothing at all. `BNXQ1012`, *no markup asks for a binding the XAML compiler does not check*,
+inspects one binding, in AgentBaseline's markup, and `BNXQ1021`, *every lookup by name of a resource that varies by
+theme passes the theme variant*, one lookup once the assemblies are handed in, and neither finds anything. Whether to
+adopt any of the ten is Brian's, and for later.
+
+**Three digests of the report move, and nothing else does.** At the new pin `ReferenceAuditTests` found
+`docs/theme-audit.md` stale and the compat dictionaries as they were, so the report is the test's own fresh run, the
+order its message gives. The digests of Simple, Semi + compat and ClaudeForge move, the three rows the Inspections
+session named, and every count stands. `docs/template-parts.md` reads the same.
+
+**Proven.** A moved pin owes every behaviour set whose project resolves the package, so `mutate-behaviour --owed`
+ran all 24 of `DiffView.Avalonia.Tests` in four worktrees, AgentBaseline's resolving none of it: all 292 mutations as
+declared, and every one of the 168 tests they declare killed, in 51 minutes. A full gate run over the change,
+`mutate-gates --parallel 4` on the same day, gave all 148 mutations as declared, 130 killed by the test each names,
+16 by the build and 2 green by design, and tripped all 97 guards first, in 11 minutes.

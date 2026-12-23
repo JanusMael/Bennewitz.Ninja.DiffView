@@ -7,15 +7,15 @@ the twelfth was a macOS job still waiting for a runner, which Brian let it merge
 passed.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
 merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1240** here, `Passed!`
-in `en-US` and again in `de-DE`, by local runs over item 51's branch on 2026-12-21: plan 00040's 1202, of which item
+in `en-US` and again in `de-DE`, by local runs over item 63's branch on 2026-12-22: plan 00040's 1202, of which item
 55's 1192 and ten of the plan's own, none from item 62's mends, eighteen of item 61's in `InFlightTests`, six facts
 and four theories of twelve rows, and twenty of item 51's, eighteen in `UnaccountedLinesTests` and two in
-`SaveTests`, all facts; none of them a frame.
+`SaveTests`, all facts, and none from item 63's pin; none of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
 `scripts/mutate-gates.sh` carries **148** mutations and derives **97** guards from the gate files; CI runs its
-`--guards` half and its `--check` on Linux, and the last full run — over item 51's branch, on 2026-12-21, in
+`--guards` half and its `--check` on Linux, and the last full run — over item 63's branch, on 2026-12-21, in
 four worktrees — gave all 148 as declared: 130 killed by the test each names, 16 by the build and 2 green
 by design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 97 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
@@ -2495,6 +2495,15 @@ wording.
 
     **Brian chose on 2026-12-21, through `/choices`:** the pin moves, a change of its own after item 51, with
     `docs/theme-audit.md` regenerated and a full gate run. Whether to switch on any of the ten rules is for later.
+
+    ✅ **Moved 2026-12-21 on `build/the-audit-roots-each-file`.** Its sources move several rules the gates construct, so
+    a scratch probe read every rule over one commit at both pins: none of the 66 readings both take moved. The ten new
+    rules run nowhere here; over the same scans eight read nothing, and `BNXQ1012` and `BNXQ1021` each inspect one thing
+    and find nothing. `docs/theme-audit.md` is `ReferenceAuditTests`' fresh run, three digests moved and no count. The
+    24 behaviour sets the pin owes gave all 292 mutations as declared, and a full gate run over it, in four worktrees,
+    all 148 as declared, tripping all 97 guards first. The whole suite passed on 2026-12-22, 1240 of 1240 on Windows
+    in `en-US` and again in `de-DE`, each log judged healthy by `catch-crash --expect auto`. `DECISIONS.md`,
+    *XamlQuality moves to 2026.4.1216, whose audit roots each file at its own source*.
 
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now

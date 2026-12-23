@@ -87,8 +87,12 @@
          share with ICSharpCode.Decompiler beneath it, and an optional AssemblyFinding.Source that ToString
          writes only when a rule sets one: no rule the gates construct changed, nor Subject, which their
          anchors read, and neither new rule runs here, the gates constructing each rule they run.
+         Open item 63 moved XamlQuality to 2026.4.1216, whose sources move several rules the gates construct:
+         a probe read every rule over one commit at both pins, and none of the 66 readings both take moved.
+         Its ten new rules, BNXQ1012 to BNXQ1021, run nowhere here, and its theme audit digests each file
+         from that file's own source, which moved three digests of docs/theme-audit.md.
          DECISIONS.md has the readings. -->
-    <PackageVersion Include="Bennewitz.Ninja.XamlQuality" Version="2026.4.1111" />
+    <PackageVersion Include="Bennewitz.Ninja.XamlQuality" Version="2026.4.1216" />
     <PackageVersion Include="Bennewitz.Ninja.AssemblyQuality" Version="2026.4.1126" />
     <!-- Unicode's East Asian Width, for scripts/measure-menu-width.cs: a CJK glyph takes two columns,
          and .NET carries no such table. Script-only: nothing the solution builds references it. -->

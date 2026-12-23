@@ -73,6 +73,10 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Changed
 
+- **XamlQuality moves to `2026.4.1216`, whose theme audit roots each file at its own source.** Moving one reference
+  checkout no longer moves another's row of `docs/theme-audit.md`, which is regenerated: three digests move and no
+  count does. Every rule the package carried before reads what it read, and its ten new rules, `BNXQ1012` to
+  `BNXQ1021`, run nowhere here. The package is test-only, as before.
 - **Avalonia moves to `12.1.3`, the lowest version a host can now have.** AppServices' Avalonia package needs it, and
   open item 44 adopts a control of that package's. `12.1.3` draws through the SkiaSharp `12.1.2` did, and nothing the
   library draws or does changes.
