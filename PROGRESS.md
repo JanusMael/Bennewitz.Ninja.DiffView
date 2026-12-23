@@ -2,7 +2,8 @@
 
 ## Resume
 
-**`main` carries everything through PR #69** — PR #69 merged on 2026-12-21 once all twelve of its checks had passed.
+**`main` carries everything through PR #71** — PR #71 merged on 2026-12-22 with eleven of its twelve checks passed;
+the twelfth was a macOS job GitHub cancelled for want of a runner, whose twin in the other run passed.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
 merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1220** here, `Passed!`
 in `en-US` and again in `de-DE`, by local runs over item 61's branch on 2026-12-21: plan 00040's 1202, of which item
