@@ -18,7 +18,7 @@
 
 ## The instrument
 
-`scripts/drive-demo.cs` is one .NET 10 file-based app with a platform back end, plus thin `.sh` and
+`scripts/drive-demo.cs` is one .NET file-based app with a platform back end, plus thin `.sh` and
 `.ps1` wrappers — plan 00023. Its verbs are `launch`, `window`, `key`, `click`, `drag`, `mark`,
 `popup`, `geometry`, `capture`, `hover` and `probe`, chained with `then`. The X11 back end drives
 through `xdotool`, `xwininfo` and `ffmpeg`; the Windows back end uses UI Automation, `SendInput` and
@@ -205,7 +205,7 @@ foreground.
   virtual-key codes with the numeric keypad, so without the flag a `Down` can arrive as the keypad's
   `2`.
 - **UI Automation's managed client is reachable from PowerShell 7** — `Add-Type -AssemblyName
-  UIAutomationClient` and `UIAutomationTypes` — and **not** from a portable `net10.0` file-based app,
+  UIAutomationClient` and `UIAutomationTypes` — and **not** from a portable `net11.0` file-based app,
   because `System.Windows.Automation` lives in the Windows Desktop framework. Hence a `.ps1` beside
   the `.cs`, the only place this repository's script convention bends.
 - **Interop trades.** `[LibraryImport]` requires `AllowUnsafeBlocks`, which a file-based app does not

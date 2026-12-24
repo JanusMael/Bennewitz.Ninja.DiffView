@@ -1,4 +1,4 @@
-// scripts/drive-demo.cs — a .NET 10 file-based app.
+// scripts/drive-demo.cs — a .NET file-based app.
 //
 // Drives the running demo for a by-hand pass: starts it, finds its window and the popups it opens,
 // clicks and types into it, and captures pixels. AGENTS.md §9 is the prose these verbs replace;

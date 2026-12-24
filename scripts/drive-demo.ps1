@@ -7,7 +7,7 @@
 #   scripts/drive-demo.ps1 click left --id SideBySide/LeftPane/LineNumbers
 # The X11 and Windows back ends exist; macOS is specified in plan 00023 and not written.
 # AGENTS.md §9 is the prose these verbs replace.
-# Thin wrapper: the work is done by the portable .NET 10 file-based app beside this script.
+# Thin wrapper: the work is done by the portable .NET file-based app beside this script.
 param(
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]] $Rest

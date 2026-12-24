@@ -10,7 +10,7 @@
 # Each edit is reverted from a snapshot, so it runs over uncommitted work; edit nothing it compiles
 # while it runs. --parallel runs in worktrees of its own, uncommitted work included, and never edits
 # this checkout; --owed HEAD runs only the sets a change since HEAD touches.
-# Thin wrapper: the work is done by the portable .NET 10 file-based app beside this script.
+# Thin wrapper: the work is done by the portable .NET file-based app beside this script.
 set -eu
 cd "$(dirname "$0")/.."
 exec dotnet run scripts/mutate-behaviour.cs -- "$@"

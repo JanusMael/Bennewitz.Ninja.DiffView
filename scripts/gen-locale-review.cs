@@ -1,6 +1,6 @@
 #:project ../src/DiffView.Avalonia/DiffView.Avalonia.csproj
 
-// scripts/gen-locale-review.cs — a .NET 10 file-based app.
+// scripts/gen-locale-review.cs — a .NET file-based app.
 //
 // Writes docs/locale-review/<culture>.md, the document a native speaker reviews a shipped locale
 // from. The eight locales are machine-generated and unread; the parity gate proves every key is
@@ -269,8 +269,8 @@ IReadOnlyDictionary<string, string> Summaries()
     string? path = new[]
         {
             Path.Combine(AppContext.BaseDirectory, DocumentationFile),
-            Path.Combine("src/DiffView.Avalonia/bin/Debug/net10.0", DocumentationFile),
-            Path.Combine("src/DiffView.Avalonia/bin/Release/net10.0", DocumentationFile),
+            Path.Combine("src/DiffView.Avalonia/bin/Debug/net11.0", DocumentationFile),
+            Path.Combine("src/DiffView.Avalonia/bin/Release/net11.0", DocumentationFile),
         }
         .FirstOrDefault(File.Exists);
 
