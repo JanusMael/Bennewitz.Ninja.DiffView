@@ -2504,6 +2504,24 @@ wording.
     in `en-US` and again in `de-DE`, each log judged healthy by `catch-crash --expect auto`. `DECISIONS.md`,
     *XamlQuality moves to 2026.4.1216, whose audit roots each file at its own source*.
 
+64. **`BNXQ1012` and `BNXQ1021` become gates — Brian, 2026-12-23, through `/choices`.** Of item 63's ten new rules
+    he turned on the two with something here to read, as a change of their own after item 63, and left the other
+    eight off. `BNXQ1012`, a binding the XAML compiler does not check, reads the review window's one binding with a
+    path, its outcome band's plain `{Binding #OutcomeText.Text …}`, which the root `Directory.Build.props`'
+    `AvaloniaUseCompiledBindingsByDefault` makes compiled. `BNXQ1021`, a resource looked up by name with no theme
+    variant, reads code, so its scan is handed the library's and the demo's assemblies, and sees the presenter's
+    lookup of `TextAreaThemeKey`, a key defined outside any variant; `DiffBrushes.Resolve` passes the variant and
+    computes its keys, which the rule does not read.
+
+    ⭐ **Begun 2026-12-24 on `test/two-silent-failures-are-gated`, stacked on item 63's branch**, the rules existing
+    only at its pin. `SilentFailureTests` is a gate file with five guards: `BNXQ1012`'s floor and findings, and
+    `BNXQ1021`'s skips, floor and findings. Six mutations in `scripts/mutate-gates.cs` each make one of them the
+    first to fail, measured by `--only` runs that killed all six with the test each names: the scan pointed at
+    markup-free ground, the outcome band bound by reflection and put under `x:CompileBindings="False"`, a token
+    looked up with no variant, which the rule names in `Skipped` because `Default`'s dictionary defines it too, the
+    scan handed no assemblies, and a key only `Dark` defines, looked up with no variant. A full gate run and both
+    suites are owed before it goes up.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
