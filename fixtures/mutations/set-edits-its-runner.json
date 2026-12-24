@@ -9,9 +9,9 @@
   "tests": ["fixtures/mutations/declared-tests.txt"],
   "mutations": [
     {
-      "name": "the script's title loses its version",
+      "name": "the script's title loses its platform",
       "file": "scripts/mutate-behaviour.cs",
-      "old": "a .NET 10 file-based app.",
+      "old": "a .NET file-based app.",
       "new": "a file-based app.",
       "killer": "A_plain_fact"
     },

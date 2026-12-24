@@ -1,6 +1,6 @@
 #:package Wcwidth
 
-// scripts/measure-menu-width.cs — a .NET 10 file-based app.
+// scripts/measure-menu-width.cs — a .NET file-based app.
 //
 // How wide each shipped locale's menu entries are against English, in display columns. The pane's
 // context menu was narrowed once for length, and whether a translation breaks it is judged by hand at

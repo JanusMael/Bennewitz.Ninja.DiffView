@@ -1,4 +1,4 @@
-// scripts/pack-diagnostics.cs — a .NET 10 file-based app.
+// scripts/pack-diagnostics.cs — a .NET file-based app.
 //
 // Packs ClaudeForge's LayeredEditors.Avalonia.Diagnostics into the local NuGet feed that
 // NuGet.config lists as "../nuget-local", from the ClaudeForge checkout that

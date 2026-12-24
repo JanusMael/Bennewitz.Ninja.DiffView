@@ -1,4 +1,4 @@
-// scripts/mutate-behaviour.cs — a .NET 10 file-based app.
+// scripts/mutate-behaviour.cs — a .NET file-based app.
 //
 // Proves a BEHAVIOUR test able to fail, by breaking the thing it guards and checking that it goes
 // red — and that it goes red in the right place. `scripts/mutate-gates` does this for the
@@ -1767,11 +1767,18 @@ internal static class Shell
     public static Result Run(
         string repo, string tool, string[] arguments, TimeSpan? bound = null, IReadOnlyDictionary<string, string>? environment = null)
     {
+        // ⛔ git writes UTF-8 whatever the console's code page is, and under the .NET 11 SDK a script that
+        // `dotnet run` does not rebuild is handed the console's own, 437 on many machines, where SDK 10
+        // handed it UTF-8 every time. So git's output is read as UTF-8 by name; every other tool is read as
+        // before.
+        Encoding? encoding = string.Equals(tool, "git", StringComparison.Ordinal) ? Encoding.UTF8 : null;
         ProcessStartInfo start = new(tool)
         {
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
+            StandardOutputEncoding = encoding,
+            StandardErrorEncoding = encoding,
             WorkingDirectory = repo,
         };
         foreach (string argument in arguments)

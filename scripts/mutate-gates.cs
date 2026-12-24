@@ -1,4 +1,4 @@
-// scripts/mutate-gates.cs — a .NET 10 file-based app.
+// scripts/mutate-gates.cs — a .NET file-based app.
 //
 // Proves that the static-analysis gates can fail. Each mutation below declares what must happen to it —
 // a NAMED TEST must fail, or the BUILD must reject it, or it must stay GREEN because it encodes a gate's
@@ -231,11 +231,17 @@ static (int Code, string Output) Run(string file, params string[] arguments) => 
 
 static (int Code, string Output) RunWith(IReadOnlyDictionary<string, string>? environment, string file, string[] arguments)
 {
+    // ⛔ git writes UTF-8 whatever the console's code page is, and under the .NET 11 SDK a script that
+    // `dotnet run` does not rebuild is handed the console's own, 437 on many machines, where SDK 10 handed
+    // it UTF-8 every time. So git's output is read as UTF-8 by name; every other tool is read as before.
+    System.Text.Encoding? encoding = string.Equals(file, "git", StringComparison.Ordinal) ? System.Text.Encoding.UTF8 : null;
     ProcessStartInfo info = new()
     {
         FileName = file,
         RedirectStandardOutput = true,
         RedirectStandardError = true,
+        StandardOutputEncoding = encoding,
+        StandardErrorEncoding = encoding,
     };
 
     foreach (string a in arguments)
@@ -1138,15 +1144,14 @@ List<Mutation> mutations =
         () => AddAvaloniaReference(),
         "The_model_package_declares_exactly_the_dependencies_it_should"),
 
-    // ASP.NET Core's shared framework carries Microsoft.Extensions.Logging.Abstractions, so referencing
-    // it makes the model's own package reference prunable: NU1510 under -warnaserror stops the build
-    // before the gate runs unless suppressed, and pack then prunes that package from the nuspec's
-    // dependencies as well — both measured. So this mutation moves the dependency set too, and the gate
-    // asserts the framework reference FIRST, which is the only order in which this can reach it.
+    // On net10.0 the model referenced Microsoft.Extensions.Logging.Abstractions, which ASP.NET Core's
+    // shared framework carries, so this reference made that one prunable: NU1510 stopped the build unless
+    // suppressed, and pack pruned the package from the nuspec as well — both measured. On net11.0 the base
+    // framework carries it and the model references it no longer, so DiffPlex is all a framework could
+    // prune; the gate still asserts the framework reference FIRST, the order that reaches it either way.
     new("the model package declares a framework reference", PackagingClass,
         () => Sub(CoreProject, "</Project>",
-            "  <PropertyGroup>\n    <NoWarn>$(NoWarn);NU1510</NoWarn>\n  </PropertyGroup>\n"
-            + "  <ItemGroup>\n    <FrameworkReference Include=\"Microsoft.AspNetCore.App\" />\n  </ItemGroup>\n</Project>"),
+            "  <ItemGroup>\n    <FrameworkReference Include=\"Microsoft.AspNetCore.App\" />\n  </ItemGroup>\n</Project>"),
         "The_model_package_declares_exactly_the_dependencies_it_should"),
 
     // ---- The gate's own plumbing: it must be reading THE package's one nuspec, from a pack that ran.

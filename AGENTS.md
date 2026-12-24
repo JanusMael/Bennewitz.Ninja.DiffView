@@ -898,7 +898,7 @@ whatever is specific to DiffView or to this machine. `DECISIONS.md` records why.
 > are about the machine rather than about the driver, and the judgement a frame cannot give.
 
 **`scripts/drive-demo.{sh,ps1}` drives the demo; `scripts/catch-crash.{sh,ps1}` judges a test run.**
-Both are thin wrappers over a .NET 10 file-based app, and both run on every platform here. Reach for
+Both are thin wrappers over a .NET file-based app, and both run on every platform here. Reach for
 them before rebuilding a driver from this prose: they carry the traps below, and `DriveDemoTests`
 holds how they read.
 

@@ -1,4 +1,4 @@
-// scripts/catch-crash.cs — a .NET 10 file-based app.
+// scripts/catch-crash.cs — a .NET file-based app.
 //
 // Re-runs the test suite until it crashes, keeping the output of the run that did; or, with
 // --check, judges a single captured log.

@@ -418,7 +418,8 @@ public sealed class PackagingTests
     /// reached through <c>PrivateAssets="all"</c>, which never reaches a nuspec at all and hands a
     /// consumer a <c>FileNotFoundException</c>. This sees what a consumer restores, including a
     /// <c>PackageReference</c> nothing uses, which the rule cannot see because Roslyn emits no
-    /// reference for it. `Microsoft.Extensions.Logging.Abstractions` is exactly that shape here.
+    /// reference for it. `Microsoft.Extensions.Logging.Abstractions` was exactly that shape here until
+    /// net11.0, whose framework carries it and refuses a reference to it with NU1510.
     /// </para>
     /// <para>
     /// ⛔ Read off the packed nuspec rather than the csproj, because the nuspec is what nuget.org
@@ -430,7 +431,7 @@ public sealed class PackagingTests
     [Fact]
     public void The_model_package_declares_exactly_the_dependencies_it_should()
     {
-        string[] expected = ["DiffPlex", "Microsoft.Extensions.Logging.Abstractions"];
+        string[] expected = ["DiffPlex"];
 
         string core = PackableProjects().Single(p => p.EndsWith("DiffView.Core.csproj", StringComparison.Ordinal));
         string output = Path.Combine(Path.GetTempPath(), "diffview-deps-" + Guid.NewGuid().ToString("N"));
@@ -479,9 +480,10 @@ public sealed class PackagingTests
             ];
 
             // Frameworks first. A shared framework that carries one of the model's packages also gets that
-            // package pruned from the dependencies — measured with ASP.NET Core and the logging
-            // abstractions — so asserted second, a framework reference could only ever be reported as a
-            // changed dependency set, and this assertion would be one nothing reaches.
+            // package pruned from the dependencies — measured on net10.0 with ASP.NET Core and the logging
+            // abstractions, which the model then referenced — so asserted second, a framework reference to
+            // such a framework could only ever be reported as a changed dependency set, and this assertion
+            // would be one nothing reaches.
             Assert.Empty(frameworks);
             Assert.Equal(expected.Order(StringComparer.Ordinal), declared);
         }

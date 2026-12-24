@@ -1,6 +1,6 @@
 #:project ../src/DiffView.Avalonia/DiffView.Avalonia.csproj
 
-// scripts/gen-strings.cs — a .NET 10 file-based app.
+// scripts/gen-strings.cs — a .NET file-based app.
 //
 // Writes src/DiffView.Avalonia/Localization/Strings.resx from DiffViewStrings.EnglishDefaults, so
 // the neutral resource the satellite assemblies hang off is generated rather than authored and
