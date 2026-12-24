@@ -768,7 +768,16 @@ static class Shell
 {
     public static (int ExitCode, string Output) Run(string file, string workingDirectory, params string[] arguments)
     {
-        ProcessStartInfo start = new(file) { WorkingDirectory = workingDirectory, RedirectStandardOutput = true, RedirectStandardError = true };
+        ProcessStartInfo start = new(file)
+        {
+            WorkingDirectory = workingDirectory,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            // ⛔ Named, never left to the console: git writes UTF-8 whatever its code page is, and the
+            // .NET 11 SDK starts this script on the console's own.
+            StandardOutputEncoding = System.Text.Encoding.UTF8,
+            StandardErrorEncoding = System.Text.Encoding.UTF8,
+        };
         foreach (string argument in arguments)
         {
             start.ArgumentList.Add(argument);
