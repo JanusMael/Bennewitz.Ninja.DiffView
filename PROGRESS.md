@@ -4,6 +4,7 @@
 
 **`main` carries everything through PR #74** — PR #74 merged on 2026-12-24 with ten of its twelve checks passed;
 the other two were its macOS jobs, which had not run once for want of a runner, and Brian let it merge without them.
+One got a runner two minutes after the merge and passed, 1240 like Windows.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
 merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1242** here, `Passed!`
 in `en-US` and again in `de-DE`, by local runs over item 64's branch on 2026-12-24: plan 00040's 1202, of which item
