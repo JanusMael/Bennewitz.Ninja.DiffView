@@ -2,21 +2,21 @@
 
 ## Resume
 
-**`main` carries everything through PR #73** — PR #73 merged on 2026-12-23 with eleven of its twelve checks passed;
-the twelfth was a macOS job GitHub cancelled for want of a runner, whose twin in the other run passed.
+**`main` carries everything through PR #74** — PR #74 merged on 2026-12-24 with ten of its twelve checks passed;
+the other two were its macOS jobs, which had not run once for want of a runner, and Brian let it merge without them.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1240** here, `Passed!`
-in `en-US` and again in `de-DE`, by local runs over item 63's branch on 2026-12-22: plan 00040's 1202, of which item
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1242** here, `Passed!`
+in `en-US` and again in `de-DE`, by local runs over item 64's branch on 2026-12-24: plan 00040's 1202, of which item
 55's 1192 and ten of the plan's own, none from item 62's mends, eighteen of item 61's in `InFlightTests`, six facts
-and four theories of twelve rows, and twenty of item 51's, eighteen in `UnaccountedLinesTests` and two in
-`SaveTests`, all facts, and none from item 63's pin; none of them a frame.
+and four theories of twelve rows, twenty of item 51's, eighteen in `UnaccountedLinesTests` and two in `SaveTests`,
+all facts, none from item 63's pin, and two of item 64's in `SilentFailureTests`, both facts; none of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
-`scripts/mutate-gates.sh` carries **148** mutations and derives **97** guards from the gate files; CI runs its
-`--guards` half and its `--check` on Linux, and the last full run — over item 63's branch, on 2026-12-21, in
-four worktrees — gave all 148 as declared: 130 killed by the test each names, 16 by the build and 2 green
-by design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 97 guards tripped
+`scripts/mutate-gates.sh` carries **154** mutations and derives **102** guards from the gate files; CI runs its
+`--guards` half and its `--check` on Linux, and the last full run — over item 64's branch, on 2026-12-24, in
+four worktrees — gave all 154 as declared: 136 killed by the test each names, 16 by the build and 2 green
+by design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 102 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
 has been off for every run since the first of item 14's two lost three mutations to `MSB4166`, an MSBuild
 worker node ending under the build that held it, and each harness now sets that for itself; `DECISIONS.md`
