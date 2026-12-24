@@ -70,6 +70,7 @@ const string PartsGate = "tests/DiffView.Avalonia.Tests/TemplatePartTests.cs";
 const string AssemblyGate = "tests/DiffView.Avalonia.Tests/AssemblyQualityTests.cs";
 const string GridGate = "tests/DiffView.Avalonia.Tests/GridSlotTests.cs";
 const string TooltipGate = "tests/DiffView.Avalonia.Tests/TooltipCoverageTests.cs";
+const string SilentGate = "tests/DiffView.Avalonia.Tests/SilentFailureTests.cs";
 const string CoreSource = "src/DiffView.Core/DiffSearch.cs";
 const string CoreProject = "src/DiffView.Core/DiffView.Core.csproj";
 const string UiProject = "src/DiffView.Avalonia/DiffView.Avalonia.csproj";
@@ -95,6 +96,7 @@ const string MenuSource = "src/DiffView.Avalonia/DiffPaneMenu.cs";
 const string MenuItemSource = "src/DiffView.Avalonia/DiffMenuItem.cs";
 const string NumberMargin = "src/DiffView.Avalonia/Margins/DiffLineNumberMargin.cs";
 const string FindBarTheme = "src/DiffView.Avalonia/Themes/DiffFindBar.axaml";
+const string TokensTheme = "src/DiffView.Avalonia/Themes/DiffView.Tokens.axaml";
 const string UiProbe = "src/DiffView.Avalonia/MutationProbe.cs";
 const string CoreProbe = "src/DiffView.Core/MutationProbe.cs";
 const string TestProbe = "tests/DiffView.Avalonia.Tests/MutationProbe.cs";
@@ -108,7 +110,7 @@ const string PackagingGate = "tests/DiffView.Avalonia.Tests/PackagingTests.cs";
 // assertion to fail under at least one mutation. A mutation proves only the assert it trips first —
 // a test stops there — so "killed by the test it names" says nothing about the asserts after it.
 // PackagingTests is shared with checks this plan does not own, so only the nuspec gate's method is in.
-string[] GateFiles = [A11yGate, PartsGate, AssemblyGate, GridGate, TooltipGate];
+string[] GateFiles = [A11yGate, PartsGate, AssemblyGate, GridGate, TooltipGate, SilentGate];
 (string File, string Method) NuspecGate = (PackagingGate, "The_model_package_declares_exactly_the_dependencies_it_should");
 
 const string A11yClass = "Bennewitz.Ninja.DiffView.Tests.AccessibilityCoverageTests";
@@ -117,6 +119,7 @@ const string AssemblyClass = "Bennewitz.Ninja.DiffView.Tests.AssemblyQualityTest
 const string PackagingClass = "Bennewitz.Ninja.DiffView.Tests.PackagingTests";
 const string GridClass = "Bennewitz.Ninja.DiffView.Tests.GridSlotTests";
 const string TooltipClass = "Bennewitz.Ninja.DiffView.Tests.TooltipCoverageTests";
+const string SilentClass = "Bennewitz.Ninja.DiffView.Tests.SilentFailureTests";
 
 bool list = false;
 bool force = false;
@@ -1000,6 +1003,48 @@ List<Mutation> mutations =
     new("a review window button's tooltip is left blank", TooltipClass,
         () => Sub(BaselineWindow, @"ToolTip\.Tip=""Show the next candidate on the right \(F8\)\.""", @"ToolTip.Tip="" """),
         "Every_input_control_the_repository_writes_in_markup_carries_a_tooltip"),
+
+    // ---- BNXQ1012 and BNXQ1021, open item 64: the two of XamlQuality 2026.4.1216's ten new rules with something here
+    // to read. BNXQ1012 names nothing in Skipped, so its floor comes first and then its findings; BNXQ1021 asserts
+    // Skipped first, then its floor, then its findings.
+    new("BNXQ1012's scan is pointed at markup-free ground", SilentClass,
+        () => Sub(SilentGate,
+            @"new UncheckedBindingRule\(\)\.Analyze\(XamlScanContext\.Load\(RepoPaths\.Source\(""src""\)\)\)",
+            @"new UncheckedBindingRule().Analyze(XamlScanContext.Load(RepoPaths.Source(""src/DiffView.Core"")))"),
+        "No_markup_asks_for_a_binding_the_compiler_does_not_check"),
+
+    // The two spellings the compiler does not check: a reflection binding, and a plain one under a directive that
+    // turns the compiler's checks off.
+    new("the review window's outcome band binds by reflection", SilentClass,
+        () => Sub(BaselineWindow, @"IsVisible=""\{Binding #OutcomeText\.Text,", @"IsVisible=""{ReflectionBinding #OutcomeText.Text,"),
+        "No_markup_asks_for_a_binding_the_compiler_does_not_check"),
+
+    new("the review window's outcome band is put outside the compiler's checks", SilentClass,
+        () => Sub(BaselineWindow, @"<Border x:Name=""OutcomeBand""", @"<Border x:Name=""OutcomeBand"" x:CompileBindings=""False"""),
+        "No_markup_asks_for_a_binding_the_compiler_does_not_check"),
+
+    new("BNXQ1021 meets a token looked up with no variant", SilentClass,
+        () => Sub(PresenterSource,
+            @"this\.TryFindResource\(TextAreaThemeKey, out object\? theme\)",
+            @"this.TryFindResource(""DiffView.PaneBackgroundBrush"", out object? theme)"),
+        "Every_lookup_by_name_of_a_resource_that_varies_by_theme_passes_the_theme_variant"),
+
+    // ⛔ Handed no assemblies, the rule reads no code and reports clean.
+    new("BNXQ1021 is handed no assemblies", SilentClass,
+        () => Sub(SilentGate,
+            @"\s*\.WithAssemblies\(typeof\(SideBySideDiffView\)\.Assembly, typeof\(Demo\.MainWindow\)\.Assembly\)",
+            ""),
+        "Every_lookup_by_name_of_a_resource_that_varies_by_theme_passes_the_theme_variant"),
+
+    // A key only one variant's dictionary defines, which a lookup with no variant never finds.
+    new("BNXQ1021 meets a key only the Dark palette defines, looked up with no variant", SilentClass,
+        () => Sub(TokensTheme,
+                  @"(<ResourceDictionary x:Key=""Dark"">)",
+                  "$1\n      <SolidColorBrush x:Key=\"DiffView.MutationDarkOnlyBrush\" Color=\"#000000\" />")
+              && Sub(PresenterSource,
+                  @"this\.TryFindResource\(TextAreaThemeKey, out object\? theme\)",
+                  @"this.TryFindResource(""DiffView.MutationDarkOnlyBrush"", out object? theme)"),
+        "Every_lookup_by_name_of_a_resource_that_varies_by_theme_passes_the_theme_variant"),
 
     // ---- The parse-error claim. The a11y gate deliberately has NO assertion that markup parsed,
     // because every rule iterates ParsedFiles and silently drops a file that did not — so such an
