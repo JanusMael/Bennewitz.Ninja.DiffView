@@ -6884,3 +6884,54 @@ over the change, `mutate-gates --parallel 4` on 2026-12-24, gave all 154 mutatio
 each names, 16 by the build and 2 green by design, and tripped all 102 guards first, in 12 minutes at below-normal
 priority beside other sessions' builds. The whole suite passes, 1242 of 1242 on Windows in `en-US` and again in
 `de-DE`.
+
+## DiffView moves to .NET 11
+
+2026-12-24, open item 65. Templates' plan 00016, which Brian approved on 2026-12-16, puts the family on one target,
+`net11.0`, a repository moving once everything in the family that uses its packages has. Nothing uses DiffView's,
+which have never been published, and AppKit waits on DiffView through AgentBaseline's use of AppServices. The Templates
+session told this one on 2026-12-24, and Brian said to start the same day.
+
+**One target, and no step between.** `Directory.Build.props` names `net11.0` where it named `net10.0`, as does the
+restore-after-revert fixture's own project, and `global.json` asks for SDK `11.0.100`, rolling forward to the newest
+feature band of 11.0. No project targets both: a project on two versions of .NET is what `repo-conventions check`, taken
+from Templates in this change, now fails.
+
+**The libraries no longer reference `Microsoft.Extensions.Logging.Abstractions`.** .NET 11's base framework carries it,
+and a reference to it is NU1510, an error here: the first build on 11 stopped at both libraries. The model referenced it
+and used nothing of it, the shape the nuspec gate's comment named as what `BNAQ1003` cannot see, so its package now
+depends on DiffPlex alone and `PackagingTests.The_model_package_declares_exactly_the_dependencies_it_should` expects
+that. The mutation that gives the model a framework reference needed NU1510 suppressed only because ASP.NET Core then
+carried that package too, so it suppresses nothing now. `Serilog.Extensions.Logging` moves to `11.0.1`, whose own
+dependency brings Serilog `4.4.2`; nothing pins Serilog, so no older pin stands in its way.
+
+**git's output is read as UTF-8 by name, and nothing else's.** Templates reported that under SDK 11 a redirected
+`dotnet run` is left on the console's own code page where SDK 10 gave it UTF-8. Measured here with the console at 437,
+a script run by `dotnet run` with its output redirected, reading its children's output as a `ProcessStartInfo` does
+by default or with UTF-8 named, found:
+
+| | SDK 10 | SDK 11 |
+|---|---|---|
+| The code page handed to a script that needs no build | 65001 | 437 |
+| The code page handed to a script the run rebuilt | 65001 | 65001 |
+| git's em dash, read by default | right | `ΓÇö` |
+| git's em dash, read as UTF-8 | right | right |
+| pwsh's `ä`, read by default | right | right |
+| pwsh's `ä`, read as UTF-8 | right | U+FFFD |
+
+The last four rows are a script that needed no build. The console was at 437 again after each run, so a build sets it
+while it runs and puts it back; with the console at 65001 both SDKs read every row right. git writes UTF-8 whatever the
+code page, so `mutate-gates` and `mutate-behaviour`, which start git and dotnet through one helper each, name UTF-8 for
+git alone. pwsh writes in the console's code page, which is why `drive-demo`'s reader of its UI Automation script is
+left as it was, German names and all. By the same readings, the em dashes `MutateBehaviourTests` asserts in
+`mutate-behaviour`'s output do not survive a 437 console under either SDK, the test host decoding 437 what SDK 10's
+script wrote in UTF-8 and what SDK 11's writes in 437, which has no em dash; at a UTF-8 console, as this box's agent
+shells are, the two SDKs agree.
+
+**The scripts' headers lose their version.** Each called itself a ".NET 10 file-based app"; each is now a ".NET
+file-based app", which the next move will not have to edit. `reference/README.md` says the same of `fetch-reference.cs`
+and is Templates' copy, so it goes back to Templates instead.
+
+**Proven on SDK `11.0.101`.** The whole suite passes, 1242 of 1242 on Windows in `en-US` and again in `de-DE`, the
+same tests as on .NET 10; the trimmed publish for `linux-x64` carries no warning; and a full gate run gave all 154
+mutations as declared, the framework reference's among them, tripping all 102 guards first.

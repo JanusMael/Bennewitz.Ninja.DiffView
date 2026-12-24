@@ -2,21 +2,24 @@
 
 ## Resume
 
-**`main` carries everything through PR #74** — PR #74 merged on 2026-12-24 with ten of its twelve checks passed;
-the other two were its macOS jobs, which had not run once for want of a runner, and Brian let it merge without them.
-One got a runner two minutes after the merge and passed, 1240 like Windows.
+**`main` carries everything through PR #75** — PR #75, item 64, merged on 2026-12-24 with all twelve of its checks
+passed. Its push run's macOS job waited fifteen minutes for a runner, was cancelled without a step run, and passed on
+a re-run; each of its two runs counted on every job what that job's twin counted. **Item 65, the move to .NET 11, is
+on `build/everything-on-net-11`.**
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
 merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1242** here, `Passed!`
-in `en-US` and again in `de-DE`, by local runs over item 64's branch on 2026-12-24: plan 00040's 1202, of which item
+in `en-US` and again in `de-DE`, by local runs over item 65's branch on SDK `11.0.101` on 2026-12-24, as over item
+64's on .NET 10: plan 00040's 1202, of which item
 55's 1192 and ten of the plan's own, none from item 62's mends, eighteen of item 61's in `InFlightTests`, six facts
 and four theories of twelve rows, twenty of item 51's, eighteen in `UnaccountedLinesTests` and two in `SaveTests`,
-all facts, none from item 63's pin, and two of item 64's in `SilentFailureTests`, both facts; none of them a frame.
+all facts, none from item 63's pin, two of item 64's in `SilentFailureTests`, both facts, and none from item 65's
+move; none of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
 `scripts/mutate-gates.sh` carries **154** mutations and derives **102** guards from the gate files; CI runs its
-`--guards` half and its `--check` on Linux, and the last full run — over item 64's branch, on 2026-12-24, in
-four worktrees — gave all 154 as declared: 136 killed by the test each names, 16 by the build and 2 green
+`--guards` half and its `--check` on Linux, and the last full run — over item 65's branch, on 2026-12-24, in
+four worktrees on SDK `11.0.101` — gave all 154 as declared: 136 killed by the test each names, 16 by the build and 2 green
 by design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 102 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
 has been off for every run since the first of item 14's two lost three mutations to `MSB4166`, an MSBuild
@@ -2525,7 +2528,31 @@ wording.
     ✅ **Proven 2026-12-24.** A full gate run over `262ee34`, in four worktrees at below-normal priority, gave all
     154 mutations as declared, tripping all 102 guards first, in 12 minutes. The whole suite passed, 1242 of
     1242 on Windows in `en-US` and again in `de-DE`, each log judged healthy by `catch-crash --expect auto`.
-    `src/AGENTS.md` carries the rule, and `DECISIONS.md`, *BNXQ1012 and BNXQ1021 become gates*, the reasons.
+    `src/AGENTS.md` carries the rule, and `DECISIONS.md`, *BNXQ1012 and BNXQ1021 become gates*, the reasons. It
+    landed as PR #75 the same day.
+
+65. **The move to .NET 11 — the Templates session, 2026-12-24.** Templates' plan 00016, which Brian approved on
+    2026-12-16, puts the family on one target, `net11.0` and never `net10.0` beside it, a repository moving once
+    whatever uses its packages has, once its third-party dependencies restore and run on 11, and once its own tests,
+    publish and CI pass there. Nothing in the family uses DiffView's packages, which are unpublished, and AppKit waits
+    on DiffView. Brian said the same day to start it, on a branch of its own.
+
+    ⭐ **Begun 2026-12-24 on `build/everything-on-net-11`.** Every project and the restore-after-revert fixture's
+    target `net11.0`, and `global.json` asks for SDK `11.0.100`; `scripts/repo-conventions.cs` and
+    `scripts/release-target.cs` are Templates' copies at `76fb919`. Both libraries drop
+    `Microsoft.Extensions.Logging.Abstractions`, which .NET 11's base framework carries and a reference to which is
+    NU1510, so the model's package depends on DiffPlex alone; `Serilog.Extensions.Logging` moves to `11.0.1`, which
+    brings Serilog `4.4.2`. `mutate-gates` and `mutate-behaviour` read git's output as UTF-8 by name, SDK 11 handing a
+    script it does not rebuild the console's own code page. `DECISIONS.md`, *DiffView moves to .NET 11*.
+
+    ✅ **Proven on SDK `11.0.101`, 2026-12-24, all but the behaviour sets.** The whole suite passed, 1242 of 1242 on
+    Windows in `en-US` and again in `de-DE`, each log judged healthy by `catch-crash --expect auto`, once the fixture
+    set whose mutation edits `mutate-behaviour`'s header was pointed at the header without its version. The trimmed
+    publish for `linux-x64` carries no warning, `repo-conventions check` finds the repository conforming, and both
+    harnesses' `--check` apply every mutation of every set. A full gate run over `5f193ec`, in four worktrees at
+    below-normal priority, gave all 154 mutations as declared, tripping all 102 guards first, in 18 minutes. **Still
+    owed: `mutate-behaviour --owed main`**, which names all 40 committed sets, the pin having moved a package both
+    test projects that hold sets resolve; it waits for a quiet window another session asked for on 2026-12-24 to end.
 
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
@@ -2541,7 +2568,8 @@ move to Avalonia `12.1.3` on one more ahead of item 44; then item 45's plan. On 
 branches in turn, each merged once its checks were green, and put three changes after plan 00040, each its own: item
 62's two small mends, item 61 and item 51. On 2026-12-21 he lifted the pause he had put on the work on 2026-12-16, and
 said to push the four local branches after the five, in turn, each merged once green — plan 00040's, item 62's, item
-61's and item 51's — and put item 63's pin after them, and on 2026-12-23 item 64 after that. CodeQuality `2026.4.1212`, which plan
+61's and item 51's — and put item 63's pin after them, and on 2026-12-23 item 64 after that, which landed as PR #75 on 2026-12-24 and
+emptied that queue. Item 65 came the same day from the Templates session, and Brian said to start it. CodeQuality `2026.4.1212`, which plan
 00039 left unread, went in on item 52's branch as a commit of its own, item 52 owing a full gate run for its change to
 the window's markup.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from
