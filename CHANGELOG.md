@@ -8,6 +8,12 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Added
 
+- **Two silent failures fail the tests** — open item 64. XamlQuality's `BNXQ1012` and `BNXQ1021` run as gates:
+  no markup in the repository asks for a binding the XAML compiler does not check, a `{ReflectionBinding}` or a
+  `{Binding}` under `x:CompileBindings="False"`, whose wrong path would show only as a warning in a running
+  application's log; and every lookup by name of a resource that varies by theme passes the theme variant, since one
+  with none never finds a key defined only in a variant's dictionary. Each reads what is here today and finds
+  nothing; the other eight of the release's new rules stay off.
 - **AgentBaseline's report lists what no decision accounts for** — open item 51. A saved provenance report gains
   *Lines no decision accounts for*, which reads the baseline against the seed with the run's takes and drops made to
   it: the lines the baseline holds beyond that, each with its number, and the lines it lacks, each with the section

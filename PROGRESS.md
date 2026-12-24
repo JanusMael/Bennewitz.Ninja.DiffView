@@ -2519,8 +2519,12 @@ wording.
     first to fail, measured by `--only` runs that killed all six with the test each names: the scan pointed at
     markup-free ground, the outcome band bound by reflection and put under `x:CompileBindings="False"`, a token
     looked up with no variant, which the rule names in `Skipped` because `Default`'s dictionary defines it too, the
-    scan handed no assemblies, and a key only `Dark` defines, looked up with no variant. A full gate run and both
-    suites are owed before it goes up.
+    scan handed no assemblies, and a key only `Dark` defines, looked up with no variant.
+
+    ✅ **Proven 2026-12-24.** A full gate run over `262ee34`, in four worktrees at below-normal priority, gave all
+    154 mutations as declared, tripping all 102 guards first, in 12 minutes. The whole suite passed, 1242 of
+    1242 on Windows in `en-US` and again in `de-DE`, each log judged healthy by `catch-crash --expect auto`.
+    `src/AGENTS.md` carries the rule, and `DECISIONS.md`, *BNXQ1012 and BNXQ1021 become gates*, the reasons.
 
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
@@ -2536,7 +2540,7 @@ move to Avalonia `12.1.3` on one more ahead of item 44; then item 45's plan. On 
 branches in turn, each merged once its checks were green, and put three changes after plan 00040, each its own: item
 62's two small mends, item 61 and item 51. On 2026-12-21 he lifted the pause he had put on the work on 2026-12-16, and
 said to push the four local branches after the five, in turn, each merged once green — plan 00040's, item 62's, item
-61's and item 51's — and put item 63's pin after them. CodeQuality `2026.4.1212`, which plan
+61's and item 51's — and put item 63's pin after them, and on 2026-12-23 item 64 after that. CodeQuality `2026.4.1212`, which plan
 00039 left unread, went in on item 52's branch as a commit of its own, item 52 owing a full gate run for its change to
 the window's markup.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from

@@ -6845,3 +6845,42 @@ ran all 24 of `DiffView.Avalonia.Tests` in four worktrees, AgentBaseline's resol
 declared, and every one of the 168 tests they declare killed, in 51 minutes. A full gate run over the change,
 `mutate-gates --parallel 4` on the same day, gave all 148 mutations as declared, 130 killed by the test each names,
 16 by the build and 2 green by design, and tripped all 97 guards first, in 11 minutes.
+
+## BNXQ1012 and BNXQ1021 become gates
+
+Open item 64, Brian's choice of 2026-12-23. Of the ten rules XamlQuality `2026.4.1216` brought, item 63 found two with
+something here to read, and he turned those two on as a change of their own after item 63 and left the other eight
+off. Both are about a failure that builds and then says nothing, so they share one gate file, `SilentFailureTests`.
+
+**`BNXQ1012` reads one binding, and it is compiled.** The rule reports a binding Avalonia's XAML compiler does not
+check: a `{ReflectionBinding}`, or a `{Binding}` that `x:CompileBindings="False"` reaches. The repository's markup holds
+one binding with a path, the review window's outcome band, `IsVisible="{Binding #OutcomeText.Text, …}"`. The rule
+takes a plain `{Binding}` with no directive around it as compiled, which holds here because the root
+`Directory.Build.props` sets `AvaloniaUseCompiledBindingsByDefault`. The gate scans all of `src`, so a binding written
+later in the library, the demo or AgentBaseline is read the day it is written.
+
+**`BNXQ1021` reads code, and only when it is handed the assemblies.** The rule reports a lookup by a literal key, with
+no theme variant, of a resource that markup defines only in a variant's theme dictionary, which such a lookup never
+searches. It finds lookups in compiled code, so its scan is handed the library's assembly and the demo's: handed none
+it reads no code, inspects nothing and reports clean, and the floor is there to notice. It reads the presenter's
+lookup of `TextAreaThemeKey`, which is defined outside every variant and so found. `DiffBrushes.Resolve` computes its
+keys from its table and passes `ActualThemeVariant`, so the rule does not read it, and `BrushKeyTests` already holds
+every key that table gives to both variants of the palette. AgentBaseline's assembly is not one the test project
+references, and its code looks no resource up by name.
+
+**`Skipped` is asserted first and must be empty.** A key defined in `Default`'s dictionary as well as a variant's, as
+every token of `DiffView.Tokens.axaml` is, is one a lookup with no variant may find as another variant's value, and the
+rule names such a lookup in `Skipped` rather than in its findings. A lookup the rule could not decide is not one it
+found sound, so the gate fails on one. `BNXQ1012` names nothing in `Skipped`, and its gate asserts its floor first.
+
+**Each floor is the population, one.** As the tooltip gate's are: a binding or a lookup taken away trips the floor as
+surely as a scan that stopped reaching it, so the floor moves in the change that takes one away.
+
+**Proven.** Six mutations in `scripts/mutate-gates.cs` make each of the five guards the first to fail: `BNXQ1012`'s
+scan pointed at markup-free ground, the outcome band bound by reflection, and the band put under
+`x:CompileBindings="False"`; and `BNXQ1021` meeting a token looked up with no variant, which it names in `Skipped`,
+handed no assemblies, and meeting a key only `Dark`'s dictionary defines, looked up with no variant. A full gate run
+over the change, `mutate-gates --parallel 4` on 2026-12-24, gave all 154 mutations as declared, 136 killed by the test
+each names, 16 by the build and 2 green by design, and tripped all 102 guards first, in 12 minutes at below-normal
+priority beside other sessions' builds. The whole suite passes, 1242 of 1242 on Windows in `en-US` and again in
+`de-DE`.
