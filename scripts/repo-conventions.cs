@@ -1640,6 +1640,17 @@ static class Props
     public const string AutoVersioningFloor = "2026.3.916";
     private const string AutoVersioning = "Bennewitz.Ninja.AutoVersioning";
 
+    private const string Framework = "net11.0";
+
+    /// <summary>Visual Studio loads an analyzer into a .NET Framework process.</summary>
+    private const string AnalyzerFramework = "netstandard2.0";
+
+    /// <summary>
+    /// The version the family is leaving (plans/00016 of Bennewitz.Ninja.Templates): a NOTE, not a FAIL,
+    /// because a library moves only after everything that uses it has.
+    /// </summary>
+    private const string LeavingFramework = "net10.0";
+
     public static void Check(IReadOnlyList<Evaluated> projects, Config? config, string? repoName, List<Finding> findings)
     {
         if (projects.Count == 0)
@@ -1674,19 +1685,54 @@ static class Props
             }
         }
 
+        // One NOTE for all of them: a repository that waits for what uses it has every project here.
+        string[] leaving = [.. projects
+            .Where(e => FrameworkProblem(Targets(e.Properties), e.Role) is null && Targets(e.Properties).Contains(LeavingFramework))
+            .Select(e => e.Name)];
+        if (leaving.Length > 0)
+        {
+            findings.Add(Finding.Note("props", $"{leaving.Length} of {projects.Count} projects still target {LeavingFramework} and have to move to {Framework}: {string.Join(", ", leaving)}."));
+        }
+
         findings.Add(Finding.Note("props", $"{projects.Count} projects evaluated after a restore, as CI evaluates them: {string.Join(", ", roles)}."));
+    }
+
+    private static string[] Targets(JsonObject p) =>
+        (Value(p, "TargetFrameworks") is { Length: > 0 } many ? many : Value(p, "TargetFramework"))
+            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    /// <summary>One .NET version, and the family's; an analyzer, <c>netstandard2.0</c>.</summary>
+    /// <remarks>
+    /// ⛔ Two versions fail even when one of them is the family's: a check that only looked for its own
+    /// would pass a project that never finished moving. .NET Standard is not a version of .NET, so a
+    /// library may ship it beside the one, and neither is a platform: <c>net11.0-windows</c> is
+    /// .NET 11 too.
+    /// </remarks>
+    private static string? FrameworkProblem(string[] targets, string role)
+    {
+        string list = string.Join(';', targets);
+        string[] versions = [.. targets
+            .Where(t => !t.StartsWith("netstandard", StringComparison.OrdinalIgnoreCase))
+            .Select(t => t.Split('-')[0])
+            .Distinct(StringComparer.OrdinalIgnoreCase)];
+        if (versions.Length > 1)
+        {
+            return $"targets [{list}], {versions.Length} versions of .NET; a project targets one, {Framework}.";
+        }
+        if (role == "analyzer")
+        {
+            return targets.Contains(AnalyzerFramework) ? null : $"targets [{list}]; an analyzer targets {AnalyzerFramework}.";
+        }
+        return targets.Contains(Framework) || targets.Contains(LeavingFramework)
+            ? null
+            : $"targets [{list}]; the family targets {Framework}.";
     }
 
     /// <summary>Every rule for this role, each with its problem, or null where the project meets it.</summary>
     private static IEnumerable<(string Rule, string? Problem)> Rules(JsonObject p, JsonObject? debug, JsonNode? items, string role, string? repoName,
         IReadOnlyList<string> trimmedBy)
     {
-        string frameworks = Value(p, "TargetFrameworks") is { Length: > 0 } many ? many : Value(p, "TargetFramework");
-        string[] targets = frameworks.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        string wantedFramework = role == "analyzer" ? "netstandard2.0" : "net10.0";
-        yield return ("TargetFramework", targets.Contains(wantedFramework)
-            ? null
-            : $"targets [{frameworks}]; {(role == "analyzer" ? "an analyzer targets" : "the family targets")} {wantedFramework}.");
+        yield return ("TargetFramework", FrameworkProblem(Targets(p), role));
 
         yield return Expect(p, "Nullable", "enable");
         yield return Expect(p, "ImplicitUsings", "enable");
@@ -2619,6 +2665,12 @@ static class Shell
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             RedirectStandardInput = input is not null,
+            // ⛔ Named, never left to the console: git and gh write UTF-8 whatever its code page is, and
+            // the .NET 11 SDK starts this script on the console's own, 437 on many machines, where
+            // SDK 10 gave it UTF-8. Unnamed, a description with an em dash never matches.
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+            StandardInputEncoding = input is null ? null : new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
         };
         if (directory is not null)
         {
