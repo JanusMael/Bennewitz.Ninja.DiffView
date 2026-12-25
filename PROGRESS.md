@@ -5,7 +5,7 @@
 **`main` carries everything through PR #75** — PR #75, item 64, merged on 2026-12-24 with all twelve of its checks
 passed. Its push run's macOS job waited fifteen minutes for a runner, was cancelled without a step run, and passed on
 a re-run; each of its two runs counted on every job what that job's twin counted. **Item 65, the move to .NET 11, is
-on `build/everything-on-net-11`.**
+PR #76, on `build/everything-on-net-11`, and proven there.**
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
 merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1242** here, `Passed!`
 in `en-US` and again in `de-DE`, by local runs over item 65's branch on SDK `11.0.101` on 2026-12-24, as over item
@@ -2545,14 +2545,16 @@ wording.
     brings Serilog `4.4.2`. `mutate-gates` and `mutate-behaviour` read git's output as UTF-8 by name, SDK 11 handing a
     script it does not rebuild the console's own code page. `DECISIONS.md`, *DiffView moves to .NET 11*.
 
-    ✅ **Proven on SDK `11.0.101`, 2026-12-24, all but the behaviour sets.** The whole suite passed, 1242 of 1242 on
-    Windows in `en-US` and again in `de-DE`, each log judged healthy by `catch-crash --expect auto`, once the fixture
-    set whose mutation edits `mutate-behaviour`'s header was pointed at the header without its version. The trimmed
-    publish for `linux-x64` carries no warning, `repo-conventions check` finds the repository conforming, and both
-    harnesses' `--check` apply every mutation of every set. A full gate run over `5f193ec`, in four worktrees at
-    below-normal priority, gave all 154 mutations as declared, tripping all 102 guards first, in 18 minutes. **Still
-    owed: `mutate-behaviour --owed main`**, which names all 40 committed sets, the pin having moved a package both
-    test projects that hold sets resolve; it waits for a quiet window another session asked for on 2026-12-24 to end.
+    ✅ **Proven on SDK `11.0.101`, 2026-12-24.** The whole suite passed, 1242 of 1242 on Windows in `en-US` and
+    again in `de-DE`, each log judged healthy by `catch-crash --expect auto`, once the fixture set whose mutation edits
+    `mutate-behaviour`'s header was pointed at the header without its version. The trimmed publish for `linux-x64`
+    carries no warning, `repo-conventions check` finds the repository conforming, and both harnesses' `--check` apply
+    every mutation of every set. A full gate run over `5f193ec`, in four worktrees at below-normal priority, gave all
+    154 mutations as declared, tripping all 102 guards first, in 18 minutes. `mutate-behaviour --owed main` owed all
+    40 committed sets, the pin having moved a package both test projects that hold sets resolve, and ran them over
+    `2813529` in four worktrees at below-normal priority, once a quiet window another session had asked for ended: all
+    914 mutations as declared, and 460 of the 464 declared tests killed by one, the other four excused by their
+    `inert-at-pin` markers, in 102 minutes. It is PR #76.
 
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now

@@ -6933,5 +6933,7 @@ file-based app", which the next move will not have to edit. `reference/README.md
 and is Templates' copy, so it goes back to Templates instead.
 
 **Proven on SDK `11.0.101`.** The whole suite passes, 1242 of 1242 on Windows in `en-US` and again in `de-DE`, the
-same tests as on .NET 10; the trimmed publish for `linux-x64` carries no warning; and a full gate run gave all 154
-mutations as declared, the framework reference's among them, tripping all 102 guards first.
+same tests as on .NET 10; the trimmed publish for `linux-x64` carries no warning; a full gate run gave all 154
+mutations as declared, the framework reference's among them, tripping all 102 guards first; and all 40 committed
+behaviour sets gave all 914 of their mutations as declared, every declared test killed by one but the four that their
+`inert-at-pin` markers excuse.
