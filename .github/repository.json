@@ -11,5 +11,8 @@
     "conventions"
   ],
   "content": [],
-  "undocumented": {}
+  "undocumented": {},
+  "instructions": {
+    ".": { "kb": 189, "reason": "The root AGENTS.md held every rule and lesson of the repository when the check came. Templates' plans/00017 step 6 is DiffView's own plan, which moves the rules to narrower folders' AGENTS.md files and the lessons to the family's lists, and lowers this record as it lands." }
+  }
 }

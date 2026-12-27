@@ -2,10 +2,9 @@
 
 ## Resume
 
-**`main` carries everything through PR #75** — PR #75, item 64, merged on 2026-12-24 with all twelve of its checks
-passed. Its push run's macOS job waited fifteen minutes for a runner, was cancelled without a step run, and passed on
-a re-run; each of its two runs counted on every job what that job's twin counted. **Item 65, the move to .NET 11, is
-PR #76, on `build/everything-on-net-11`, and proven there.**
+**`main` carries everything through PR #76** — PR #76, item 65, the move to .NET 11, merged on 2026-12-25 with all
+twelve of its checks passed on both its runs, each job counting what its twin counted. **Items 66, 67 and 68 are on
+`build/conventions-pinning-analyzers`**, in that order, placed by Brian on 2026-12-26 with items 69 and 70 after them.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
 merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1242** here, `Passed!`
 in `en-US` and again in `de-DE`, by local runs over item 65's branch on SDK `11.0.101` on 2026-12-24, as over item
@@ -2556,6 +2555,50 @@ wording.
     914 mutations as declared, and 460 of the 464 declared tests killed by one, the other four excused by their
     `inert-at-pin` markers, in 102 minutes. It is PR #76.
 
+66. **Templates' conventions script brings an instruction size — the Templates session, 2026-12-25.** Templates'
+    plans/00017 step 1 landed after item 65 took its copy at `76fb919`, so `check --repo` found DiffView's
+    `scripts/repo-conventions.cs` behind again. The new script holds what a session loads, the root `CLAUDE.md` with
+    what it imports and each folder's own, to 40 KB of 1,000 bytes, and the change that brings it records the sizes
+    it finds in `.github/repository.json`, which only Brian raises after. Here the root is 188,185 bytes and every
+    folder is under 40. **Brian chose on 2026-12-26, through `/choices`: take it now, the root recorded at 189 KB**,
+    the reason naming the plan for Templates' plans/00017 step 6, which lowers the record as it lands.
+
+    ✅ **Taken 2026-12-26 on `build/conventions-pinning-analyzers`**, byte for byte Templates' copy at `f61e32e`,
+    with `.github/repository.json` recording `"instructions": { ".": { "kb": 189, … } }`. `check` finds the
+    repository conforming and lists the root at 189, recorded 189, and every folder at 6 KB or less.
+
+67. **Transitive pinning comes off — the Templates session, 2026-12-24, and Brian, 2026-12-26.**
+    `CentralPackageTransitivePinningEnabled`, on since the bootstrap commit with no reason recorded, writes each
+    package a project reaches only transitively into its nuspec as a dependency of its own:
+    `Bennewitz.Ninja.DiffView.Avalonia` lists DiffPlex `1.9.0`, which its project never references, and nuget.org
+    keeps a version's dependencies for good. Templates' conventions, *Build properties*, say off. **Brian chose on
+    2026-12-26, through `/choices`: off now**, a change of its own after item 65.
+
+68. **CodeQuality and XamlQuality `2026.4.1224` — the Inspections session, 2026-12-24.** It counts new rules
+    `BNCQ3007`, `BNCQ3008`, `BNCQ1016`, `BNCQ1017` and `BNCQ1019`, on by default, `BNCQ1018`, off by default, a
+    change to `BNCQ1007`, XamlQuality's `BNXQ1022`, and changes to the theme audit, and it ran the new CodeQuality
+    rules but `BNCQ3008` over DiffView and found nothing. **Brian chose on 2026-12-26, through `/choices`: take it
+    after item 67, every rule at its package default and `BNCQ1018` left off.** A pin move owes every rule read at
+    both pins, a build kill for each new rule that can fire here, the theme audit's outputs regenerated where they
+    move, and a full gate run.
+
+69. **The save guard misses a write that leaves the write time alone — the Templates session, 2026-12-25.**
+    `SideBySideDiffView.HasChangedOnDisk` compares a file's write time and length with what they were at load or at
+    the last save. Templates measured on Windows 11, .NET `11.0.1`, that four single-byte writes through a
+    `MemoryMappedFile` were each visible to another reader at once while `File.GetLastWriteTimeUtc` did not move, and
+    QuailTail measured on Linux that only the first such write moves it. A tool that restores write times, or a file
+    system that keeps coarse ones, can do the same, and a change of the same length is then overwritten by a save
+    without a word. **Brian chose on 2026-12-26, through `/choices`: fix it** — a hash of the file's bytes kept at
+    load and at each save and compared before a save, tested portably by a write of the same length whose write time
+    is put back — as a change of its own after items 66 to 68.
+
+70. **The consolidation is made ready — Brian, 2026-12-26, through `/choices`.** Plan 00034 is done by one real
+    consolidation across his machines, the baseline distributed. The tool he would review in was published from
+    `16f06c1` in October, the corpus was gathered on 2026-11-10, and the last review closed with a reboot before
+    anything was saved. After items 66 to 69, AgentBaseline is published again from `main` and each reachable
+    machine's file gathered again with its checksum; the review starts only on his word, and nothing is written to
+    any machine until he approves the exact text.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
@@ -2571,7 +2614,10 @@ branches in turn, each merged once its checks were green, and put three changes 
 62's two small mends, item 61 and item 51. On 2026-12-21 he lifted the pause he had put on the work on 2026-12-16, and
 said to push the four local branches after the five, in turn, each merged once green — plan 00040's, item 62's, item
 61's and item 51's — and put item 63's pin after them, and on 2026-12-23 item 64 after that, which landed as PR #75 on 2026-12-24 and
-emptied that queue. Item 65 came the same day from the Templates session, and Brian said to start it. CodeQuality `2026.4.1212`, which plan
+emptied that queue. Item 65 came the same day from the Templates session, and Brian said to start it; it landed as
+PR #76 on 2026-12-25. Items 66 to 69 came from the Templates and Inspections sessions between 2026-12-24 and
+2026-12-25, and on 2026-12-26, through `/choices`, Brian put 66, 67 and 68 on one branch in that order, then 69, then
+item 70, which readies the consolidation. CodeQuality `2026.4.1212`, which plan
 00039 left unread, went in on item 52's branch as a commit of its own, item 52 owing a full gate run for its change to
 the window's markup.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from
