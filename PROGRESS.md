@@ -2,24 +2,24 @@
 
 ## Resume
 
-**`main` carries everything through PR #76** — PR #76, item 65, the move to .NET 11, merged on 2026-12-25 with all
-twelve of its checks passed on both its runs, each job counting what its twin counted. **Items 66, 67 and 68 are on
-`build/conventions-pinning-analyzers`**, in that order, placed by Brian on 2026-12-26 with items 69 and 70 after them,
-and proven together here: the full gate run, every behaviour set the pin move owes, and both suites.
+**`main` carries everything through PR #77** — PR #77, items 66 to 68, merged on 2026-12-27 with all twelve of its
+checks passed, each job counting what its twin counted; the pull request run's macOS job waited fifteen minutes for a
+runner it never got, and passed on a re-run. **Item 69 is on `fix/save-guard-hash`**, proven here, with item 70 after
+it.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1242** here, `Passed!`
-in `en-US` and again in `de-DE`, by local runs over item 65's branch on SDK `11.0.101` on 2026-12-24, as over item
-64's on .NET 10: plan 00040's 1202, of which item
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1243** here, `Passed!`
+in `en-US` and again in `de-DE`, by local runs over item 69's branch on SDK `11.0.101` on 2026-12-27, as over item
+65's, and item 64's on .NET 10 before it: plan 00040's 1202, of which item
 55's 1192 and ten of the plan's own, none from item 62's mends, eighteen of item 61's in `InFlightTests`, six facts
 and four theories of twelve rows, twenty of item 51's, eighteen in `UnaccountedLinesTests` and two in `SaveTests`,
-all facts, none from item 63's pin, two of item 64's in `SilentFailureTests`, both facts, and none from item 65's
-move; none of them a frame.
+all facts, none from item 63's pin, two of item 64's in `SilentFailureTests`, both facts, none from item 65's move
+or from items 66 to 68, and one of item 69's in `SaveTests`, a fact; none of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
-`scripts/mutate-gates.sh` carries **154** mutations and derives **102** guards from the gate files; CI runs its
-`--guards` half and its `--check` on Linux, and the last full run — over item 65's branch, on 2026-12-24, in
-four worktrees on SDK `11.0.101` — gave all 154 as declared: 136 killed by the test each names, 16 by the build and 2 green
+`scripts/mutate-gates.sh` carries **158** mutations and derives **102** guards from the gate files; CI runs its
+`--guards` half and its `--check` on Linux, and the last full run — over item 69's branch, on 2026-12-27, in
+four worktrees on SDK `11.0.101` — gave all 158 as declared: 136 killed by the test each names, 20 by the build and 2 green
 by design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 102 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
 has been off for every run since the first of item 14's two lost three mutations to `MSB4166`, an MSBuild
@@ -2622,7 +2622,10 @@ wording.
     as many bytes, puts the write time back and asserts both premises: against the old guard it failed, the save
     answering `Saved` over the other write, and it passes with the hash. The new set
     `tests/DiffView.Avalonia.Tests/Mutations/save-guard.json` proves all seven of `SaveTests`: 8 mutations as declared,
-    7 of 7 killed. `DECISIONS.md`, *A save's guard compares the file's bytes*.
+    7 of 7 killed. Over the change, on the Windows box: `mutate-behaviour --owed` against item 68's head, the five
+    sets it owes, 104 mutations as declared and 69 of 69 declared tests killed, in 16.1 min; a full
+    `mutate-gates --parallel 4`, 158 as declared and 102 of 102 guards tripped first, in 11.3 min; and both whole
+    suites, en-US and de-DE, 1,243 of 1,243 each. `DECISIONS.md`, *A save's guard compares the file's bytes*.
 
 70. **The consolidation is made ready — Brian, 2026-12-26, through `/choices`.** Plan 00034 is done by one real
     consolidation across his machines, the baseline distributed. The tool he would review in was published from
