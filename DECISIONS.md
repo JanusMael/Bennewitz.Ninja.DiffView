@@ -6937,3 +6937,36 @@ same tests as on .NET 10; the trimmed publish for `linux-x64` carries no warning
 mutations as declared, the framework reference's among them, tripping all 102 guards first; and all 40 committed
 behaviour sets gave all 914 of their mutations as declared, every declared test killed by one but the four that their
 `inert-at-pin` markers excuse.
+
+## Transitive pinning comes off
+
+2026-12-26, open item 67, Brian's choice of that day through `/choices`. `CentralPackageTransitivePinningEnabled` had
+been on since the bootstrap commit, with no reason recorded. Templates' conventions, *Build properties*, leave it off
+in a repository that publishes packages, because `dotnet pack` then lists every pinned package a project reaches only
+through another as a dependency of its own, and nuget.org keeps a version's dependencies for good. Here it did that
+once: `Bennewitz.Ninja.DiffView.Avalonia` listed DiffPlex `1.9.0`, which its project never references and reaches
+through `DiffView.Core`. Nothing is published yet, so nothing listed it for good.
+
+**No version moved, which is what the conventions ask to be looked at first.** Off, a central version applies only to
+a project that references the package, so one that overrode what another package brings, a security fix for example,
+would be lost without a word unless its project took a reference of its own. The solution was restored with the
+setting on and then off, each as a global property, and `dotnet list package --include-transitive` read every
+project's resolved versions both times: 275 resolutions over the seven projects, 60 of a package the project
+references and 215 of one it reaches through another, and not one resolved to a different version. Every package pinned here that a project
+reaches through another already arrives at the pinned version from whatever brings it.
+
+**What the packages declare now.** Packed from the Debug build, `DiffView.Core` declares DiffPlex `1.9.0`, as
+before, and `DiffView.Avalonia` declares `Bennewitz.Ninja.DiffView.Core`, its project reference, and the three
+packages it references, Avalonia `12.1.3`, `Avalonia.AvaloniaEdit` `12.0.0` and `AvaloniaEdit.TextMate` `12.0.0`.
+DiffPlex reaches a consumer through the model's package, which is where it belongs.
+
+**Plan 00025's note that the nuspec gate's coverage depends on the setting is superseded, not edited.** It said that
+without the setting a transitively acquired package would not appear in the nuspec, and that is so: the gate,
+`PackagingTests.The_model_package_declares_exactly_the_dependencies_it_should`, now sees what the model's project
+references and nothing its dependencies bring. Every new `PackageReference` and every framework reference still
+changes the set it holds to equality. What it gave up is a package one of the model's dependencies starts to bring,
+which with the setting on showed only when that package had a version here; a consumer restores such a package
+through the dependency's own nuspec, so it was never the model's to declare.
+
+**Nothing tests that the setting stays off.** `repo-conventions check` does not read it, and the nuspec gate reads
+the model's package alone; the comment above the setting in `Directory.Packages.props` names this entry.

@@ -2574,6 +2574,13 @@ wording.
     keeps a version's dependencies for good. Templates' conventions, *Build properties*, say off. **Brian chose on
     2026-12-26, through `/choices`: off now**, a change of its own after item 65.
 
+    ✅ **Turned off 2026-12-26 on `build/conventions-pinning-analyzers`.** The conventions ask first for any central
+    version that overrides what another package brings, which would be lost: restored with the setting on and then
+    off, the seven projects' 275 resolutions read by `dotnet list package --include-transitive` were the same both
+    times. Packed, the UI package declares the model's package and the three it references, and DiffPlex no longer;
+    the model's package declares DiffPlex as before. `DECISIONS.md`, *Transitive pinning comes off*, which supersedes
+    plan 00025's note that the nuspec gate leaned on it. The full gate run comes with item 68.
+
 68. **CodeQuality and XamlQuality `2026.4.1224` — the Inspections session, 2026-12-24.** It counts new rules
     `BNCQ3007`, `BNCQ3008`, `BNCQ1016`, `BNCQ1017` and `BNCQ1019`, on by default, `BNCQ1018`, off by default, a
     change to `BNCQ1007`, XamlQuality's `BNXQ1022`, and changes to the theme audit, and it ran the new CodeQuality

@@ -423,9 +423,9 @@ public sealed class PackagingTests
     /// </para>
     /// <para>
     /// ⛔ Read off the packed nuspec rather than the csproj, because the nuspec is what nuget.org
-    /// acts on — and because <c>CentralPackageTransitivePinningEnabled</c> in
-    /// <c>Directory.Packages.props</c> can put a dependency there that no <c>PackageReference</c>
-    /// in this project mentions. A csproj-based check would be blind to its own build settings.
+    /// acts on, and build settings decide what reaches it: <c>CentralPackageTransitivePinningEnabled</c>,
+    /// on until 2026-12-26, put DiffPlex in the UI package's nuspec though no <c>PackageReference</c>
+    /// there names it. A csproj-based check would be blind to its own build settings.
     /// </para>
     /// </remarks>
     [Fact]
