@@ -1315,13 +1315,14 @@ List<Mutation> mutations =
     // ---- CodeQuality, a rule the build applies rather than a gate the suite runs: each rule on here that can
     // fire in a project of this solution, planted where the test project's build compiles it, must be what
     // refuses it. A rule gone quiet lets its shape build, and the mutation then survives, which is how a pin move
-    // that silenced one would show. A rule that reads only a compilation naming Avalonia.Headless, BNCQ3002 and
-    // BNCQ3004, is planted in the test project, and one a reference to xunit makes inert, BNCQ1014 and BNCQ3003,
-    // in the UI assembly. BNCQ1004 and BNCQ1001 are held above, beside BNAQ1004 and BNAQ1001. Inert here:
-    // BNCQ1005 to BNCQ1007, no compilation here being able to name System.Reactive; BNCQ1011, which reads a key
-    // parameter marked with ResourceKeyAttribute, which nothing here declares; BNCQ1013, which reads an app built
-    // on AppServices' entry point, which neither app is yet; and BNCQ1015, which reads a generated resource class,
-    // which no project declares.
+    // that silenced one would show. A rule that reads only a compilation naming Avalonia.Headless, BNCQ3002,
+    // BNCQ3004 and BNCQ3008, is planted in the test project, and one a reference to xunit makes inert, BNCQ1014,
+    // BNCQ3003 and BNCQ3007, in the UI assembly. BNCQ1004 and BNCQ1001 are held above, beside BNAQ1004 and
+    // BNAQ1001. Inert here: BNCQ1005 to BNCQ1007 and BNCQ1019, no compilation here being able to name
+    // System.Reactive; BNCQ1011, which reads a key parameter marked with ResourceKeyAttribute, which nothing here
+    // declares; BNCQ1013, which reads an app built on AppServices' entry point, which neither app is yet; and
+    // BNCQ1015, which reads a generated resource class, which no project declares. BNCQ1018 is off, as the package
+    // ships it.
     new("a JsonNode appears on the model's public surface", AssemblyClass,
         () => AddPublicMember("    /// <summary>Planted.</summary>\n    public static System.Text.Json.Nodes.JsonNode? Leak() => null;"),
         "BNCQ1002", Expect.Build),
@@ -1414,6 +1415,53 @@ List<Mutation> mutations =
             + "        value;\n"
             + "}\n"),
         "BNCQ3006", Expect.Build),
+
+    new("a range check in the model takes a number parsed from text with nothing refusing NaN", AssemblyClass,
+        () => Write(CoreProbe,
+            "namespace Bennewitz.Ninja.DiffView.Core;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal static class MutationProbe\n{\n"
+            + "    internal static double Probe(string text)\n    {\n"
+            + "        if (double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double seconds))\n        {\n"
+            + "            return System.Math.Clamp(seconds, 1, 30);\n        }\n\n"
+            + "        return 1;\n    }\n}\n"),
+        "BNCQ1016", Expect.Build),
+
+    new("the model moves a stream to its end after making the StreamWriter over it", AssemblyClass,
+        () => Write(CoreProbe,
+            "namespace Bennewitz.Ninja.DiffView.Core;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal static class MutationProbe\n{\n"
+            + "    internal static void Probe(string path, System.Text.Encoding encoding)\n    {\n"
+            + "        using System.IO.FileStream file = System.IO.File.Open(path, System.IO.FileMode.OpenOrCreate);\n"
+            + "        using System.IO.StreamWriter writer = new(file, encoding);\n"
+            + "        writer.BaseStream.Seek(0, System.IO.SeekOrigin.End);\n"
+            + "        writer.Write('x');\n    }\n}\n"),
+        "BNCQ1017", Expect.Build),
+
+    new("a window in the UI assembly saves its bounds as it moves", AssemblyClass,
+        () => Write(UiProbe,
+            "namespace Bennewitz.Ninja.DiffView;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal sealed class MutationProbeWindow : global::Avalonia.Controls.Window\n{\n"
+            + "    private global::Avalonia.PixelRect _normal;\n\n"
+            + "    internal MutationProbeWindow()\n    {\n"
+            + "        PositionChanged += (_, _) => Remember();\n"
+            + "        Resized += (_, _) => Remember();\n    }\n\n"
+            + "    internal global::Avalonia.PixelRect Normal => _normal;\n\n"
+            + "    private void Remember()\n    {\n"
+            + "        if (WindowState == global::Avalonia.Controls.WindowState.Normal)\n        {\n"
+            + "            _normal = new global::Avalonia.PixelRect(Position, global::Avalonia.PixelSize.FromSize(ClientSize, 1));\n"
+            + "        }\n    }\n}\n"),
+        "BNCQ3007", Expect.Build),
+
+    // HeadlessSetupTests' helper yields after its dispatch, in a finally, as AGENTS.md §5 asks of a test that awaits
+    // one: taken away, the helper ends on the session's thread, and the build must refuse the dispatch.
+    new("the headless setup's helper stops yielding after its dispatch", AssemblyClass,
+        () => Sub("tests/DiffView.Avalonia.Tests/HeadlessSetupTests.cs",
+            @"try\n        \{\n(            await HeadlessUnitTestSession[^;]*;\n)        \}\n        finally\n        \{\n            await Task\.Yield\(\);\n        \}\n",
+            "$1"),
+        "BNCQ3008", Expect.Build),
 ];
 
 // The whole declared set: what a shard is cut from, and what a merge checks its shards against.

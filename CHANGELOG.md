@@ -85,6 +85,10 @@ All notable changes to DiffView are recorded here. The format follows
 - **DiffView targets .NET 11 alone.** Both packages are built for `net11.0`, so a host needs .NET 11. Neither
   package depends on `Microsoft.Extensions.Logging.Abstractions` any longer, .NET 11's base framework carrying it, so
   the model's package depends on DiffPlex alone. Nothing the library draws, logs or does changes.
+- **CodeQuality and XamlQuality move to `2026.4.1224`.** CodeQuality's five new rules that are on by default, and
+  the changes to four others, find nothing in the libraries, the tests or the scripts; XamlQuality's rules read what
+  they read, its new `BNXQ1022` runs nowhere here, and `docs/theme-audit.md` stands. Both packages are build- and
+  test-only, as before.
 - **XamlQuality moves to `2026.4.1216`, whose theme audit roots each file at its own source.** Moving one reference
   checkout no longer moves another's row of `docs/theme-audit.md`, which is regenerated: three digests move and no
   count does. Every rule the package carried before reads what it read, and its ten new rules, `BNXQ1012` to
