@@ -2616,6 +2616,14 @@ wording.
     load and at each save and compared before a save, tested portably by a write of the same length whose write time
     is put back — as a change of its own after items 66 to 68.
 
+    ⭐ **Fixed 2026-12-27 on `fix/save-guard-hash`.** The stamp is the write time, the length and a SHA-256 of the
+    bytes, and the guard refuses a save when any of the three moved; bytes that cannot be read leave the write time and
+    the length to decide, as before. `SaveTests.A_write_that_keeps_the_length_and_the_write_time_is_still_seen` writes
+    as many bytes, puts the write time back and asserts both premises: against the old guard it failed, the save
+    answering `Saved` over the other write, and it passes with the hash. The new set
+    `tests/DiffView.Avalonia.Tests/Mutations/save-guard.json` proves all seven of `SaveTests`: 8 mutations as declared,
+    7 of 7 killed. `DECISIONS.md`, *A save's guard compares the file's bytes*.
+
 70. **The consolidation is made ready — Brian, 2026-12-26, through `/choices`.** Plan 00034 is done by one real
     consolidation across his machines, the baseline distributed. The tool he would review in was published from
     `16f06c1` in October, the corpus was gathered on 2026-11-10, and the last review closed with a reboot before

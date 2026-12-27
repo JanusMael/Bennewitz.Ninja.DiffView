@@ -867,6 +867,11 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Fixed
 
+- **A save no longer writes over a change that keeps the file's length and write time** — open item 69. A side
+  remembers a SHA-256 of its file's bytes beside the write time and the length, taken as its source is assigned and
+  after each save, and `Save` answers `ChangedOnDisk` when any of the three moved. A write through a memory map leaves
+  the write time alone on Windows, and a tool can put it back; either way the change was overwritten without a word.
+  Where the bytes cannot be read, the write time and the length decide, as before.
 - **A test that goes missing fails CI and the release** — plan 00040. A headless test whose setup throws was left out
   of a run that passed and exited 0: now and then one, when another thread took the UI thread as the test started, and
   every one of them when the test application could not be set up. Each step that runs the suite counts what ran now and
