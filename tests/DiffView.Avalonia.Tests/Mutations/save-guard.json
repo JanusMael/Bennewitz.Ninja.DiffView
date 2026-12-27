@@ -1,0 +1,83 @@
+{
+  // A side saves back to its file and never over someone else's write, open item 69: SaveTests. One edit takes the
+  // hash out of the guard, so a write that keeps the length and the write time goes unseen; one takes no stamp as the
+  // source is assigned; one leaves the stamp at the load after a save, so the next save sees our own write; one leaves
+  // the side dirty after a save; one lets a clean side save; one lets a side with no file be saved; and one has Revert
+  // put nothing back. The green one swaps two comparisons the guard joins with ||, which have no side effects.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/save-guard.json
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds
+  // MutateBehaviourTests, which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.Composite.SaveTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/Composite/SaveTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "the guard compares no hash of the file's bytes",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "now.Length != was.Length || !SameBytes(was.Hash, now.Hash));",
+      "new": "now.Length != was.Length);",
+      "killer": "A_write_that_keeps_the_length_and_the_write_time_is_still_seen",
+      "says": "Expected: ChangedOnDisk"
+    },
+    {
+      "name": "no stamp is taken as the left's source is assigned",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "_leftStamp = StampOf(LeftSource);",
+      "new": "_leftStamp = null;",
+      "killer": "A_file_changed_on_disk_is_reported_and_nothing_is_written",
+      "says": "Expected: ChangedOnDisk"
+    },
+    {
+      "name": "a save leaves the stamp at the load, so the next save sees our own write",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "            _leftDirty = false;\n            _leftStamp = StampOf(path);\n",
+      "new": "            _leftDirty = false;\n",
+      "killer": "A_save_lets_the_next_one_through_rather_than_seeing_its_own_write_as_a_conflict",
+      "says": "Expected: Saved"
+    },
+    {
+      "name": "a save leaves the side dirty",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "            _leftDirty = false;\n            _leftStamp = StampOf(path);\n",
+      "new": "            _leftStamp = StampOf(path);\n",
+      "killer": "An_edited_pane_is_dirty_saves_and_comes_back_clean",
+      "says": "Assert.False() Failure"
+    },
+    {
+      "name": "a clean side saves",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "        if (!IsDirty(side))\n        {\n            return SaveOutcome.NotDirty;\n        }\n\n",
+      "new": "",
+      "killer": "Saving_a_clean_side_writes_nothing",
+      "says": "Expected: NotDirty"
+    },
+    {
+      "name": "a side with no file can be saved",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "return IsDirty(side) && !string.IsNullOrEmpty(source?.Path);",
+      "new": "return IsDirty(side) && source is not null;",
+      "killer": "A_side_with_no_file_reports_rather_than_throwing",
+      "says": "Assert.False() Failure"
+    },
+    {
+      "name": "Revert puts nothing back",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "if (source is null || !IsEdited(side))",
+      "new": "if (source is null || IsEdited(side))",
+      "killer": "Revert_puts_the_source_text_back_and_rebuilds",
+      "says": "Strings differ"
+    },
+    {
+      "name": "the guard asks the length before the write time",
+      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "old": "now.WriteTimeUtc != was.WriteTimeUtc || now.Length != was.Length ||",
+      "new": "now.Length != was.Length || now.WriteTimeUtc != was.WriteTimeUtc ||",
+      "expect": "green",
+      "because": "|| joins comparisons that have no side effects, so their order changes nothing the guard answers"
+    }
+  ]
+}

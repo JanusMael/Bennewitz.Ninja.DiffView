@@ -7009,3 +7009,27 @@ finds nothing; no gate constructs it, so at its default it runs nowhere, as `BNX
 audit now names a theme dictionary the XAML compiler drops, and composites an opacity outside 0 to 1 as Avalonia
 wraps it: `ReferenceAuditTests`, `TemplatePartReferenceTests` and `ThemeResolutionTests` pass at the new pin, so
 `docs/theme-audit.md`, the compat dictionaries and `docs/template-parts.md` read the same.
+
+## A save's guard compares the file's bytes
+
+Open item 69, Brian's choice of 2026-12-26 through `/choices`. `SideBySideDiffView.Save` refuses to write when the
+file moved since the side read it or last saved it, and it judged that by the file's write time and length alone. The
+Templates session measured on Windows 11, .NET `11.0.1`, that writes through a `MemoryMappedFile` reach other readers
+at once while `File.GetLastWriteTimeUtc` does not move, and QuailTail that on Linux only the first such write moves it.
+A tool that restores write times does the same. A change of the same length was then overwritten without a word.
+
+**The stamp is now the write time, the length and a SHA-256 of the bytes**, taken where it was before: as a side's
+source is assigned and after each save. The guard refuses when any of the three moved. The hash is read with
+`FileShare.ReadWrite | FileShare.Delete`, so a file another process holds open for writing is still read; where the
+bytes cannot be read at either end, the write time and the length decide as they did, so a side that could save before
+can save now. A write that moves the write time and leaves the bytes as they were still refuses the save, as it did:
+the guard says the file moved, and a file touched is one that moved.
+
+**The test makes the write portably**: it writes as many bytes and puts the write time back with
+`File.SetLastWriteTimeUtc`, which is what a write through a memory map looks like on Windows, on every platform. It
+asserts both premises before the save, so a platform that cannot put the time back fails there rather than passing on
+the time alone. Against the old guard it failed, the save answering `Saved` over the other write.
+
+**The stamp still comes from the file rather than from the bytes the source read.** `PaneSource.FromFile` reads the
+file and the stamp is taken from the path as the source is assigned, so a write between the two is not seen. Closing it
+would have the public `PaneSource` carry a hash of what it read, which is a change to the model's surface of its own.

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Automation.Peers;
@@ -355,8 +356,8 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
     private bool _leftDirty;
     private bool _rightDirty;
     private bool _suppressTextChanged;
-    private (DateTime WriteTimeUtc, long Length)? _leftStamp;
-    private (DateTime WriteTimeUtc, long Length)? _rightStamp;
+    private (DateTime WriteTimeUtc, long Length, byte[]? Hash)? _leftStamp;
+    private (DateTime WriteTimeUtc, long Length, byte[]? Hash)? _rightStamp;
     private bool _syncingFindBar;
     private readonly PendingEdit _leftEdit = new();
     private readonly PendingEdit _rightEdit = new();
@@ -2123,18 +2124,39 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
         };
     }
 
-    /// <summary>The file's identity when it came from one: enough to notice someone else's write.</summary>
-    private static (DateTime WriteTimeUtc, long Length)? StampOf(PaneSource? source)
+    /// <summary>
+    /// The file's identity when it came from one: enough to notice someone else's write. The write time and the length
+    /// see most writes, and the hash of the bytes sees one that keeps both: a write through a memory map moves no write
+    /// time on Windows, and a tool can put the time back.
+    /// </summary>
+    private static (DateTime WriteTimeUtc, long Length, byte[]? Hash)? StampOf(PaneSource? source)
     {
         return source?.Path is { Length: > 0 } path ? StampOf(path) : null;
     }
 
-    private static (DateTime WriteTimeUtc, long Length)? StampOf(string path)
+    private static (DateTime WriteTimeUtc, long Length, byte[]? Hash)? StampOf(string path)
     {
         try
         {
             FileInfo info = new(path);
-            return info.Exists ? (info.LastWriteTimeUtc, info.Length) : null;
+            return info.Exists ? (info.LastWriteTimeUtc, info.Length, HashOf(path)) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The SHA-256 of the file's bytes, or null where they cannot be read though its write time and length can, as
+    /// while another process holds it open for writing alone: the stamp then says what it said before it had a hash.
+    /// </summary>
+    private static byte[]? HashOf(string path)
+    {
+        try
+        {
+            using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return SHA256.HashData(stream);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -2144,13 +2166,18 @@ public class SideBySideDiffView : TemplatedControl, IDiffSurface
 
     /// <summary>
     /// Whether the file moved under us. A side whose stamp was never taken — the file did not
-    /// exist when it was read — is not treated as changed, or a first save could never happen.
+    /// exist when it was read — is not treated as changed, or a first save could never happen;
+    /// and where the bytes could not be read at one end, the write time and the length decide.
     /// </summary>
     private bool HasChangedOnDisk(DiffSide side, string path)
     {
-        (DateTime WriteTimeUtc, long Length)? loaded = side == DiffSide.Left ? _leftStamp : _rightStamp;
-        return loaded is { } was && StampOf(path) is { } now && (now.WriteTimeUtc != was.WriteTimeUtc || now.Length != was.Length);
+        (DateTime WriteTimeUtc, long Length, byte[]? Hash)? loaded = side == DiffSide.Left ? _leftStamp : _rightStamp;
+        return loaded is { } was && StampOf(path) is { } now
+            && (now.WriteTimeUtc != was.WriteTimeUtc || now.Length != was.Length || !SameBytes(was.Hash, now.Hash));
     }
+
+    private static bool SameBytes(byte[]? was, byte[]? now) =>
+        was is null || now is null || was.AsSpan().SequenceEqual(now);
 
     private void ReportSave(string message)
     {

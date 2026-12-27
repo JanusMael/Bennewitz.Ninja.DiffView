@@ -91,6 +91,33 @@ public sealed class SaveTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_write_that_keeps_the_length_and_the_write_time_is_still_seen()
+    {
+        string path = WriteFile("left.txt", Encoding.UTF8, "one\ntwo\n");
+
+        using CompositeHost host = new();
+        host.Show();
+        await host.LoadAsync(PaneSource.FromFile(path), "one\nTWO\n");
+        DateTime loaded = File.GetLastWriteTimeUtc(path);
+        long length = new FileInfo(path).Length;
+        host.View.LeftReadOnly = false;
+        CompositeHost.Layout();
+        Edit(host, "mine\n");
+
+        // Someone else writes as many bytes and the write time is put back, as a write through a memory map leaves
+        // it on Windows; made this way, it is the same write on every platform. Each premise is asserted, so a
+        // platform that cannot put the time back fails here rather than passing on the time alone.
+        WriteFile("left.txt", Encoding.UTF8, "ONE\nTWO\n");
+        File.SetLastWriteTimeUtc(path, loaded);
+        byte[] theirs = File.ReadAllBytes(path);
+        Assert.Equal(loaded, File.GetLastWriteTimeUtc(path));
+        Assert.Equal(length, theirs.Length);
+
+        Assert.Equal(SaveOutcome.ChangedOnDisk, host.View.Save(DiffSide.Left));
+        Assert.Equal(theirs, File.ReadAllBytes(path));
+    }
+
+    [AvaloniaFact]
     public async Task A_side_with_no_file_reports_rather_than_throwing()
     {
         (string left, string right) = CompositeHost.SmallFixture();
