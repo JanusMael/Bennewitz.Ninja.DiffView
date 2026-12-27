@@ -1,7 +1,13 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+    <!-- Off, as the family's conventions have it for a repository that publishes packages: on, `dotnet pack` lists
+         every pinned package a project reaches only through another as a dependency of its own, as it listed
+         DiffPlex for DiffView.Avalonia, and a published version's dependencies cannot be corrected. Off, a version
+         here applies only to a project that references the package, so a version meant to override what another
+         package brings needs a PackageReference in the project it is for. DECISIONS.md, *Transitive pinning comes
+         off*. -->
+    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 
   <ItemGroup Label="Avalonia">

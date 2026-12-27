@@ -79,6 +79,9 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Changed
 
+- **The UI package no longer lists DiffPlex as a dependency of its own.** It reaches DiffPlex through the model's
+  package, which declares it, so a host restores the same packages as before. Transitive pinning, which wrote it
+  there, is off.
 - **DiffView targets .NET 11 alone.** Both packages are built for `net11.0`, so a host needs .NET 11. Neither
   package depends on `Microsoft.Extensions.Logging.Abstractions` any longer, .NET 11's base framework carrying it, so
   the model's package depends on DiffPlex alone. Nothing the library draws, logs or does changes.
