@@ -6970,3 +6970,42 @@ through the dependency's own nuspec, so it was never the model's to declare.
 
 **Nothing tests that the setting stays off.** `repo-conventions check` does not read it, and the nuspec gate reads
 the model's package alone; the comment above the setting in `Directory.Packages.props` names this entry.
+
+## CodeQuality and XamlQuality move to 2026.4.1224
+
+Open item 68, Brian's choice of 2026-12-26 through `/choices`: both packages move to the release the Inspections
+session announced on 2026-12-24, after transitive pinning came off, every rule at its package default and `BNCQ1018`
+left off. The two were taken from `2026.4.1212` and `2026.4.1216`, across the `2026.4.1221` release of each.
+
+**CodeQuality adds six rules and changes four, and none reports anything here.** New and on: `BNCQ1016`, a number
+parsed from text range-checked with nothing refusing NaN; `BNCQ1017`, a stream moved to its end after the
+`StreamWriter` over it is made; `BNCQ1019`, an Rx `RetryWhen` that limits its retries with `Take`; `BNCQ3007`, a
+window's bounds saved as it moves with nothing checking them against the screen; and `BNCQ3008`, a test or a fixture
+that ends on the headless session's thread. New and off: `BNCQ1018`, a nullable field filled by `??=` and read again
+with no lock, which the package ships off because the same form is correct on one thread. Changed: `BNCQ1007`, a
+producer built by `Observable.Create` that catches what `OnNext` throws, now passes a try around the `OnNext` alone
+whose catch hands what it caught to a delegate it was given; `BNCQ1008` takes the body a call belongs to from a helper
+the new rules share; `BNCQ3002`'s message no longer offers returning the dispatch's task; and `BNCQ3004` shares its
+reading of a headless test with `BNCQ3008`. At the new pin the solution and each of the eleven scripts build with no
+diagnostic. The Inspections session had run the new
+rules over `main`, `BNCQ3008` excepted, and found nothing; `BNCQ3008` finds nothing either, because every test here that
+awaits a dispatch yields after it, as `AGENTS.md` §5 has asked since before the rule.
+
+**A build kill for each new rule that can fire here.** `scripts/mutate-gates.cs` plants, where the rule reads:
+`BNCQ1016` and `BNCQ1017` in the model, their shapes from the package's own documentation; `BNCQ3007` in the UI
+assembly, a window that records its position and size from its `PositionChanged` and `Resized` handlers behind a test
+of `WindowState`, the rule being inert in a project that references a test framework; and `BNCQ3008` by taking away
+the yield `HeadlessSetupTests`' helper makes after its dispatch, which ties the rule to this repository's own helper
+rather than to a planted one. Each was run alone and killed by the build with its own rule's id. `BNCQ1019` reads a
+compilation that can name `System.Reactive`, as `BNCQ1005` to `BNCQ1007` do, and no project here can, so it has no
+kill; the comment above the kills says so, and that `BNCQ1018` is off.
+
+**XamlQuality's rules read what they read, and its one new rule runs nowhere here.** The probe of open item 63 read
+every rule the package exports, each constructed by default, over `src`, the library's markup, the demo's and
+AgentBaseline's, and over `src` and the library's markup again with the model, the UI assembly and AvaloniaEdit's
+handed in, at `2026.4.1216` and at `2026.4.1224` over one commit. All 126 readings both pins take are word for word the
+same. The new rule, `BNXQ1022`, *no dictionary's entry is a `DynamicResource`*, inspects the library's 1,059 entries and
+finds nothing; no gate constructs it, so at its default it runs nowhere, as `BNXQ1013` to `BNXQ1020` do. Its theme
+audit now names a theme dictionary the XAML compiler drops, and composites an opacity outside 0 to 1 as Avalonia
+wraps it: `ReferenceAuditTests`, `TemplatePartReferenceTests` and `ThemeResolutionTests` pass at the new pin, so
+`docs/theme-audit.md`, the compat dictionaries and `docs/template-parts.md` read the same.

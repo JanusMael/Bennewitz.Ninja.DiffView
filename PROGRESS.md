@@ -2589,6 +2589,15 @@ wording.
     both pins, a build kill for each new rule that can fire here, the theme audit's outputs regenerated where they
     move, and a full gate run.
 
+    ⭐ **Moved 2026-12-26 on `build/conventions-pinning-analyzers`.** At the new pins the solution and each of the
+    eleven scripts build with no diagnostic. `scripts/mutate-gates.cs` gains four build kills, `BNCQ1016` and
+    `BNCQ1017` planted in the model, `BNCQ3007` in the UI assembly and `BNCQ3008` by taking away the yield
+    `HeadlessSetupTests`' helper makes after its dispatch, each run alone and killed by the build with its own rule's
+    id; `BNCQ1019` has nothing here that can name `System.Reactive`. Item 63's probe read every XamlQuality rule at
+    both pins over one commit: all 126 readings both take are the same, and the new `BNXQ1022` inspects the library's
+    1,059 dictionary entries, finds nothing, and runs nowhere here. The theme audit's references read the same at the
+    new pin. `DECISIONS.md`, *CodeQuality and XamlQuality move to 2026.4.1224*.
+
 69. **The save guard misses a write that leaves the write time alone — the Templates session, 2026-12-25.**
     `SideBySideDiffView.HasChangedOnDisk` compares a file's write time and length with what they were at load or at
     the last save. Templates measured on Windows 11, .NET `11.0.1`, that four single-byte writes through a
