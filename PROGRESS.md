@@ -4,7 +4,8 @@
 
 **`main` carries everything through PR #76** — PR #76, item 65, the move to .NET 11, merged on 2026-12-25 with all
 twelve of its checks passed on both its runs, each job counting what its twin counted. **Items 66, 67 and 68 are on
-`build/conventions-pinning-analyzers`**, in that order, placed by Brian on 2026-12-26 with items 69 and 70 after them.
+`build/conventions-pinning-analyzers`**, in that order, placed by Brian on 2026-12-26 with items 69 and 70 after them,
+and proven together here: the full gate run, every behaviour set the pin move owes, and both suites.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
 merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1242** here, `Passed!`
 in `en-US` and again in `de-DE`, by local runs over item 65's branch on SDK `11.0.101` on 2026-12-24, as over item
@@ -2579,7 +2580,7 @@ wording.
     off, the seven projects' 275 resolutions read by `dotnet list package --include-transitive` were the same both
     times. Packed, the UI package declares the model's package and the three it references, and DiffPlex no longer;
     the model's package declares DiffPlex as before. `DECISIONS.md`, *Transitive pinning comes off*, which supersedes
-    plan 00025's note that the nuspec gate leaned on it. The full gate run comes with item 68.
+    plan 00025's note that the nuspec gate leaned on it. Proven with item 68, below.
 
 68. **CodeQuality and XamlQuality `2026.4.1224` — the Inspections session, 2026-12-24.** It counts new rules
     `BNCQ3007`, `BNCQ3008`, `BNCQ1016`, `BNCQ1017` and `BNCQ1019`, on by default, `BNCQ1018`, off by default, a
@@ -2597,6 +2598,13 @@ wording.
     both pins over one commit: all 126 readings both take are the same, and the new `BNXQ1022` inspects the library's
     1,059 dictionary entries, finds nothing, and runs nowhere here. The theme audit's references read the same at the
     new pin. `DECISIONS.md`, *CodeQuality and XamlQuality move to 2026.4.1224*.
+
+    ⭐ **Items 66, 67 and 68 proven together on the Windows box, SDK 11.0.101, over `ef90d95`.** A full
+    `mutate-gates --parallel 4`: 158 mutations as declared, 136 killed by a test, 20 by the build and 2 green by
+    design, and 102 of 102 guards tripped first, in 12.4 min. `mutate-behaviour --owed main --parallel 4`, which the
+    pin move owes every set: 40 sets, 914 mutations as declared, 460 of 464 declared tests killed and 4 inert at their
+    pins, in 94.0 min. Both whole suites, en-US and de-DE: 1,242 of 1,242 each, judged healthy by
+    `catch-crash --expect auto`.
 
 69. **The save guard misses a write that leaves the write time alone — the Templates session, 2026-12-25.**
     `SideBySideDiffView.HasChangedOnDisk` compares a file's write time and length with what they were at load or at
