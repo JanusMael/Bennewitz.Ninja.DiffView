@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 
 namespace Bennewitz.Ninja.DiffView.Tests;
@@ -21,6 +22,8 @@ public sealed class DocumentationCitationTests
         // stricter gate than this one — HostingGuideTests resolves them against the shipped
         // surface — but a test name it cites is this file's business, like every other document's.
         "docs/hosting-diffview.md",
+        // The lessons plan 00041 moved out of the root: how a thing was found or measured, which no rule here rests on.
+        "docs/lessons.md",
     ];
 
     /// <summary>
@@ -134,8 +137,9 @@ public sealed class DocumentationCitationTests
     /// looked like it checked meaning would be worse than this one, because it would be trusted.
     /// <para>
     /// <b>Scope.</b> A reference is checked when the nearest markdown filename before it on its own
-    /// line is <c>AGENTS.md</c>, and — inside <c>AGENTS.md</c> — when no filename precedes it at all,
-    /// which is a self-reference. Everything else is skipped, because <c>§N</c> is not a repo-wide
+    /// line is <c>AGENTS.md</c>, and — inside any <c>AGENTS.md</c>, the root's or a folder's — when no
+    /// filename precedes it at all, which is a reference to the root's sections, since no folder file
+    /// numbers sections of its own. Everything else is skipped, because <c>§N</c> is not a repo-wide
     /// synonym for an <c>AGENTS.md</c> section: plan 00026's bare <c>§4</c> and <c>§5</c> mean
     /// sections of XamlQuality's <c>docs/ai-drivable-ui.md</c>, and plan 00001 cites ClaudeForge's
     /// <c>docs/UI-STYLE-GUIDE.md</c> §2. Resolving those here would read as coverage and would later
@@ -179,7 +183,8 @@ public sealed class DocumentationCitationTests
 
         foreach (string document in SectionCitingDocuments())
         {
-            bool isSectioned = document == Sectioned;
+            // A bare §N in any AGENTS.md is the root's: no folder file numbers sections of its own.
+            bool isSectioned = Path.GetFileName(document) == Sectioned;
             int number = 0;
 
             foreach (string line in File.ReadLines(RepoPaths.Source(document)))
@@ -258,8 +263,8 @@ public sealed class DocumentationCitationTests
     }
 
     /// <summary>
-    /// Every document that points at a numbered section: the top-level record, each top-level
-    /// directory's <c>AGENTS.md</c>, the authored documents under <c>docs/</c>, and every plan. Each is
+    /// Every document that points at a numbered section: the top-level record, every
+    /// <c>AGENTS.md</c> below the root, the authored documents under <c>docs/</c>, and every plan. Each is
     /// read once, however many of those it is. <c>docs/locale-review/</c> is left out because it is
     /// generated from the string table and cites nothing — a reference appearing there would be the
     /// generator's to fix, not a citation's.
@@ -297,9 +302,11 @@ public sealed class DocumentationCitationTests
     }
 
     /// <summary>
-    /// Every document whose test citations must resolve: the top-level record, the hosting guide, and
-    /// the <c>AGENTS.md</c> the family's repository conventions put in each top-level directory, which
-    /// are written fact-shaped so that a claim gone stale shows as a name nothing defines.
+    /// Every document whose test citations must resolve: the top-level record, the hosting guide, the lessons, and
+    /// every <c>AGENTS.md</c> below the root, which are written fact-shaped so that a claim gone stale shows as a
+    /// name nothing defines. Plan 00041 moved the root's rules into the folder files beside their code, at any
+    /// depth, so the folder files are those git lists, tracked or not yet added: never <c>reference/src</c>'s
+    /// checkouts, which are ignored, nor the worktrees under <c>.claude</c>, whose files git does not list.
     /// </summary>
     private static IEnumerable<string> EvidenceCitingDocuments()
     {
@@ -308,14 +315,41 @@ public sealed class DocumentationCitationTests
             yield return document;
         }
 
-        foreach (string directory in Directory.EnumerateDirectories(RepoPaths.Root).Order(StringComparer.Ordinal))
+        foreach (string document in FolderFiles())
         {
-            string document = $"{Path.GetFileName(directory)}/AGENTS.md";
-            if (File.Exists(RepoPaths.Source(document)))
-            {
-                yield return document;
-            }
+            yield return document;
         }
+    }
+
+    /// <summary>Every <c>AGENTS.md</c> below the root that git lists, tracked or not yet added, in order.</summary>
+    private static IEnumerable<string> FolderFiles()
+    {
+        ProcessStartInfo start = new()
+        {
+            FileName = "git",
+            WorkingDirectory = RepoPaths.Root,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+
+        foreach (string argument in (string[])["ls-files", "--cached", "--others", "--exclude-standard", "-z"])
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        using Process git = Process.Start(start) ?? throw new InvalidOperationException("Could not start git.");
+
+        // Both pipes drained concurrently: stdout to EOF first deadlocks once git fills the stderr pipe buffer.
+        Task<string> error = git.StandardError.ReadToEndAsync();
+        string listing = git.StandardOutput.ReadToEnd();
+        git.WaitForExit();
+        Assert.True(git.ExitCode == 0, "git could not list the folder files: " + error.GetAwaiter().GetResult());
+
+        return listing
+            .Split('\0', StringSplitOptions.RemoveEmptyEntries)
+            .Where(path => path.EndsWith("/" + Sectioned, StringComparison.Ordinal))
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal);
     }
 
     private static string AllTestSource()
