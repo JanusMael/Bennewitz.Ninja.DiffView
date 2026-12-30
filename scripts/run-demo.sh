@@ -27,8 +27,8 @@ fi
 
 # A pair big enough that the overview map has something to show: one file against a smaller
 # relative of it, so the map carries deletions, insertions and modifications at once.
-left="$repo/src/DiffView.Avalonia/SideBySideDiffView.cs"
-right="$repo/src/DiffView.Avalonia/InlineDiffView.cs"
+left="$repo/src/DiffView.Avalonia/Composite/SideBySideDiffView.cs"
+right="$repo/src/DiffView.Avalonia/Inline/InlineDiffView.cs"
 
 extra=""
 if [ "$#" -ge 2 ] && [ "${1#-}" = "$1" ] && [ "${2#-}" = "$2" ]; then

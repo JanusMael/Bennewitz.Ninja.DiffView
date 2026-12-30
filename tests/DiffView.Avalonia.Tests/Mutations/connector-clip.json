@@ -15,7 +15,7 @@
   "mutations": [
     {
       "name": "the connector keeps the framework's default and draws past its edges",
-      "file": "src/DiffView.Avalonia/ChangeConnectorGutter.cs",
+      "file": "src/DiffView.Avalonia/Composite/ChangeConnectorGutter.cs",
       "old": "        ClipToBoundsProperty.OverrideDefaultValue<ChangeConnectorGutter>(true);\n",
       "new": "",
       "killer": "Scrolling_into_a_tall_change_draws_nothing_above_the_panes",
@@ -23,7 +23,7 @@
     },
     {
       "name": "the connector is told not to clip and takes the header's clicks",
-      "file": "src/DiffView.Avalonia/ChangeConnectorGutter.cs",
+      "file": "src/DiffView.Avalonia/Composite/ChangeConnectorGutter.cs",
       "old": "ClipToBoundsProperty.OverrideDefaultValue<ChangeConnectorGutter>(true);",
       "new": "ClipToBoundsProperty.OverrideDefaultValue<ChangeConnectorGutter>(false);",
       "killer": "A_click_on_the_header_is_not_the_connectors_while_a_tall_change_is_half_scrolled_past",
@@ -31,7 +31,7 @@
     },
     {
       "name": "a row's top multiplies the height by the row",
-      "file": "src/DiffView.Avalonia/ChangeConnectorGutter.cs",
+      "file": "src/DiffView.Avalonia/Composite/ChangeConnectorGutter.cs",
       "old": "VisibleRowOf(row) * RowHeight",
       "new": "RowHeight * VisibleRowOf(row)",
       "expect": "green",

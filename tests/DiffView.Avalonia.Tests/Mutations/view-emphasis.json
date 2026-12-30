@@ -18,7 +18,7 @@
   "mutations": [
     {
       "name": "the template path hands each pane the other side's range",
-      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "file": "src/DiffView.Avalonia/Composite/DiffBuildController.cs",
       "old": "pane.Emphasis = side == DiffSide.Left ? LeftEmphasis : RightEmphasis;",
       "new": "pane.Emphasis = side == DiffSide.Left ? RightEmphasis : LeftEmphasis;",
       "killer": "The_editors_ranges_set_before_the_template_applies_reach_their_own_panes",
@@ -26,7 +26,7 @@
     },
     {
       "name": "the template path leaves both panes without the range a host set before it",
-      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "file": "src/DiffView.Avalonia/Composite/DiffBuildController.cs",
       "old": "        pane.Emphasis = side == DiffSide.Left ? LeftEmphasis : RightEmphasis;\n",
       "new": "",
       "killer": "The_viewers_ranges_set_before_the_template_applies_reach_their_own_panes",
@@ -34,7 +34,7 @@
     },
     {
       "name": "a change to the left range hands the left pane the right's",
-      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "file": "src/DiffView.Avalonia/Composite/DiffBuildController.cs",
       "old": "                _leftPane.Emphasis = LeftEmphasis;",
       "new": "                _leftPane.Emphasis = RightEmphasis;",
       "killer": "The_editors_ranges_set_after_load_reach_their_own_panes_and_are_shaded",
@@ -42,7 +42,7 @@
     },
     {
       "name": "a change to the right range is matched as the left's, whose branch answered first, and reaches no pane",
-      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "file": "src/DiffView.Avalonia/Composite/DiffBuildController.cs",
       "old": "        else if (change.Property == SideBySideDiffView.RightEmphasisProperty)",
       "new": "        else if (change.Property == SideBySideDiffView.LeftEmphasisProperty)",
       "killer": "The_viewers_ranges_set_after_load_reach_their_own_panes_and_are_shaded",
@@ -50,7 +50,7 @@
     },
     {
       "name": "a new document forgets the range its pane was given",
-      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffPanePresenter.cs",
       "old": "        _foldGenerator.SetFolds([]);\n        RequestPrime();\n",
       "new": "        _foldGenerator.SetFolds([]);\n        Emphasis = null;\n        RequestPrime();\n",
       "killer": "The_range_is_the_hosts_so_an_edit_and_a_new_source_leave_it_where_it_was",
@@ -58,7 +58,7 @@
     },
     {
       "name": "the two ranges' accessors swap places in the controller",
-      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "file": "src/DiffView.Avalonia/Composite/DiffBuildController.cs",
       "old": "    internal LineRange? LeftEmphasis => Control.GetValue(SideBySideDiffView.LeftEmphasisProperty);\n\n    internal LineRange? RightEmphasis => Control.GetValue(SideBySideDiffView.RightEmphasisProperty);\n",
       "new": "    internal LineRange? RightEmphasis => Control.GetValue(SideBySideDiffView.RightEmphasisProperty);\n\n    internal LineRange? LeftEmphasis => Control.GetValue(SideBySideDiffView.LeftEmphasisProperty);\n",
       "expect": "green",

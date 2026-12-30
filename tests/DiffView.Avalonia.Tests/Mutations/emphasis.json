@@ -75,7 +75,7 @@
     },
     {
       "name": "the shade is drawn under the row tints",
-      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffPanePresenter.cs",
       "old": "        TextArea.TextView.BackgroundRenderers.Add(_backgroundRenderer);\n        // The emphasis shares KnownLayer.Background with the row fills and is drawn after them, so\n        // a marked changed row still shows its kind through the shade.\n        TextArea.TextView.BackgroundRenderers.Add(_emphasisRenderer);\n",
       "new": "        TextArea.TextView.BackgroundRenderers.Add(_emphasisRenderer);\n        TextArea.TextView.BackgroundRenderers.Add(_backgroundRenderer);\n",
       "killer": "The_shade_covers_exactly_the_marked_lines_rows_and_no_padding_row",
@@ -83,7 +83,7 @@
     },
     {
       "name": "a new model leaves a faulted emphasis renderer off",
-      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffPanePresenter.cs",
       "old": "        _emphasisRenderer.Reset();\n",
       "new": "",
       "killer": "A_throwing_renderer_reports_once_disables_itself_and_a_new_model_turns_it_back_on",

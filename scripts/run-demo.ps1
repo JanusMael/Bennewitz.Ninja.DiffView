@@ -33,8 +33,8 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 
 # A pair big enough that the overview map has something to show.
-if (-not $Left) { $Left = Join-Path $repo 'src/DiffView.Avalonia/SideBySideDiffView.cs' }
-if (-not $Right) { $Right = Join-Path $repo 'src/DiffView.Avalonia/InlineDiffView.cs' }
+if (-not $Left) { $Left = Join-Path $repo 'src/DiffView.Avalonia/Composite/SideBySideDiffView.cs' }
+if (-not $Right) { $Right = Join-Path $repo 'src/DiffView.Avalonia/Inline/InlineDiffView.cs' }
 
 Write-Host "left  $Left"
 Write-Host "right $Right"

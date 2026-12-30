@@ -33,7 +33,7 @@
     },
     {
       "name": "a build that landed clears the one a host began in answer to it",
-      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "file": "src/DiffView.Avalonia/Composite/DiffBuildController.cs",
       "old": "build => CurrentBuild = build);",
       "new": "build => CurrentBuild = null);",
       "killer": "A_build_a_host_starts_as_another_lands_is_the_one_in_flight",
@@ -98,7 +98,7 @@
     },
     {
       "name": "a failure is raised though a host has answered it with another source",
-      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "file": "src/DiffView.Avalonia/Composite/DiffBuildController.cs",
       "old": "if (dropped || !last)",
       "new": "if (dropped || (!last && failure is null))",
       "killer": "A_source_a_host_assigns_as_a_build_fails_is_built_and_the_failure_is_not_raised",
@@ -106,7 +106,7 @@
     },
     {
       "name": "a result is raised though a host has cleared a side in answer to it",
-      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "file": "src/DiffView.Avalonia/Composite/DiffBuildController.cs",
       "old": "if (dropped || !last)",
       "new": "if (dropped)",
       "killer": "A_source_a_host_clears_as_a_build_lands_leaves_the_view_empty",
@@ -114,7 +114,7 @@
     },
     {
       "name": "a side keeps the edit made to the document on its way out",
-      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "file": "src/DiffView.Avalonia/Composite/SideBySideDiffView.cs",
       "old": "            _rightEdited = false;\n            _rightDirty = false;\n            _rightStamp = StampOf(RightSource);",
       "new": "            _rightStamp = StampOf(RightSource);",
       "killer": "A_save_a_host_makes_as_soon_as_it_has_assigned_a_source_does_not_write_the_old_text_to_the_new_file",
@@ -122,7 +122,7 @@
     },
     {
       "name": "a side still listens to the document on its way out",
-      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "file": "src/DiffView.Avalonia/Composite/SideBySideDiffView.cs",
       "old": "            _controller.RightDocument.TextChanged -= OnRightTextChanged;\n",
       "new": "",
       "killer": "A_save_a_host_makes_as_soon_as_it_has_assigned_a_source_does_not_write_the_old_text_to_the_new_file",
@@ -130,7 +130,7 @@
     },
     {
       "name": "a side does not listen to the document that took its place",
-      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "file": "src/DiffView.Avalonia/Composite/SideBySideDiffView.cs",
       "old": "            newValue.TextChanged += OnRightTextChanged;\n",
       "new": "",
       "killer": "A_save_a_host_makes_as_soon_as_it_has_assigned_a_source_does_not_write_the_old_text_to_the_new_file",
@@ -138,7 +138,7 @@
     },
     {
       "name": "the side-by-side view's search is called in flight however it returned",
-      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "file": "src/DiffView.Avalonia/Composite/SideBySideDiffView.cs",
       "old": "        if (!find.IsCompleted)\n        {\n            CurrentFind = find;\n        }",
       "new": "        CurrentFind = find;",
       "killer": "A_search_run_on_the_UI_thread_leaves_none_in_flight_in_the_side_by_side_view",
@@ -146,7 +146,7 @@
     },
     {
       "name": "the unified view's search is called in flight however it returned",
-      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "file": "src/DiffView.Avalonia/Inline/InlineDiffView.cs",
       "old": "        if (!find.IsCompleted)\n        {\n            CurrentFind = find;\n        }",
       "new": "        CurrentFind = find;",
       "killer": "A_search_run_on_the_UI_thread_leaves_none_in_flight_in_the_unified_view",
@@ -154,7 +154,7 @@
     },
     {
       "name": "the side-by-side view applies a build it cancelled, when the build ended all the same",
-      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "file": "src/DiffView.Avalonia/Composite/DiffBuildController.cs",
       "old": "bool dropped = cancelled || token.IsCancellationRequested;",
       "new": "bool dropped = cancelled;",
       "killer": "A_source_cleared_as_its_build_ends_leaves_the_side_by_side_view_empty",
@@ -162,7 +162,7 @@
     },
     {
       "name": "the unified view applies a build it cancelled, when the build ended all the same",
-      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "file": "src/DiffView.Avalonia/Inline/InlineDiffView.cs",
       "old": "bool dropped = cancelled || token.IsCancellationRequested;",
       "new": "bool dropped = cancelled;",
       "killer": "A_source_cleared_as_its_build_ends_leaves_the_unified_view_empty",
@@ -170,7 +170,7 @@
     },
     {
       "name": "the side-by-side view shows the matches of a search it cancelled",
-      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "file": "src/DiffView.Avalonia/Composite/SideBySideDiffView.cs",
       "old": "if (cancelled || token.IsCancellationRequested)",
       "new": "if (cancelled)",
       "killer": "A_find_bar_closed_as_its_search_ends_leaves_no_match_in_the_side_by_side_view",
@@ -178,7 +178,7 @@
     },
     {
       "name": "the unified view shows the matches of a search it cancelled",
-      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "file": "src/DiffView.Avalonia/Inline/InlineDiffView.cs",
       "old": "        if (cancelled || token.IsCancellationRequested)\n        {\n            DiffViewLog.FindCancelled(",
       "new": "        if (cancelled)\n        {\n            DiffViewLog.FindCancelled(",
       "killer": "A_find_bar_closed_as_its_search_ends_leaves_no_match_in_the_unified_view",
@@ -186,7 +186,7 @@
     },
     {
       "name": "the two ways to know of a cancel are asked in the other order",
-      "file": "src/DiffView.Avalonia/DiffBuildController.cs",
+      "file": "src/DiffView.Avalonia/Composite/DiffBuildController.cs",
       "old": "bool dropped = cancelled || token.IsCancellationRequested;",
       "new": "bool dropped = token.IsCancellationRequested || cancelled;",
       "expect": "green",

@@ -15,7 +15,7 @@
   "mutations": [
     {
       "name": "a pane that faults hides its text",
-      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffPanePresenter.cs",
       "old": "Dispatcher.UIThread.Post(() => RenderFault?.Invoke(this, fault));",
       "new": "Dispatcher.UIThread.Post(() => { TextArea.TextView.Opacity = 0; RenderFault?.Invoke(this, fault); });",
       "killer": "A_throwing_decorator_degrades_the_control_and_the_text_still_renders",
@@ -24,7 +24,7 @@
     },
     {
       "name": "a point's place in the document adds the scroll first",
-      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffPanePresenter.cs",
       "old": "double y = inView.Y + view.VerticalOffset;",
       "new": "double y = view.VerticalOffset + inView.Y;",
       "expect": "green",
