@@ -1079,6 +1079,22 @@ List<Mutation> mutations =
                   @"this.TryFindResource(""DiffView.MutationDarkOnlyBrush"", out object? theme)"),
         "Every_lookup_by_name_of_a_resource_that_varies_by_theme_passes_the_theme_variant"),
 
+    // ---- BNXQ1022, plan 00042: no dictionary entry is a DynamicResource. It names nothing in Skipped, so its floor
+    // comes first and then its findings, as BNXQ1012's do.
+    new("BNXQ1022's scan is pointed at markup-free ground", SilentClass,
+        () => Sub(SilentGate,
+            @"new DynamicResourceEntryRule\(\)\.Analyze\(XamlScanContext\.Load\(RepoPaths\.Source\(""src""\)\)\)",
+            @"new DynamicResourceEntryRule().Analyze(XamlScanContext.Load(RepoPaths.Source(""src/DiffView.Core"")))"),
+        "No_dictionary_entry_is_a_dynamic_resource"),
+
+    // Planted by hand in the palette rather than in a compat dictionary, which is generated: what the gate is there
+    // for next is an entry somebody writes.
+    new("the Dark palette takes an entry that is a DynamicResource", SilentClass,
+        () => Sub(TokensTheme,
+            @"(<ResourceDictionary x:Key=""Dark"">)",
+            "$1\n      <DynamicResource x:Key=\"DiffView.MutationAliasBrush\" ResourceKey=\"DiffView.PaneBackgroundBrush\" />"),
+        "No_dictionary_entry_is_a_dynamic_resource"),
+
     // ---- The parse-error claim. The a11y gate deliberately has NO assertion that markup parsed,
     // because every rule iterates ParsedFiles and silently drops a file that did not — so such an
     // assertion could never fire. What makes that safe is the XAML compiler, and these two are the
