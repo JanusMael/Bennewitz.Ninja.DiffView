@@ -123,7 +123,8 @@ const string GridClass = "Bennewitz.Ninja.DiffView.Tests.GridSlotTests";
 const string TooltipClass = "Bennewitz.Ninja.DiffView.Tests.TooltipCoverageTests";
 const string SilentClass = "Bennewitz.Ninja.DiffView.Tests.SilentFailureTests";
 const string ConfinedClass = "Bennewitz.Ninja.DiffView.Tests.ConfinementTests";
-const string ConfinedTest = "Colours_brushes_lookups_and_windows_are_made_only_where_they_are_confined";
+// ⚠ Begins with No_, as ReadRun reads a gate test's name by its first word.
+const string ConfinedTest = "No_colour_brush_lookup_or_window_is_made_outside_where_it_is_confined";
 
 bool list = false;
 bool force = false;

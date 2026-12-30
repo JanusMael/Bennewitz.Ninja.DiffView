@@ -126,7 +126,7 @@ public sealed class ConfinementTests
     ];
 
     [Fact]
-    public void Colours_brushes_lookups_and_windows_are_made_only_where_they_are_confined()
+    public void No_colour_brush_lookup_or_window_is_made_outside_where_it_is_confined()
     {
         AssemblyScanContext scan = AssemblyScanContext.Of(typeof(SideBySideDiffView).Assembly, typeof(Demo.MainWindow).Assembly);
         Assert.Equal([LibraryAssembly, DemoAssembly], scan.Assemblies.Select(a => a.GetName().Name));
