@@ -1,0 +1,155 @@
+{
+  // What the workflows take from the family's conventions, plan 00042: CI's pack job, the release's one stamp, and the
+  // rerun of a dropped macOS job.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/family-conventions.json
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds MutateBehaviourTests,
+  // which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.FamilyConventionTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/FamilyConventionTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "CI loses its pack job",
+      "file": ".github/workflows/ci.yml",
+      "old": "  pack:\n    runs-on: ubuntu-latest\n",
+      "new": "  packing:\n    runs-on: ubuntu-latest\n",
+      "killer": "The_ci_workflow_packs_the_solution_and_checks_what_it_packed",
+      "says": "ci.yml has no job 'pack'"
+    },
+    {
+      "name": "the pack job names no output",
+      "file": ".github/workflows/ci.yml",
+      "old": " --output ./packages/ci",
+      "new": "",
+      "killer": "The_ci_workflow_packs_the_solution_and_checks_what_it_packed",
+      "says": "does not pack the solution into a directory it names"
+    },
+    {
+      "name": "the pack job checks nothing it packed",
+      "file": ".github/workflows/ci.yml",
+      "old": "\n      - name: Assert packed matches declared\n        run: dotnet run scripts/assert-packages.cs -- ./packages/ci\n",
+      "new": "\n",
+      "killer": "The_ci_workflow_packs_the_solution_and_checks_what_it_packed",
+      "says": "packs and then runs no 'dotnet run scripts/assert-packages.cs"
+    },
+    {
+      "name": "the pack job checks another directory",
+      "file": ".github/workflows/ci.yml",
+      "old": "assert-packages.cs -- ./packages/ci",
+      "new": "assert-packages.cs -- ./packages/Release",
+      "killer": "The_ci_workflow_packs_the_solution_and_checks_what_it_packed",
+      "says": "packs into ./packages/ci and checks ./packages/Release"
+    },
+    {
+      "name": "the release build loses its stamp",
+      "file": ".github/workflows/release.yml",
+      "old": " -p:BuildTimestamp=$(date +%Y%m%d%H%M%S)",
+      "new": "",
+      "killer": "The_release_builds_once_under_one_stamp_and_every_step_after_it_reuses_that_build",
+      "says": "release.yml's build is given no '-p:BuildTimestamp="
+    },
+    {
+      "name": "the release's stamp is given as UTC",
+      "file": ".github/workflows/release.yml",
+      "old": "$(date +%Y%m%d%H%M%S)",
+      "new": "$(date -u +%Y%m%d%H%M%S)",
+      "killer": "The_release_builds_once_under_one_stamp_and_every_step_after_it_reuses_that_build",
+      "says": "so it is not given as UTC"
+    },
+    {
+      "name": "the release's pack builds again",
+      "file": ".github/workflows/release.yml",
+      "old": "dotnet pack DiffView.slnx -c Release --no-build --nologo",
+      "new": "dotnet pack DiffView.slnx -c Release --nologo",
+      "killer": "The_release_builds_once_under_one_stamp_and_every_step_after_it_reuses_that_build",
+      "says": "step 'name: Pack' builds again"
+    },
+    {
+      "name": "the release's pack becomes a second build",
+      "file": ".github/workflows/release.yml",
+      "old": "dotnet pack DiffView.slnx -c Release --no-build --nologo",
+      "new": "dotnet build DiffView.slnx -c Release --nologo",
+      "killer": "The_release_builds_once_under_one_stamp_and_every_step_after_it_reuses_that_build",
+      "says": "builds the solution in 2 steps"
+    },
+    {
+      "name": "the reading finds no step of the release that tests or packs",
+      "file": "tests/DiffView.Avalonia.Tests/FamilyConventionTests.cs",
+      "old": "[GeneratedRegex(@\"\\bdotnet\\s+(?:test|pack)\\b\")]",
+      "new": "[GeneratedRegex(@\"\\bdotnet\\s+(?:tests|packs)\\b\")]",
+      "killer": "The_release_builds_once_under_one_stamp_and_every_step_after_it_reuses_that_build",
+      "says": "finds no step of release.yml that tests or packs",
+      "because": "a reading that asserts only that nothing builds again passes when it reads nothing, so the positive control must trip first"
+    },
+    {
+      "name": "CI's macOS leg moves to another runner",
+      "file": ".github/workflows/ci.yml",
+      "old": "os: [ubuntu-latest, windows-latest, macos-latest]",
+      "new": "os: [ubuntu-latest, windows-latest, macos-15]",
+      "killer": "The_macos_rerun_watches_a_workflow_and_a_job_ci_gives",
+      "says": "looks for a job named 'Build & Test (macos-latest)'"
+    },
+    {
+      "name": "CI is renamed",
+      "file": ".github/workflows/ci.yml",
+      "old": "name: CI\n\non:",
+      "new": "name: Continuous Integration\n\non:",
+      "killer": "The_macos_rerun_watches_a_workflow_and_a_job_ci_gives",
+      "says": "and ci.yml is named 'Continuous Integration'"
+    },
+    {
+      "name": "the rerun runs after another workflow",
+      "file": ".github/workflows/rerun-dropped-macos.yml",
+      "old": "workflows: [CI]",
+      "new": "workflows: [Build]",
+      "killer": "The_macos_rerun_watches_a_workflow_and_a_job_ci_gives",
+      "says": "runs after 'Build', and ci.yml is named 'CI'"
+    },
+    {
+      "name": "the reading finds no job of CI",
+      "file": "tests/DiffView.Avalonia.Tests/FamilyConventionTests.cs",
+      "old": "[GeneratedRegex(@\"^  (?<key>[\\w-]+):\\s*$\")]",
+      "new": "[GeneratedRegex(@\"^   (?<key>[\\w-]+):\\s*$\")]",
+      "killer": "The_macos_rerun_watches_a_workflow_and_a_job_ci_gives",
+      "says": "finds no job of ci.yml",
+      "because": "a reading that finds no job finds no name to match against, so the positive control must trip first"
+    },
+    {
+      "name": "the reading expands no matrix",
+      "file": "tests/DiffView.Avalonia.Tests/FamilyConventionTests.cs",
+      "old": "return Split(values).Select(value => name.Replace(axis.Value, value, StringComparison.Ordinal));",
+      "new": "return [name];",
+      "killer": "The_macos_rerun_watches_a_workflow_and_a_job_ci_gives",
+      "says": "'Build & Test (${{ matrix.os }})'",
+      "because": "the job the rerun watches is one run of a matrix, so a reading that takes the name as written finds it nowhere"
+    },
+    {
+      "name": "the rerun acts on any attempt",
+      "file": ".github/workflows/rerun-dropped-macos.yml",
+      "old": " && github.event.workflow_run.run_attempt == 1",
+      "new": "",
+      "killer": "The_macos_rerun_runs_again_only_a_first_attempt_and_only_a_job_that_ran_no_step",
+      "says": "acts on any attempt"
+    },
+    {
+      "name": "the rerun runs again a job that ran a step",
+      "file": ".github/workflows/rerun-dropped-macos.yml",
+      "old": " and (.steps | length) == 0",
+      "new": "",
+      "killer": "The_macos_rerun_runs_again_only_a_first_attempt_and_only_a_job_that_ran_no_step",
+      "says": "runs again a job that ran a step"
+    },
+    {
+      "name": "CI lists its runners in another order",
+      "file": ".github/workflows/ci.yml",
+      "old": "os: [ubuntu-latest, windows-latest, macos-latest]",
+      "new": "os: [macos-latest, ubuntu-latest, windows-latest]",
+      "expect": "green",
+      "because": "a matrix axis is a set of values, which the reading expands one name each whatever their order"
+    }
+  ]
+}

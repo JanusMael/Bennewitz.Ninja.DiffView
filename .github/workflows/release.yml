@@ -109,8 +109,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: dotnet run --file scripts/repo-conventions.cs -- check --release
+
+      # ⛔ One stamp for the whole build, as AutoVersioning's README asks of any build whose version must be
+      # uniform: each project otherwise takes the time as it is evaluated, and one build can then carry
+      # assemblies stamped a minute apart. Local time, which is what the generator reads and whose zone it
+      # records. Both test steps and the pack are --no-build, so they carry this build's stamp.
       - name: Build
-        run: dotnet build DiffView.slnx -c Release --nologo -warnaserror /p:Version=${{ env.VERSION }}
+        run: dotnet build DiffView.slnx -c Release --nologo -warnaserror /p:Version=${{ env.VERSION }} -p:BuildTimestamp=$(date +%Y%m%d%H%M%S)
 
       # ⛔ Counted as well as run, as ci.yml's is and for its reason: a run that lost tests says Passed! and
       # exits 0, and what is published on its word cannot be withdrawn.

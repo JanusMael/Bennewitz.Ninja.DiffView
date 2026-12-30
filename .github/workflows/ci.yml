@@ -234,6 +234,40 @@ jobs:
           --self-contained true
           -o /tmp/trim-check
 
+  # Packing on every push, not only on a release, as Templates' bbpkg and Inspections do: a packaging
+  # mistake — a readme that will not pack, a licence left unset, a project packed and declared nowhere — is
+  # invisible to build and test, and found by the release it is found with the tag already pushed. The
+  # same check the release runs before it pushes, over the same kind of output, at a version no release
+  # can take.
+  #
+  # ⚠ To be a required check once it is green on main (plan 00042, decision 2): .github/repository.json
+  # will list it, so renaming the job then means changing that list and running apply in one change.
+  pack:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Fetch reference sources
+        run: dotnet run --file reference/fetch-reference.cs
+
+      - name: Pack ClaudeForge diagnostics into the local feed
+        run: dotnet run scripts/pack-diagnostics.cs
+
+      - name: Pack
+        run: dotnet pack DiffView.slnx -c Release --nologo -p:Version=0.0.0-ci --output ./packages/ci
+
+      - name: Assert packed matches declared
+        run: dotnet run scripts/assert-packages.cs -- ./packages/ci
+
   # The family conventions: documentation at the root and in every top-level directory, the
   # description, topics, feature toggles and rulesets — docs/repository-conventions.md in
   # Bennewitz.Ninja.Templates, enforced by scripts/repo-conventions.cs, the template's copy.

@@ -1,0 +1,44 @@
+name: Rerun a dropped macOS job
+
+# GitHub sometimes finds no machine for CI's `Build & Test (macos-latest)`: after 15 minutes the job is
+# cancelled with no step run, and CI fails with nothing wrong. This runs that job again, once. It is
+# Bennewitz.Ninja.Inspections' workflow of the same name, pointed at this repository's job: plan 00042,
+# decision 9.
+#
+# ⛔ Never a job that ran a step. A failed build or test is a finding, and running it again until it passes
+# would hide a test that fails now and then.
+#
+# ⚠ `workflow_run` names CI by its `name:`, and the job by the name ci.yml gives it. Renamed there and not
+# here, this never runs and says nothing, which FamilyConventionTests is for. It runs from main's copy of
+# this file, whatever branch CI ran on, and checks out nothing: its token may write to Actions, so no code
+# of a pull request may run beside it.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    # The first attempt alone, so a second drop stays red. A run a newer push replaced ends `cancelled`.
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run it again if no step of it ran
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          dropped=$(gh api "repos/$REPO/actions/runs/$RUN/attempts/1/jobs?per_page=100" --jq '
+            [.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")]
+            | length > 0 and all(.[]; .name == "Build & Test (macos-latest)" and .conclusion == "cancelled" and (.steps | length) == 0)')
+          if [ "$dropped" = true ]; then
+            gh api --method POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
+            echo "Run $RUN lost its macOS job with no step run. It is running again." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Run $RUN failed for another reason, so it is left as it is." >> "$GITHUB_STEP_SUMMARY"
+          fi
