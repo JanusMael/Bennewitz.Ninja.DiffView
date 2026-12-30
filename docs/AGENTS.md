@@ -6,6 +6,8 @@ Documentation for readers outside this repository, and the documents tools write
 |---|---|---|
 | `hosting-diffview.md` | The hosting guide, and the `PackageReadmeFile` of both packages, so nuget.org shows it | hand |
 | `mutation-proofs.md` | The method `scripts/mutate-behaviour.cs` proves a behaviour test able to fail by | hand |
+| `lessons.md` | What DiffView learned that no rule here rests on, and the harness traps waiting for the family's list, one `### ` entry each | hand |
+| `ledgers/<plan>.md` | Where each block of a file a plan moved went, proven with the declarations beside it, `<plan>.declared.json` | `scripts/moved-text.cs`, from the declarations |
 | `ui-automation-notes.md` | What this repository measured about driving a desktop UI that has not moved to Inspections' documents | hand |
 | `theme-audit.md` | The theme audit's report | `theme-audit report`, from `theme-audit.json` |
 | `locale-review/<culture>.md` | A review packet per shipped locale, for a native speaker | `scripts/gen-locale-review.cs` |

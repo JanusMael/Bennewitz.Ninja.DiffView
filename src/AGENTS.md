@@ -7,7 +7,10 @@
 | `DiffView.Demo` | The demo, a host like any other | nothing |
 | `AgentBaseline` | Plan 00034's consolidation tool, a host of `SideBySideDiffView` | nothing |
 
-The libraries' contracts are the root `AGENTS.md`'s §1 to §7, and AgentBaseline's its §10.
+The libraries' contracts are in the folder files below: `DiffView.Avalonia/AGENTS.md` and those of its
+`Presenter`, `Composite`, `Inline`, `Themes` and `Localization` folders, and AgentBaseline's in
+`AgentBaseline/AGENTS.md`. Below are those that span every project; the root `AGENTS.md`'s §1 to §7 and §10
+say where each of its sections went.
 
 ## Rules
 
@@ -24,3 +27,29 @@ The libraries' contracts are the root `AGENTS.md`'s §1 to §7, and AgentBaselin
 | **A colour or a brush is made only by the palette: `DiffBrushes`, and the markup of the two palettes and the two dictionaries `theme-audit compat` writes. A named brush is also read by the presenter's constructor; a resource is looked up by name only in `DiffBrushes.Resolve` and the presenter's constructor; and no window is constructed but one the library or the demo declares** — Brian's choice of 2026-12-30 | A colour made elsewhere does not follow the theme or the colour-blind palette, which `DiffBrushes` reads from the tokens; and a lookup by name is a string nothing checks | `BNAQ1010` in `ConfinementTests.No_colour_brush_lookup_or_window_is_made_outside_where_it_is_confined` |
 | **A build leaves the native libraries' debug symbols in the NuGet cache, but for the libraries `KeepNativeSymbols` names, for the platform the SDK runs on or a publish is for; the demo names SkiaSharp in Debug, and nothing else names any** — the root `Directory.Build.targets`, Templates' text, and Brian's choice of 2026-12-30 | SkiaSharp's and HarfBuzzSharp's, for three Windows platforms, are about 300 MB in every output that can reach Avalonia, tests included, and nothing there reads them but a debugger stepping into Skia | `FamilyConventionTests.The_native_libraries_debug_symbols_stay_in_the_nuget_cache`, over the test assembly's `.deps.json`; `FamilyConventionTests.A_debug_build_of_the_demo_keeps_skias_symbols_for_its_own_platform_and_a_release_build_none`, asking MSBuild as if on `win-x64` |
 | **No dictionary's entry is a `<DynamicResource>`** — Brian's choice of 2026-12-30 | It builds, and a `{DynamicResource}` that takes the entry throws `InvalidCastException`, where a `{StaticResource}` gets the colour it names | `BNXQ1022` in `SilentFailureTests.No_dictionary_entry_is_a_dynamic_resource` |
+
+## Before you change code here
+
+List the entries of the list that covers the change, then read the ones that bear on it. Much of what they hold
+builds, passes its tests and fails without a word.
+
+- **Before changing a view or a binding,** the
+  [Avalonia gotchas](https://github.com/JanusMael/Bennewitz.Ninja.Inspections/blob/main/docs/avalonia-gotchas.md):
+  `curl -fsSL https://raw.githubusercontent.com/JanusMael/Bennewitz.Ninja.Inspections/main/docs/avalonia-gotchas.md | grep -n '^### '`
+- **Before changing code that handles events, timers, tasks, files or Rx,** the
+  [resilience list](https://github.com/JanusMael/Bennewitz.Ninja.Inspections/blob/main/docs/exception-resilience.md):
+  `curl -fsSL https://raw.githubusercontent.com/JanusMael/Bennewitz.Ninja.Inspections/main/docs/exception-resilience.md | grep -n '^### '`
+
+Run in Bash, each command prints from GitHub and saves nothing. With `sed -n '<first>,<last>p'` in place of the
+`grep`, it prints an entry. Where the `grep` prints nothing, the file is a table of files: list the entries of
+those it names for what you are changing. A checkout of
+[Inspections](https://github.com/JanusMael/Bennewitz.Ninja.Inspections) serves as well. A tool that reads web
+pages does not: it answers with a summary, and cuts a long file short.
+
+## Hard invariants
+
+| Invariant | Failure signature if broken | Canonical source |
+|---|---|---|
+| Workers never touch a `TextDocument`; AvaloniaEdit enforces owner-thread access | `InvalidOperationException` from `TextDocument.VerifyAccess` | `DiffDocumentBuilder.Build` takes `PaneSource` text; `DiffSearch.Find` reads `IPaneText`, which the composite supplies as `DocumentPaneText.Capture` — an immutable snapshot plus the line table, both taken on the UI thread |
+| Line splitting agrees three ways: `LineSplitter`, DiffPlex `LineChunker`, AvaloniaEdit `NewLineFinder` | Kinds and padding land on the wrong lines for CR or mixed input | `DiffPane.Lines` count equals `TextDocument.LineCount`; test `DiffPanePresenterTests.The_model_and_the_editor_count_the_same_lines_on_mixed_line_endings` |
+| Every line is the family's form: a tag, `[Area.Kind]`, then `key=value` pairs and nothing else; free text quoted by the template, `path="{Path}"`; no hole carrying `:l` or any other format; a warning or an error saying why in `reason="…"`; and every value handed to a hole a string or a number — an enum by its name, a flag as `true` or `false` | A line that reads one way in a family sink and another in the library's tests: a family sink renders `{Message:lj}`, which writes an enum handed over as itself quoted, `button="Left"`, and a flag `true`, where `Microsoft.Extensions.Logging`'s own formatter writes the enum bare and the flag `True`; and `:l` on an enum makes `Enum` throw a `FormatException` from inside the log call | `DiffViewLog`; tests `LogFormTests.Every_template_a_project_under_src_hands_a_log_call_is_in_the_familys_form`, `LogFormTests.Every_line_the_library_writes_reads_the_same_in_a_family_sink_as_under_Microsoft_Extensions_Logging` and `DemoActionLogTests.The_library_s_interaction_lines_reach_the_demo_s_log_at_the_level_it_keeps`, each reading a line as `FamilySink.Render` writes it — never through `LogEvent.RenderMessage`, which quotes every string itself |

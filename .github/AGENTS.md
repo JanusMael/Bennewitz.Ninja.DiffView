@@ -27,5 +27,23 @@ The workflows and the repository's GitHub settings. What governs `main` is the r
 | Nothing is released from a repository the family's conventions reject: the release runs `repo-conventions check --release` once the local feed is packed and before it builds | A package page links back here, so the repository's own documents are part of what ships | the step itself |
 | `release.yml` keeps its file name | nuget.org's trusted-publishing policy names the workflow file, and the OIDC token is bound to it | the file's own header |
 | **A step that runs the suite counts what ran**: one line ending in `2>&1 \| tee suite.log`, then `dotnet run scripts/catch-crash.cs -- --check suite.log --expect auto` in the run's configuration, under a `shell: bash` the step names itself. The run leaves xunit's own report, `--report-xunit`, which CI keeps and the release keeps when a step fails | xunit 3.2.2 drops the error of a test that never started, so a run that lost tests says `Passed!` and exits 0; a step that names no shell has no `pipefail`, so a failed run would pass ahead of `tee`; and which tests went missing, and why, is in that report alone | `SuiteCountTests.Every_run_of_the_suite_is_counted_in_the_step_that_makes_it`, over every workflow here; the report by review |
-| CI runs `scripts/mutate-gates.cs --guards` on Linux | An `inert-at-pin` marker expires when its pin moves, and a pin bump otherwise lands green | the step itself; root `AGENTS.md` §5 |
-| CI runs both harnesses' `--check` on Linux, `mutate-behaviour`'s over every committed set and its built-in one | A change that moves the code a mutation edits leaves that mutation matching nothing, which only a full run, made by hand, would otherwise find | the steps themselves; root `AGENTS.md` §5 |
+| CI runs `scripts/mutate-gates.cs --guards` on Linux | An `inert-at-pin` marker expires when its pin moves, and a pin bump otherwise lands green | the step itself; `scripts/AGENTS.md` |
+| CI runs both harnesses' `--check` on Linux, `mutate-behaviour`'s over every committed set and its built-in one | A change that moves the code a mutation edits leaves that mutation matching nothing, which only a full run, made by hand, would otherwise find | the steps themselves; `scripts/AGENTS.md` |
+
+## Hard invariants
+
+| Invariant | Failure signature if broken | Canonical source |
+|---|---|---|
+| `packages.push` names exactly what the solution packs and what each of the release's two publishing steps names | A project made packable and never classified is found on nuget.org, where an id cannot be withdrawn; or a step publishes less than the file says | `packages.push`, `.github/workflows/release.yml`; test `PackagesPushTests.The_file_names_exactly_what_the_solution_packs_and_the_release_publishes`; and `scripts/assert-packages.cs`, which the release runs over what it packed |
+
+## Tests
+
+- ⛔ **`Passed!`, which `catch-crash` asks a run's summary for (root `AGENTS.md` §5), is not enough: every run of the
+  suite a workflow takes the word of is counted in the step that makes it.** A lost test leaves the outcome `Passed!`,
+  none failed and the exit code 0, and only the total is short. So each such step pipes its run into `suite.log` and
+  goes on to `catch-crash --check suite.log --expect auto` in the run's own configuration, under a `shell: bash` of
+  its own, since GitHub runs a step that names no shell without `pipefail`. Test
+  `SuiteCountTests.Every_run_of_the_suite_is_counted_in_the_step_that_makes_it`, which reads the workflows' text: a
+  suite run from a script or by a test project's path, and a step told to carry on past a failure, are left to review.
+  **Which tests are missing, and why, is in xunit's own report alone**, `--report-xunit`, under `//errors/error`: CI
+  keeps it beside the trx, and the release when a step of it fails.

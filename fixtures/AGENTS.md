@@ -24,3 +24,17 @@ for text is LF.
 | A change to a control's public surface made on purpose regenerates its `api/` file in the same change | After the first publish, a member that vanishes with the gate green is the break | `SurfaceGateTests` |
 | An `AutomationId` renamed, added or removed edits `automation-ids.txt` in the same change | A renamed id passes every other gate while every harness searching for the old one finds nothing | root `AGENTS.md` §1 |
 | ⛔ `mutations/` holds fixtures and never a committed set: `MutateBehaviourTests` reads this directory and the script's built-in set, `RestoreAfterRevertTests` reads `restore-after-revert/` and its set, and neither reads a set under `tests/` | A test reading the harness's own set is killed by every mutation of it, and its declared kill proves nothing | root `AGENTS.md` §5 |
+
+## Tests
+
+- ⛔ **The harness's own set, `tests/DiffView.Avalonia.Tests/Mutations/mutate-behaviour.json`, never runs from
+  `scripts/mutate-behaviour.cs` itself, and nor does `restore-after-revert.json` beside it**: the tests each judges
+  run `dotnet run` on that file, which rebuilds the binary a harness started from it is running from — locked on
+  Windows — so every test would go red and every mutation read as killed. A dry run notes it and a run refuses it; run
+  either set with `--parallel` or from a copy of the script. ⛔ **And no test of the harness reads that set**: while
+  one of its mutations is in place that mutation's own edit no longer applies, so a check of the set fails and a test
+  reading it is killed by every mutation of it, its declared kill proving nothing. `MutateBehaviourTests` reads no
+  committed set, only `fixtures/mutations/` and the script's built-in one — `set-edits-its-runner.json` is the shape
+  of the harness's own set without its edits — and it was the set's one green mutation, going red, that found the test
+  which did not. `RestoreAfterRevertTests` reads no committed set either, only `restore-after-revert/` there and its
+  set.

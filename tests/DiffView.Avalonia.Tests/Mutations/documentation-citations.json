@@ -1,0 +1,53 @@
+{
+  // DocumentationCitationTests reads every AGENTS.md git lists, at any depth, and takes a bare section reference in
+  // any of them as the root's, plan 00041 step 3; the two floors step 4 added are what notice a reading that stopped
+  // doing either. Two red edits blind one of those two readings each and are held to the floor about it, which the
+  // floors ahead of it, counting the whole set, do not see; a third looks for the tests in the top folder of tests/
+  // alone, where no test is, so every citation reads as naming a test that does not exist. The green one reads the
+  // folder files in the reverse order, and a count and a union come out the same whatever order their parts are
+  // taken in.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/documentation-citations.json
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds MutateBehaviourTests,
+  // which runs this harness's own script and so rebuilds the binary running it.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.DocumentationCitationTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/DocumentationCitationTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "only the folder files directly under a top-level folder are read",
+      "file": "tests/DiffView.Avalonia.Tests/DocumentationCitationTests.cs",
+      "old": ".Where(path => path.EndsWith(\"/\" + Sectioned, StringComparison.Ordinal))",
+      "new": ".Where(path => path.EndsWith(\"/\" + Sectioned, StringComparison.Ordinal) && path.IndexOf('/') == path.LastIndexOf('/'))",
+      "killer": "Every_section_of_AGENTS_a_document_cites_by_number_exists",
+      "says": "the rules beside the code are not being read"
+    },
+    {
+      "name": "a bare section reference is the root's in the root alone",
+      "file": "tests/DiffView.Avalonia.Tests/DocumentationCitationTests.cs",
+      "old": "bool isSectioned = Path.GetFileName(document) == Sectioned;",
+      "new": "bool isSectioned = document == Sectioned;",
+      "killer": "Every_section_of_AGENTS_a_document_cites_by_number_exists",
+      "says": "a folder file's bare §N is not being read as the root's"
+    },
+    {
+      "name": "the tests are looked for in the top folder of tests alone",
+      "file": "tests/DiffView.Avalonia.Tests/DocumentationCitationTests.cs",
+      "old": ".EnumerateFiles(root, \"*.cs\", SearchOption.AllDirectories)",
+      "new": ".EnumerateFiles(root, \"*.cs\", SearchOption.TopDirectoryOnly)",
+      "killer": "Every_test_a_document_cites_as_evidence_exists",
+      "says": "These documents name tests that do not exist"
+    },
+    {
+      "name": "the folder files are read in the reverse order",
+      "file": "tests/DiffView.Avalonia.Tests/DocumentationCitationTests.cs",
+      "old": ".Order(StringComparer.Ordinal);",
+      "new": ".OrderDescending(StringComparer.Ordinal);",
+      "expect": "green",
+      "because": "a count, a set and a dictionary keyed by section come out the same whatever order the files are read in"
+    }
+  ]
+}

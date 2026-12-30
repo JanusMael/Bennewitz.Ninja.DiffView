@@ -1,0 +1,195 @@
+[
+  {
+    "old": "The unified view's pane document is the exception to the rule above, and the only one",
+    "new": "the exception to the rule that the editor's document is the source text (`src/DiffView.Avalonia/Presenter/AGENTS.md`),",
+    "file": "src/DiffView.Avalonia/Inline/AGENTS.md"
+  },
+  {
+    "old": "It leaves under a microsecond of that moment and not none, so what notices is the count below.",
+    "new": "so what notices is the count of what ran, `catch-crash --expect auto`'s (root `AGENTS.md` §5).",
+    "file": "tests/AGENTS.md"
+  },
+  {
+    "old": "**Three verdicts look like success and are not**, which is why `Expect` is compared",
+    "new": "per root `AGENTS.md` §5's *A test-host abort reads as a pass to any grep* (`aborted`)",
+    "file": "scripts/AGENTS.md"
+  },
+  {
+    "old": "**A guard is an assertion, so a gate file holds no `throw`.** A `?? throw` or a throwing switch arm",
+    "new": "which would put a guard beyond the check `scripts/AGENTS.md` makes of which assertion fails first;",
+    "file": "tests/DiffView.Avalonia.Tests/AGENTS.md"
+  },
+  {
+    "old": "A stamp passed explicitly overrides the hold, so at `2026.4.1202` the harnesses keep theirs",
+    "new": "and the figures in `docs/lessons.md`, *What a mutation's build pays for*, stand as measured.",
+    "file": "scripts/AGENTS.md"
+  },
+  {
+    "old": "⛔ **`Passed!` is not enough either: every run of the suite",
+    "new": "`Passed!`, which `catch-crash` asks a run's summary for (root `AGENTS.md` §5), is not enough:",
+    "file": ".github/AGENTS.md"
+  },
+  {
+    "old": "`DiffViewLog`; the sentinel test above",
+    "new": "`DiffViewLog`; the sentinel test, `The_log_never_carries_document_text_and_each_state_transition_appears_exactly_once`",
+    "file": "src/DiffView.Avalonia/AGENTS.md"
+  },
+  {
+    "old": "`DiffBuildController.ApplyResult`, `PaneFault`; the test above",
+    "new": "`PaneFault`; `SyntaxTests.A_grammar_that_will_not_install_degrades_the_control_names_it_and_leaves_the_diff_highlighting`",
+    "file": "src/DiffView.Avalonia/Composite/AGENTS.md"
+  },
+  {
+    "old": "`DiffViewLog.FindStarted`, `DiffViewLog.FindFailed`; the sentinel test above",
+    "new": "`DiffViewLog.FindFailed`; the sentinel test, `The_log_never_carries_document_text_and_each_state_transition_appears_exactly_once`",
+    "file": "src/DiffView.Avalonia/AGENTS.md"
+  },
+  {
+    "old": "**A header handler is attached to its header, so it has exactly one source and there is no foreign-header guard to write**",
+    "new": "unlike the margin handler, `DiffPanePresenter.OnContextRequested`, which is attached to the pane",
+    "file": "src/DiffView.Avalonia/AGENTS.md"
+  },
+  {
+    "old": "Every dual-path contract above holds on the viewer through a test of its own",
+    "new": "Every dual-path contract above, and each of those `src/DiffView.Avalonia/AGENTS.md` keeps, holds on the viewer",
+    "file": "src/DiffView.Avalonia/Composite/AGENTS.md"
+  },
+  {
+    "old": "**`cmd | head -n; echo $?` reports `head`'s exit code, not `cmd`'s.**",
+    "new": "while ClaudeForge PR #44 was being landed:",
+    "file": "docs/lessons.md"
+  },
+  {
+    "old": "Reach for them before rebuilding a driver from this prose: they carry the traps below",
+    "new": "they carry the traps this section and `scripts/AGENTS.md` keep,",
+    "file": "AGENTS.md"
+  },
+  {
+    "old": "which is narrower than this file's earlier",
+    "new": "which is narrower than the root `AGENTS.md`'s earlier",
+    "file": "scripts/AGENTS.md"
+  },
+  {
+    "old": "⚠ **This file said for four plans that the raise light-dismissed the menu",
+    "new": "⚠ **The root `AGENTS.md` said for four plans",
+    "file": "scripts/AGENTS.md"
+  },
+  {
+    "old": "**A tooltip can be driven here**, whatever this file said from 2026-09-13",
+    "new": "whatever the root `AGENTS.md` said from",
+    "file": "docs/ui-automation-notes.md"
+  },
+  {
+    "old": "This section claimed the opposite for three plans",
+    "new": "The root `AGENTS.md`'s §9 claimed the opposite for three plans",
+    "file": "docs/ui-automation-notes.md"
+  },
+  {
+    "old": "The general lesson is XamlQuality's (§8).",
+    "new": "The general lesson is XamlQuality's, in Inspections' documents.",
+    "file": "tests/DiffView.Avalonia.Tests/AGENTS.md"
+  },
+  {
+    "old": "XamlQuality measured it (Avalonia 12.1.3) and the entry is theirs, §8.",
+    "new": "the entry is theirs, in Inspections' documents.",
+    "file": "scripts/AGENTS.md"
+  },
+  {
+    "old": "The capture traps are XamlQuality's now (§8):",
+    "new": "The capture traps are XamlQuality's now, in Inspections' documents:",
+    "file": "scripts/AGENTS.md"
+  },
+  {
+    "old": "What a driver meets under X11 in general lives where §8 sends it, in Inspections'",
+    "new": "What a driver meets under X11 in general lives in Inspections'",
+    "file": "docs/ui-automation-notes.md"
+  },
+  {
+    "old": "A glob publishes whatever the solution happens to produce, irreversibly",
+    "replaced": "`.github/AGENTS.md` held the rule already, in its row *The release pushes the packages it names, never a `*.nupkg` glob*"
+  },
+  {
+    "old": "`.github/workflows/release.yml`; test `PackagingTests.The_release_workflow_names_the_packages_it_pushes`",
+    "replaced": "`.github/AGENTS.md` held the rule already, in its row *The release pushes the packages it names, never a `*.nupkg` glob*"
+  },
+  {
+    "old": "The package version is the git tag, resolved by `scripts/release-target.cs`",
+    "replaced": "`.github/AGENTS.md` held the rule already, in its rows on the version the tag names and on `scripts/release-target.cs`"
+  },
+  {
+    "old": "`dotnet pack --no-build` reuses the build's output, so a version given to one and not the other",
+    "replaced": "`.github/AGENTS.md` held the rule already, in its rows on the version the tag names and on `scripts/release-target.cs`"
+  },
+  {
+    "old": "`.github/workflows/release.yml`, `scripts/release-target.cs`; test `PackagingTests.The_release_workflow_carries_the_tag_version_into_build_and_pack`",
+    "replaced": "`.github/AGENTS.md` held the rule already, in its rows on the version the tag names and on `scripts/release-target.cs`"
+  },
+  {
+    "old": "Each defaults to something wrong rather than failing:",
+    "replaced": "`src/AGENTS.md` held the rule already, in its row *Every packable project carries a licence, an author, both URLs and tags*"
+  },
+  {
+    "old": "`Authors` and `PackageId` fall back to the assembly name",
+    "replaced": "`src/AGENTS.md` held the rule already, in its row *Every packable project carries a licence, an author, both URLs and tags*"
+  },
+  {
+    "old": "`Directory.Build.props` and each `.csproj`; test `PackagingTests.Every_packable_project_carries_the_metadata_a_consumer_needs`",
+    "replaced": "`src/AGENTS.md` held the rule already, in its row *Every packable project carries a licence, an author, both URLs and tags*"
+  },
+  {
+    "old": "Avalonia and drivable-UI lessons go to Inspections",
+    "replaced": "the subsection is *Lessons go to Templates* now, its text the template's paragraph *Passing on a lesson*, by plan 00041's decision 10"
+  },
+  {
+    "old": "`docs/avalonia-gotchas.md` and `docs/ai-drivable-ui.md` in `JanusMael/Bennewitz.Ninja.Inspections`",
+    "replaced": "the template's paragraph *Passing on a lesson* replaces the subsection, by plan 00041's decision 10"
+  },
+  {
+    "old": "Inspections is XamlQuality's repository under a new name",
+    "replaced": "the template's paragraph *Passing on a lesson* replaces the subsection, by plan 00041's decision 10"
+  },
+  {
+    "old": "A new Avalonia foot-gun, a lesson about driving or verifying a desktop UI by agent",
+    "replaced": "the template's paragraph *Passing on a lesson* replaces the subsection, by plan 00041's decision 10"
+  },
+  {
+    "old": "Keep no copy here: once a lesson lands there",
+    "replaced": "the template's paragraph *Passing on a lesson* replaces the subsection, by plan 00041's decision 10"
+  },
+  {
+    "old": "`DECISIONS.md` records why.",
+    "replaced": "the template's paragraph *Passing on a lesson* replaces the subsection, by plan 00041's decision 10"
+  },
+  {
+    "old": "Written when this section was 75 lines of prose about driving the demo",
+    "replaced": "a note on how §9 was written; the line under §9's heading says where its rules are now"
+  },
+  {
+    "old": "— so this section names the verbs and keeps only what a verb cannot carry",
+    "replaced": "a note on how §9 was written; the line under §9's heading says where its rules are now"
+  },
+  {
+    "old": "a selection whose end sits on the very start of a line stops at the line above",
+    "kept": "the line above is the one above the selection's end in the editor, not a block of the file"
+  },
+  {
+    "old": "Beside it CI runs `--check`, below, which proves none either.",
+    "kept": "`--check`'s own bullet stands below it in `scripts/AGENTS.md`, and either is the sentence before it"
+  },
+  {
+    "old": "`RestoreAfterRevertTests` reads no committed set either",
+    "kept": "either is `MutateBehaviourTests` in the sentence before it, which stands beside it"
+  },
+  {
+    "old": "Everything in this section holds for it except where the ledger below says otherwise.",
+    "kept": "this section is *The composite* of `src/DiffView.Avalonia/Composite/AGENTS.md`, and the viewer's ledger stands below it there"
+  },
+  {
+    "old": "This section is a ledger of divergences, not a requirement",
+    "kept": "this section is *The unified view* of `src/DiffView.Avalonia/Inline/AGENTS.md`"
+  },
+  {
+    "old": "Whether a new member belongs on both is answered by what it is for, not by this section.",
+    "kept": "this section is *The unified view* of `src/DiffView.Avalonia/Inline/AGENTS.md`"
+  }
+]
