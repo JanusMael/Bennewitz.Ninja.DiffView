@@ -1,7 +1,7 @@
 # Driving a desktop UI: what this repository has measured
 
-> **Most of this is a pointer now.** `AGENTS.md` §8 says Avalonia and drivable-UI lessons have one
-> living copy, in `JanusMael/Bennewitz.Ninja.Inspections`, which is XamlQuality's repository renamed —
+> **Most of this is a pointer now.** Avalonia and drivable-UI lessons have one living copy, in
+> `JanusMael/Bennewitz.Ninja.Inspections`, which is XamlQuality's repository renamed —
 > `docs/avalonia-gotchas.md` for framework foot-guns and `docs/ai-drivable-ui.md` for driving and
 > verifying by agent. The Windows batches of 2026-09-30, 10-08, 10-09 and 10-10 **landed there on
 > 2026-10-13**, in pull requests
@@ -189,6 +189,55 @@ foreground.
   alone is ambiguous.
 - ⛔ **Never name a PowerShell variable `$pid`** — that is the harness's own process id. XamlQuality's
   rule; the parameter here is `-DemoProcessId`.
+
+### On Windows
+
+- **Synthetic motion raises a tooltip here**, which is what plan 00023 expected of `SendInput` and
+  the reason `hover` is a verb rather than a museum piece.
+
+### On Linux, and on this box in particular
+
+What a driver meets under X11 in general lives in Inspections' `docs/avalonia-gotchas.md` under *Linux platform
+integration*, measured on this box and checked there against the merged document:
+
+| What | Inspections' entry |
+|---|---|
+| A menu, a context menu and a tooltip are each a popup of their own, laid out a pass after it opens; mutter's own override windows, and the X keyboard focus a right-click leaves on one of them; accelerators that do not arrive where a click does | *Driving an Avalonia app with `xdotool`: a popup is its own X window, and accelerators do not arrive* |
+| A frame grabbed from before the action, and a black frame from a session that is not presenting | *Under X11, a grab cannot say whether an action took* |
+| `getwindowgeometry` counting a frame twice, and `xwininfo`'s free-text list of windows | *Under X11, `xdotool getwindowgeometry` counts a window frame twice, and `xwininfo` lists windows in free text* |
+
+What stays here is this machine's and the demo's.
+
+- **The session is Wayland (`XDG_SESSION_TYPE=wayland`) with XWayland at `DISPLAY=:0`, and the demo
+  is an XWayland client** — Avalonia's X11 backend — so it has a real X window that can be grabbed.
+  So does Beyond Compare, at `/usr/bin/bcompare`, which is the reference a by-hand pass compares
+  against. The demo's own window is **1100×720**.
+- ⛔ **Nothing can grab the root, and that is XWayland rather than a refusal.** Every client is
+  redirected to a Wayland surface, so the X root holds no client pixels: a root or region grab comes
+  back **solid black**. Reading that as "the compositor refuses grabs" is the mistake.
+- **`ffmpeg`'s `x11grab` by window id is what works here; ImageMagick's `import` does not**, in any
+  form, though it is installed. `XAUTHORITY` matters — without it `x11grab` reports *outside the
+  screen size 0x0*, which reads like a compositor problem and is an auth one.
+- **The main window is the one titled `DiffView Demo`, not the widest** — the F12 live-log window
+  shares the class and is wider.
+- **The driver carries the entries above.** `popup` takes the viewable window that was not there at
+  the `mark` and is more than a pixel each way, which passes over mutter's guard window, there before
+  any mark, and its 1×1; a click outside the window it is relative to is refused; positions come from
+  `xwininfo`'s absolute upper-left; and `capture` refuses a frame with no pixel brighter than black,
+  and keeps the file.
+- **A tooltip can be driven here**, whatever the root `AGENTS.md` said from 2026-09-13 until **2026-09-28**, when
+  `hover` raised one on every trial; `DECISIONS.md` has the trials. A driven frame judges a tooltip's layout at real
+  size and in a locale, and the headless tests that assert its text stay the evidence for the text.
+- **`xdotool` and `wmctrl` are installed, so the app can be driven and not only looked at.** The root `AGENTS.md`'s §9
+  claimed the opposite for three plans; check before repeating it.
+
+### Two ways a grab fails that look like the app's fault
+
+Both cost time on **2026-09-13**, and the driver carries both.
+
+- **`xdotool search --class DiffView | head -1` can return an unmapped window.** The demo has two
+  matching X windows; the first is `IsUnMapped` and `x11grab` rejects it with `error_code:8` — a
+  `BadMatch`, which reads like a geometry or compositor problem and is neither. Filter on map state.
 
 ## Not measured by either repository, and left out upstream
 

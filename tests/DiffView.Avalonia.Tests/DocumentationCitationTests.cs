@@ -118,6 +118,16 @@ public sealed class DocumentationCitationTests
     private const int ReferenceFloor = 100;
     private const int DocumentFloor = 15;
 
+    /// <summary>
+    /// The two floors plan 00041 added when it moved the root's rules into the folder files beside their code, each at
+    /// about half of what that move left: nine <c>AGENTS.md</c> below a top-level folder, and thirteen bare <c>§N</c> in
+    /// folder files. The two above count the whole set, which the plans alone carry past them, so a reading that found
+    /// no folder file below the top level, or that took a bare <c>§N</c> as the root's in the root alone, met them
+    /// while it missed the rules the move had put there.
+    /// </summary>
+    private const int BelowTopLevelFloor = 4;
+    private const int BareInFolderFilesFloor = 6;
+
     /// <summary>The directories whose every authored document may cite a section.</summary>
     private static readonly string[] SectionCitingDirectories = ["docs", "plans"];
 
@@ -180,11 +190,19 @@ public sealed class DocumentationCitationTests
         SortedDictionary<int, List<string>> missing = [];
         HashSet<string> documentsRead = [];
         int read = 0;
+        int belowTopLevel = 0;
+        int bareInFolderFiles = 0;
 
         foreach (string document in SectionCitingDocuments())
         {
             // A bare §N in any AGENTS.md is the root's: no folder file numbers sections of its own.
             bool isSectioned = Path.GetFileName(document) == Sectioned;
+            bool isFolderFile = document.EndsWith("/" + Sectioned, StringComparison.Ordinal);
+            if (isFolderFile && document.Count(c => c == '/') >= 2)
+            {
+                belowTopLevel++;
+            }
+
             int number = 0;
 
             foreach (string line in File.ReadLines(RepoPaths.Source(document)))
@@ -216,6 +234,10 @@ public sealed class DocumentationCitationTests
 
                     read++;
                     documentsRead.Add(document);
+                    if (nearest is null && isFolderFile)
+                    {
+                        bareInFolderFiles++;
+                    }
 
                     int cited = int.Parse(reference.Groups[1].ValueSpan);
                     if (!sections.Contains(cited))
@@ -238,6 +260,16 @@ public sealed class DocumentationCitationTests
             $"This reading found only {read} section references over {documentsRead.Count} documents, under its floor of "
                 + $"{ReferenceFloor} over {DocumentFloor}. It is not reading the prose it is supposed to be reading, so it "
                 + "proves nothing about the citations — repair the reading before trusting a green here.");
+
+        Assert.True(
+            belowTopLevel >= BelowTopLevelFloor,
+            $"This reading opened only {belowTopLevel} {Sectioned} below a top-level folder, under its floor of "
+                + $"{BelowTopLevelFloor}: the rules beside the code are not being read.");
+
+        Assert.True(
+            bareInFolderFiles >= BareInFolderFilesFloor,
+            $"This reading took only {bareInFolderFiles} bare section references in folder files as the root's, under its "
+                + $"floor of {BareInFolderFilesFloor}: a folder file's bare §N is not being read as the root's.");
 
         Assert.True(
             missing.Count == 0,
