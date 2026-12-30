@@ -1,0 +1,99 @@
+{
+  // scripts/moved-text says that text moved out of one Markdown file lost nothing on the way, plan 00041 step 2:
+  // MovedTextTests. Each red edit blinds one thing the tool sees, and each is held to the test about that thing;
+  // the green one swaps the operands of an addition, which commutes.
+  //
+  //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/moved-text.json
+  //
+  // Every run is filtered to the one class, the green one included: the whole project holds
+  // MutateBehaviourTests, which runs this harness's own script and so rebuilds the binary running it. The tests
+  // run the script with dotnet run, which compiles it afresh after each edit, so every `says` is a message only a
+  // run that reached the tool's own words can produce, and a mutant that did not compile fails on another one.
+  "project": "tests/DiffView.Avalonia.Tests/DiffView.Avalonia.Tests.csproj",
+  "class": "Bennewitz.Ninja.DiffView.Tests.MovedTextTests",
+  "tests": [
+    "tests/DiffView.Avalonia.Tests/MovedTextTests.cs"
+  ],
+  "mutations": [
+    {
+      "name": "a unit not found whole is never cut into its sentences",
+      "file": "scripts/moved-text.cs",
+      "old": "(?=[A-Z⛔⭐⚠*`(\\[§])\"",
+      "new": "(?=[A-Z⛔⭐⚠*`(\\[§])(?!)\"",
+      "killer": "A_sentence_dropped_from_a_paragraph_is_named_and_the_sentence_kept_beside_it_is_not",
+      "says": "the sentence kept beside the dropped one was named with it"
+    },
+    {
+      "name": "a cell is looked for anywhere in a file and not as a cell",
+      "file": "scripts/moved-text.cs",
+      "old": "List<string> whole = row ? Holders(\"| \" + unit + \" |\") : Holders(unit);",
+      "new": "List<string> whole = Holders(unit);",
+      "killer": "A_cell_dropped_from_a_row_is_named_and_the_cells_kept_beside_it_are_not",
+      "says": "a dropped cell was not a failure"
+    },
+    {
+      "name": "a table row is looked for as one unit and never by its cells",
+      "file": "scripts/moved-text.cs",
+      "old": "Add(\"row\", string.Join(\" | \", cells), cells);",
+      "new": "Add(\"row\", string.Join(\" | \", cells), [string.Join(\" | \", cells)]);",
+      "killer": "A_cell_dropped_from_a_row_is_named_and_the_cells_kept_beside_it_are_not",
+      "says": "the dropped cell was not named on its own"
+    },
+    {
+      "name": "a line break is not whitespace like any other",
+      "file": "scripts/moved-text.cs",
+      "old": "static string Normalize(string text) => Markdown.Space.Replace(text, \" \").Trim();",
+      "new": "static string Normalize(string text) => text.Trim();",
+      "killer": "A_sentence_wrapped_otherwise_is_the_same_sentence",
+      "says": "a sentence wrapped otherwise was not found"
+    },
+    {
+      "name": "the ledger leaves out the files that hold a block",
+      "file": "scripts/moved-text.cs",
+      "old": "List<string> where = [.. holders[block.Index].Select(file => $\"`{file}`\")];",
+      "new": "List<string> where = [];",
+      "killer": "A_sentence_moved_whole_is_found_and_the_ledger_names_the_file_now_holding_it",
+      "says": "the ledger does not name the file now holding the moved sentence"
+    },
+    {
+      "name": "a pointer back no longer counts as one",
+      "file": "scripts/moved-text.cs",
+      "old": "section) above\\b|\\bas above\\b|\\babove[.,:;)]",
+      "new": "section) aloft\\b|\\bas aloft\\b|\\baloft[.,:;)]",
+      "killer": "A_sentence_pointing_at_the_rule_above_moved_without_that_rule_is_listed",
+      "says": "a pointer moved away from what it points at was not a failure"
+    },
+    {
+      "name": "a re-aimed declaration is read as a replacement",
+      "file": "scripts/moved-text.cs",
+      "old": "into.Add(new Declaration(old, newWords, file, replaced, kept));",
+      "new": "into.Add(new Declaration(old, null, null, replaced ?? newWords, kept));",
+      "killer": "A_pointer_re_aimed_and_declared_passes_and_the_ledger_gives_its_new_words",
+      "says": "the ledger does not give the re-aimed words for both the row and the pointer"
+    },
+    {
+      "name": "re-aimed words found nowhere are printed and pass",
+      "file": "scripts/moved-text.cs",
+      "old": "unexplainedPointers.Count == 0 && unaimed.Count == 0 ? 0 : 1",
+      "new": "unexplainedPointers.Count == 0 ? 0 : 1",
+      "killer": "Re_aimed_words_missing_from_the_file_named_fail_the_run",
+      "says": "a declaration naming a file without its re-aimed words passed"
+    },
+    {
+      "name": "one stale declaration is let through",
+      "file": "scripts/moved-text.cs",
+      "old": "if (stale.Count > 0)",
+      "new": "if (stale.Count > 1)",
+      "killer": "A_declaration_that_names_nothing_is_refused",
+      "says": "a declaration naming nothing was not refused"
+    },
+    {
+      "name": "an entry's dispositions are counted in another order",
+      "file": "scripts/moved-text.cs",
+      "old": "int dispositions = (newWords is not null ? 1 : 0) + (replaced is not null ? 1 : 0) + (kept is not null ? 1 : 0);",
+      "new": "int dispositions = (kept is not null ? 1 : 0) + (newWords is not null ? 1 : 0) + (replaced is not null ? 1 : 0);",
+      "expect": "green",
+      "because": "addition commutes, so an entry has as many dispositions as it had"
+    }
+  ]
+}

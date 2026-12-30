@@ -15,6 +15,7 @@ for text is LF.
 | `test-runs/` | Test runs' logs: a healthy one and an aborted one, and `*-ci-*.log`, as `dotnet test` writes them on a CI runner, escapes and all | `CatchCrashTests`, `MutateGatesTests` |
 | `windows/`, `x11/` | What UI Automation and the X11 tools printed, captured from the real tools | `DriveDemoTests` |
 | `mutations/` | The proof harness's own fixtures: sets, pins and test files shaped like a real set's; and `restore-after-revert/`, a test project outside the solution that pins a package of its own, behind shields of its own as `reference/`'s checkouts are, run with `set-restore-after-revert.json` in a copy whose root the set's paths name | `MutateBehaviourTests`; `RestoreAfterRevertTests` for `restore-after-revert/` and its set |
+| `moved-text/` | An old file and the sets of new files it is moved into, each set losing, re-wrapping or moving one thing, with the declarations such a move carries | `MovedTextTests` |
 
 ## Rules
 
