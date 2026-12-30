@@ -7,7 +7,8 @@ namespace Bennewitz.Ninja.DiffView.Tests;
 /// <summary>
 /// What the repository takes from the family's conventions, plan 00042: CI packs on every push and checks what it
 /// packed, the release builds once under one stamp, the macOS job of a CI run GitHub found no machine for is run again,
-/// and the <c>theme-audit</c> tool is the version of the library the tests read.
+/// the <c>theme-audit</c> tool is the version of the library the tests read, and a build leaves the native libraries'
+/// debug symbols in the NuGet cache.
 /// </summary>
 /// <remarks>
 /// The workflows are read as text with their comments left out, as <see cref="SuiteCountTests"/> does, so what a
@@ -27,6 +28,9 @@ public sealed partial class FamilyConventionTests
     private const string Stamp = "-p:BuildTimestamp=$(date +%Y%m%d%H%M%S)";
 
     private const string Rerun = "rerun-dropped-macos.yml";
+
+    /// <summary>The native library whose assets the symbols reading must find, so that a reading of none cannot pass.</summary>
+    private const string NativeLibrary = "libSkiaSharp";
 
     [Fact]
     public void The_ci_workflow_packs_the_solution_and_checks_what_it_packed()
@@ -163,6 +167,32 @@ public sealed partial class FamilyConventionTests
                 + "tool would write a report and dictionaries the tests call stale, or pass what they refuse. Move both together.");
     }
 
+    /// <summary>
+    /// The root <c>Directory.Build.targets</c> takes the native libraries' <c>.pdb</c> files out of the items a build
+    /// copies, which are the items its <c>.deps.json</c> is written from. That file is written again by every build,
+    /// where a copy already in <c>bin</c> stays until a clean one, so this reads it: what this test assembly's own build
+    /// was given, and not what an earlier build left beside it.
+    /// </summary>
+    [Fact]
+    public void The_native_libraries_debug_symbols_stay_in_the_nuget_cache()
+    {
+        string deps = Path.ChangeExtension(typeof(FamilyConventionTests).Assembly.Location, ".deps.json");
+        Assert.True(File.Exists(deps), $"There is no {deps}, so this reads none of the assets this test assembly's build was given.");
+
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(deps));
+        string[] assets = [.. NativeAssetsOf(document.RootElement)];
+        Assert.True(
+            assets.Any(asset => Path.GetFileName(asset).StartsWith(NativeLibrary, StringComparison.Ordinal)),
+            $"{Path.GetFileName(deps)} names no native asset of {NativeLibrary}'s, so this reading finds none of the libraries whose symbols it is about.");
+
+        string[] symbols = [.. assets.Where(asset => asset.EndsWith(".pdb", StringComparison.OrdinalIgnoreCase))];
+        Assert.True(
+            symbols.Length == 0,
+            $"{Path.GetFileName(deps)} names {symbols.Length} native .pdb file(s), {string.Join(", ", symbols.Select(Path.GetFileName).Distinct())}: "
+                + "a build copies them into every output that takes the library, about 300 MB each, and nothing reads them there. "
+                + "Directory.Build.targets' LeaveNativeSymbolsInTheCache takes them out before anything copies.");
+    }
+
     private static string[] Workflow(string name)
     {
         string path = Path.Combine(RepoPaths.Root, ".github", "workflows", name);
@@ -236,6 +266,40 @@ public sealed partial class FamilyConventionTests
 
     private static string[] Split(string list)
         => list.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>
+    /// The native assets a <c>.deps.json</c> names, by path: each library's <c>native</c> entries, and its
+    /// <c>runtimeTargets</c> whose asset type is native, which is where a build with no runtime identifier lists them.
+    /// </summary>
+    private static IEnumerable<string> NativeAssetsOf(JsonElement root)
+    {
+        if (!root.TryGetProperty("targets", out JsonElement targets))
+        {
+            yield break;
+        }
+
+        foreach (JsonProperty library in targets.EnumerateObject().SelectMany(target => target.Value.EnumerateObject()))
+        {
+            if (library.Value.TryGetProperty("native", out JsonElement native))
+            {
+                foreach (JsonProperty asset in native.EnumerateObject())
+                {
+                    yield return asset.Name;
+                }
+            }
+
+            if (library.Value.TryGetProperty("runtimeTargets", out JsonElement runtime))
+            {
+                foreach (JsonProperty asset in runtime.EnumerateObject())
+                {
+                    if (asset.Value.TryGetProperty("assetType", out JsonElement type) && type.GetString() == "native")
+                    {
+                        yield return asset.Name;
+                    }
+                }
+            }
+        }
+    }
 
     [GeneratedRegex(@"^  (?<key>[\w-]+):\s*$")]
     private static partial Regex JobKey();

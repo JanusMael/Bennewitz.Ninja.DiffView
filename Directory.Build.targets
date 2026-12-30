@@ -31,4 +31,12 @@
   <PropertyGroup>
     <PublicVersion Condition="'$(PublicVersion)' == ''">$(Version)</PublicVersion>
   </PropertyGroup>
+
+  <!-- The native libraries' debug symbols stay in the NuGet cache: about 300 MB in every output that takes them, and nothing reads them there. -->
+  <Target Name="LeaveNativeSymbolsInTheCache" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <NativeCopyLocalItems Remove="@(NativeCopyLocalItems->WithMetadataValue('Extension', '.pdb'))" />
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems->WithMetadataValue('Extension', '.pdb'))" />
+    </ItemGroup>
+  </Target>
 </Project>

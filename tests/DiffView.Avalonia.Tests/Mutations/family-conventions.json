@@ -177,6 +177,39 @@
       "because": "the version compared against must be read from the pins, so a reading that finds none must say so rather than compare with nothing"
     },
     {
+      "name": "a build copies the native libraries' debug symbols again",
+      "file": "Directory.Build.targets",
+      "old": "  <Target Name=\"LeaveNativeSymbolsInTheCache\" AfterTargets=\"ResolvePackageAssets\">\n    <ItemGroup>\n      <NativeCopyLocalItems Remove=\"@(NativeCopyLocalItems->WithMetadataValue('Extension', '.pdb'))\" />\n      <RuntimeTargetsCopyLocalItems Remove=\"@(RuntimeTargetsCopyLocalItems->WithMetadataValue('Extension', '.pdb'))\" />\n    </ItemGroup>\n  </Target>\n",
+      "new": "",
+      "killer": "The_native_libraries_debug_symbols_stay_in_the_nuget_cache",
+      "says": "native .pdb file(s)"
+    },
+    {
+      "name": "the runtime targets' debug symbols are copied again",
+      "file": "Directory.Build.targets",
+      "old": "      <RuntimeTargetsCopyLocalItems Remove=\"@(RuntimeTargetsCopyLocalItems->WithMetadataValue('Extension', '.pdb'))\" />\n",
+      "new": "",
+      "killer": "The_native_libraries_debug_symbols_stay_in_the_nuget_cache",
+      "says": "native .pdb file(s)"
+    },
+    {
+      "name": "the symbols reading looks under no runtime target",
+      "file": "tests/DiffView.Avalonia.Tests/FamilyConventionTests.cs",
+      "old": "TryGetProperty(\"runtimeTargets\", out JsonElement runtime)",
+      "new": "TryGetProperty(\"runtimeTarget\", out JsonElement runtime)",
+      "killer": "The_native_libraries_debug_symbols_stay_in_the_nuget_cache",
+      "says": "names no native asset of libSkiaSharp's",
+      "because": "a build with no runtime identifier lists the native libraries under runtimeTargets alone, so a reading that looks elsewhere finds no symbols because it finds nothing, and must say so"
+    },
+    {
+      "name": "the native items of a build for one runtime keep their symbols",
+      "file": "Directory.Build.targets",
+      "old": "      <NativeCopyLocalItems Remove=\"@(NativeCopyLocalItems->WithMetadataValue('Extension', '.pdb'))\" />\n",
+      "new": "",
+      "expect": "green",
+      "because": "the blind spot of a reading of this test assembly's own build: it builds with no runtime identifier, so its natives come through RuntimeTargetsCopyLocalItems alone, and NativeCopyLocalItems carries them only in a build for one runtime, as a publish is. That line was measured, by a win-x64 publish of the demo that kept no native .pdb with it and two without it"
+    },
+    {
       "name": "CI lists its runners in another order",
       "file": ".github/workflows/ci.yml",
       "old": "os: [ubuntu-latest, windows-latest, macos-latest]",
