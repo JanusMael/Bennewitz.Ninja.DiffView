@@ -1094,8 +1094,18 @@ List<Mutation> mutations =
         "AVLN1001", Expect.Build),
 
     // ---- BNAQ1002: the diff engine must not reach the model's public surface.
+    // ⭐ Since the root .editorconfig has BNCQ1002 name DiffPlex, the build refuses the plain leak first, so it is
+    // BNCQ1002's kill, and the same leak behind a suppressed BNCQ1002 is what reaches the gate, as BNCQ1001's does.
     new("a DiffPlex type appears on the model's public surface", AssemblyClass,
         () => AddPublicMember("    /// <summary>Planted.</summary>\n    public static DiffPlex.Model.DiffResult? Leak() => null;"),
+        "BNCQ1002", Expect.Build),
+
+    new("a DiffPlex type appears on the model's public surface behind a suppressed BNCQ1002", AssemblyClass,
+        () => AddPublicMember(
+            "#pragma warning disable BNCQ1002\n"
+            + "    /// <summary>Planted.</summary>\n"
+            + "    public static DiffPlex.Model.DiffResult? Leak() => null;\n"
+            + "#pragma warning restore BNCQ1002"),
         "The_model_does_not_expose_the_diff_engine_on_its_public_surface"),
 
     new("BNAQ1002's namespace prefix is misspelled", AssemblyClass,
