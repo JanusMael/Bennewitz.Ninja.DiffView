@@ -2657,6 +2657,18 @@ wording.
     change, decision 2: `pack` into `requiredChecks`, and `repo-conventions apply` from its branch, which is Brian's
     login.
 
+    ⭐ **And a build leaves the native libraries' debug symbols in the NuGet cache, but for Skia's in a Debug build of
+    the demo** — drift from the plan, taken into its pull request by Brian on 2026-12-30. The root
+    `Directory.Build.targets` carries Templates' text, JanusMael/Bennewitz.Ninja.Templates#166's, taken from its branch
+    before it merged and merged unchanged, and the demo's project names SkiaSharp in `KeepNativeSymbols` for Debug. A
+    clean Debug build's outputs went from 2347.9 MB to 1213.8 MB, the demo's alone keeping a `.pdb`, Skia's for
+    `win-x64`, 80.1 MB; the demo's Release publishes keep none, and a Debug `win-x64` publish Skia's alone; and the demo
+    and AgentBaseline each started from a build of the first version, #165's, and wrote their start and window lines,
+    the switch giving the demo's output back one file of those it held before. Two tests of `FamilyConventionTests` hold it,
+    one reading the test assembly's `.deps.json` and one asking MSBuild what the demo would copy, as if on `win-x64`, by
+    ten mutations of the set, one of them green, each run alone and as declared. `DECISIONS.md`, *A build leaves the
+    native libraries' debug symbols in the NuGet cache, but for Skia's in a Debug build of the demo*.
+
 72. **The apps' start and exit lines move with the logging plan — Brian, 2026-12-30.** Templates' *Log lines* has the
     shared entry point write `[App.Start]` and `[App.Exit]`, and an app write neither. The demo and AgentBaseline each
     write both by hand, with `app=` unquoted, the build's stamp for the version, and no line on SIGTERM. AppServices

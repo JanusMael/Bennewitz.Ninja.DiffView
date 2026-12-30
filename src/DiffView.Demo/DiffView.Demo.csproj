@@ -4,6 +4,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <IsPackable>false</IsPackable>
+    <!-- A Debug build can be stepped through into Skia, for about 85 MB. Name other libraries here too, or none:
+         Directory.Build.targets says how. -->
+    <KeepNativeSymbols Condition="'$(Configuration)' == 'Debug'">SkiaSharp</KeepNativeSymbols>
   </PropertyGroup>
 
   <!-- The first intended host publishes trimmed; the demo is the trim canary. A self-contained

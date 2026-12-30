@@ -8,7 +8,7 @@ namespace Bennewitz.Ninja.DiffView.Tests;
 /// What the repository takes from the family's conventions, plan 00042: CI packs on every push and checks what it
 /// packed, the release builds once under one stamp, the macOS job of a CI run GitHub found no machine for is run again,
 /// the <c>theme-audit</c> tool is the version of the library the tests read, and a build leaves the native libraries'
-/// debug symbols in the NuGet cache.
+/// debug symbols in the NuGet cache but for the ones the demo's Debug build keeps to debug into.
 /// </summary>
 /// <remarks>
 /// The workflows are read as text with their comments left out, as <see cref="SuiteCountTests"/> does, so what a
@@ -31,6 +31,17 @@ public sealed partial class FamilyConventionTests
 
     /// <summary>The native library whose assets the symbols reading must find, so that a reading of none cannot pass.</summary>
     private const string NativeLibrary = "libSkiaSharp";
+
+    private const string Demo = "src/DiffView.Demo/DiffView.Demo.csproj";
+
+    /// <summary>The platform the SDK is said to run on when the build is asked what it keeps.</summary>
+    private const string SdkPlatform = "win-x64";
+
+    /// <summary>What a Debug build of the demo keeps, for <see cref="SdkPlatform"/>.</summary>
+    private const string DemoKeeps = "runtimes/win-x64/native/libSkiaSharp.pdb";
+
+    /// <summary>The two lists the SDK resolves native files into: with no runtime identifier, and with one.</summary>
+    private static readonly string[] CopyLocalItems = ["RuntimeTargetsCopyLocalItems", "NativeCopyLocalItems"];
 
     [Fact]
     public void The_ci_workflow_packs_the_solution_and_checks_what_it_packed()
@@ -169,9 +180,8 @@ public sealed partial class FamilyConventionTests
 
     /// <summary>
     /// The root <c>Directory.Build.targets</c> takes the native libraries' <c>.pdb</c> files out of the items a build
-    /// copies, which are the items its <c>.deps.json</c> is written from. That file is written again by every build,
-    /// where a copy already in <c>bin</c> stays until a clean one, so this reads it: what this test assembly's own build
-    /// was given, and not what an earlier build left beside it.
+    /// copies, which are the items its <c>.deps.json</c> is written from, and a test project names none to keep. So
+    /// this reads this test assembly's own <c>.deps.json</c>: what its build was given, on whatever system it ran.
     /// </summary>
     [Fact]
     public void The_native_libraries_debug_symbols_stay_in_the_nuget_cache()
@@ -191,6 +201,27 @@ public sealed partial class FamilyConventionTests
             $"{Path.GetFileName(deps)} names {symbols.Length} native .pdb file(s), {string.Join(", ", symbols.Select(Path.GetFileName).Distinct())}: "
                 + "a build copies them into every output that takes the library, about 300 MB each, and nothing reads them there. "
                 + "Directory.Build.targets' LeaveNativeSymbolsInTheCache takes them out before anything copies.");
+    }
+
+    /// <summary>
+    /// <c>KeepNativeSymbols</c>, asked of the build itself: a Debug build of the demo keeps SkiaSharp's symbols for the
+    /// platform the SDK runs on, to debug into, and a Release build keeps none, Brian's choice of 2026-12-30. The SDK is
+    /// said to run on <c>win-x64</c>, the one kind of platform whose packages carry a <c>.pdb</c>, so a runner on any
+    /// system asks the same question, as Templates' <c>verify-release</c> does.
+    /// </summary>
+    [Fact]
+    public void A_debug_build_of_the_demo_keeps_skias_symbols_for_its_own_platform_and_a_release_build_none()
+    {
+        string[] debug = KeptNativeSymbols(Demo, "Debug");
+        Assert.True(
+            debug.SequenceEqual([DemoKeeps], StringComparer.OrdinalIgnoreCase),
+            $"A Debug build of the demo keeps the native symbols [{string.Join(", ", debug)}], where KeepNativeSymbols should keep "
+                + $"[{DemoKeeps}]: SkiaSharp's for the platform the SDK runs on, to debug into, and nothing else.");
+
+        string[] release = KeptNativeSymbols(Demo, "Release");
+        Assert.True(
+            release.Length == 0,
+            $"A Release build of the demo keeps the native symbols [{string.Join(", ", release)}], where it should keep none.");
     }
 
     private static string[] Workflow(string name)
@@ -266,6 +297,37 @@ public sealed partial class FamilyConventionTests
 
     private static string[] Split(string list)
         => list.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>
+    /// The native <c>.pdb</c> files a build of <paramref name="project"/> in <paramref name="configuration"/> would copy,
+    /// by their path in the package, as MSBuild has them once <c>ResolvePackageAssets</c> and the targets after it have
+    /// run, with the SDK said to run on <see cref="SdkPlatform"/>. The project must resolve <see cref="NativeLibrary"/>'s
+    /// native assets, or a reading of no item at all would find no symbols either.
+    /// </summary>
+    private static string[] KeptNativeSymbols(string project, string configuration)
+    {
+        (int code, string output, string error) = ReceivedFileTests.Dotnet(
+            [
+                "msbuild", RepoPaths.Source(project), "-t:ResolvePackageAssets", .. CopyLocalItems.Select(item => $"-getItem:{item}"),
+                $"-p:Configuration={configuration}", $"-p:NETCoreSdkRuntimeIdentifier={SdkPlatform}", "-nodeReuse:false",
+            ]);
+        Assert.True(code == 0, $"dotnet msbuild could not say which native files {project} takes in {configuration}:\n{output}{error}");
+
+        // An item type with no item, even one the project never defines, still prints as an empty array.
+        using JsonDocument evaluation = JsonDocument.Parse(output);
+        JsonElement items = evaluation.RootElement.GetProperty("Items");
+        string[] assets =
+        [
+            .. CopyLocalItems
+                .SelectMany(type => items.GetProperty(type).EnumerateArray())
+                .Select(item => item.TryGetProperty("PathInPackage", out JsonElement path) ? path.GetString() ?? "" : ""),
+        ];
+        Assert.True(
+            assets.Any(asset => Path.GetFileName(asset).StartsWith(NativeLibrary, StringComparison.Ordinal)),
+            $"{project} resolves no native asset of {NativeLibrary}'s in {configuration}, so this reading finds none of the libraries whose symbols it is about.");
+
+        return [.. assets.Where(asset => asset.EndsWith(".pdb", StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal)];
+    }
 
     /// <summary>
     /// The native assets a <c>.deps.json</c> names, by path: each library's <c>native</c> entries, and its
