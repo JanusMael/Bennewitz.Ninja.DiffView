@@ -1,0 +1,7 @@
+[
+  {
+    "old": "The unified view's pane document is the exception to the rule above, and the only one",
+    "new": "The unified view's pane document is the exception to the rule that padding is rendered, never inserted as lines, and the only one",
+    "file": "fixtures/moved-text/pointer-re-aimed/inline.md"
+  }
+]

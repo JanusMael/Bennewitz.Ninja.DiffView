@@ -1,0 +1,6 @@
+[
+  {
+    "old": "A sentence the old file never held, so nothing it says is missing",
+    "kept": "it names nothing, so the tool must refuse the file it stands in"
+  }
+]
