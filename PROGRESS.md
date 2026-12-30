@@ -2683,6 +2683,17 @@ wording.
     log on SIGTERM where it can be done.** Plan 00042 left it out. `DECISIONS.md`, *The apps' start and exit lines wait
     for the logging plan*.
 
+73. **Seventeen facts wait in DiffView's rows for their entries in Inspections — plan 00041 step 5, 2026-12-30.** The
+    plan's decisions 4 and 5 send what AvaloniaEdit, Avalonia and .NET do, which DiffView's rows rest on, to
+    Inspections through Templates' session, and keep each sentence in its row until its entry lands. The message went
+    to that session on 2026-12-30: the six AvaloniaEdit facts of the plan's §5, at Avalonia.AvaloniaEdit `12.0.0`, and
+    the nine Avalonia facts beside them, at Avalonia `12.1.3`, for `docs/avalonia-gotchas.md`; and decision 5's two
+    .NET traps, an await of a finished task continuing where it is and a property named as a type shadowing it in a
+    pattern as **CS0150**, at SDK `11.0.100`, for `docs/exception-resilience.md`. Each went with the row that keeps it,
+    in the folder files plan 00041 wrote, and the test that shows it. **Nothing has landed.** As each entry lands,
+    Templates' session names its heading, and a change of DiffView's own replaces the sentence in its row with a
+    pointer to the entry, which is how the template's *Keep no copy here* is met (Brian's choice of 2026-12-30).
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
@@ -2707,7 +2718,8 @@ the part of it Brian put with the logging plan. CodeQuality `2026.4.1212`, which
 the window's markup.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from
 PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11, for the change that next touches
-`AGENTS.md` §9, and item 55 from PR #64's first CI run. Items 56 and 57 are two defects of the library's own that item
+`AGENTS.md` §9, which it went with on plan 00041's branch, and item 55 from PR #64's first CI run; item 73 came from
+plan 00041's step 5. Items 56 and 57 are two defects of the library's own that item
 52's tests found, each fixed on its branch in a commit of its own ahead of it; item 58 is a third, which pictures of
 item 53's bar showed, fixed the same way on that branch. Items 59 and 60 are two more, which a trial of Avalonia
 `12.1.3` on Linux turned up, fixed together on that branch too, and item 61 was found beside them. **Every other open
