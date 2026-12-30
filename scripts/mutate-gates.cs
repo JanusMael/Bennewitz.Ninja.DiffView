@@ -99,6 +99,7 @@ const string FindBarTheme = "src/DiffView.Avalonia/Themes/DiffFindBar.axaml";
 const string TokensTheme = "src/DiffView.Avalonia/Themes/DiffView.Tokens.axaml";
 const string UiProbe = "src/DiffView.Avalonia/MutationProbe.cs";
 const string CoreProbe = "src/DiffView.Core/MutationProbe.cs";
+const string OrphanDirectory = "src/MutationOrphan";
 const string TestProbe = "tests/DiffView.Avalonia.Tests/MutationProbe.cs";
 const string PresenterSource = "src/DiffView.Avalonia/DiffPanePresenter.cs";
 const string HeadlessApp = "tests/DiffView.Avalonia.Tests/HeadlessTestApp.cs";
@@ -284,6 +285,12 @@ void Revert()
 {
     Run("git", ["checkout", "--", .. Scope]);
     Run("git", ["clean", "-qfd", "--", .. Scope]);
+
+    // git clean leaves what is ignored, so the orphan's build output would outlive the mutation that planted it.
+    if (Directory.Exists(OrphanDirectory))
+    {
+        Directory.Delete(OrphanDirectory, recursive: true);
+    }
 }
 
 // Replace in a file, asserting the pattern matched exactly `expected` times. Returns false — a
@@ -349,6 +356,26 @@ static bool AddAvaloniaReference(string attributes = "")
         text[..m.Index] + m.Value + m.Groups[1].Value
             + $@"<PackageReference Include=""Avalonia"" {attributes}/>" + text[(m.Index + m.Length)..]);
     return true;
+}
+
+// Inspections' Orphan fixture, planted: a project `project` is compiled against and that is absent at run time.
+// Private="false" keeps it from being copied beside the assembly and PrivateAssets="all" from being passed on to the
+// tests, so a signature naming its type compiles and then cannot be read. Revert() takes the directory away whole.
+static bool PlantOrphan(string project, string anchor)
+{
+    Directory.CreateDirectory(OrphanDirectory);
+    Write(
+        Path.Combine(OrphanDirectory, "MutationOrphan.csproj"),
+        "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <IsPackable>false</IsPackable>\n"
+            + "    <GenerateDocumentationFile>true</GenerateDocumentationFile>\n  </PropertyGroup>\n</Project>\n");
+    Write(
+        Path.Combine(OrphanDirectory, "Absent.cs"),
+        "namespace MutationOrphan;\n\n/// <summary>Planted by scripts/mutate-gates.cs: compiled against, and absent at run time.</summary>\n"
+            + "public sealed class Absent\n{\n}\n");
+    return Sub(
+        project,
+        Regex.Escape(anchor),
+        anchor + "\n    <ProjectReference Include=\"../MutationOrphan/MutationOrphan.csproj\" Private=\"false\" PrivateAssets=\"all\" />");
 }
 
 // A type under a namespace whose last segment shadows a referenced root, nested where nothing resolves a
@@ -1119,6 +1146,26 @@ List<Mutation> mutations =
         () => Sub(AssemblyGate, @"public static DiffPlex\.Model\.DiffResult\? Leaks\(\) => null;",
             "public static object? Leaks() => null;"),
         "The_model_does_not_expose_the_diff_engine_on_its_public_surface"),
+
+    // ---- Skipped: a rule that could not read part of its subject reports clean over what it did read, which is
+    // AssemblyQuality's *Trusting a clean result*. One plant in the model trips the Skipped guards of the three gates
+    // over it at once: BNAQ1001 and BNAQ1002 cannot read the probe's members, and BNAQ1004 cannot load the reference.
+    new("the model names a type from an assembly absent at run time", AssemblyClass,
+        () => PlantOrphan(CoreProject, @"<PackageReference Include=""DiffPlex"" />")
+            && AddPublicMember(
+                "    /// <summary>Planted.</summary>\n"
+                + "    public static global::MutationOrphan.Absent? Orphaned(global::MutationOrphan.Absent? value) => value;"),
+        "The_model_does_not_expose_the_diff_engine_on_its_public_surface"),
+
+    // BNAQ1004 reads the UI assembly after the model, so its Skipped guard there is reached with the model clean.
+    new("the UI assembly references an assembly absent at run time", AssemblyClass,
+        () => PlantOrphan(UiProject, @"<ProjectReference Include=""../DiffView.Core/DiffView.Core.csproj"" />")
+            && Write(UiProbe,
+                "namespace Bennewitz.Ninja.DiffView;\n\n"
+                + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+                + "internal static class MutationProbe\n{\n"
+                + "    internal static global::MutationOrphan.Absent? Orphaned() => null;\n}\n"),
+        "No_shipped_namespace_shadows_a_referenced_root"),
 
     // ---- BNAQ1003: the model must bind against no UI framework.
     new("the model uses an Avalonia type", AssemblyClass,
