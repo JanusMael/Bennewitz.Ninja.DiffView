@@ -48,7 +48,7 @@
     },
     {
       "name": "the side-by-side view leaves the count's place as wide as the count",
-      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "file": "src/DiffView.Avalonia/Composite/SideBySideDiffView.cs",
       "old": "            bar.LongestCountText = DiffFindBar.LongestCount(options.MaxMatches);\n",
       "new": "",
       "killer": "Typing_moves_no_control_of_the_side_by_side_views_bar",
@@ -56,7 +56,7 @@
     },
     {
       "name": "the unified view leaves the count's place as wide as the count",
-      "file": "src/DiffView.Avalonia/InlineDiffView.cs",
+      "file": "src/DiffView.Avalonia/Inline/InlineDiffView.cs",
       "old": "            bar.LongestCountText = DiffFindBar.LongestCount(options.MaxMatches);\n",
       "new": "",
       "killer": "Typing_moves_no_control_of_the_unified_views_bar",

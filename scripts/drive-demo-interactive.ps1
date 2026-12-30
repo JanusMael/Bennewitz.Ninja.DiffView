@@ -98,8 +98,8 @@ New-Item -ItemType Directory -Force -Path $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
 Set-Location $Repo
 
-$left = Join-Path $Repo 'src/DiffView.Avalonia/SideBySideDiffView.cs'
-$right = Join-Path $Repo 'src/DiffView.Avalonia/InlineDiffView.cs'
+$left = Join-Path $Repo 'src/DiffView.Avalonia/Composite/SideBySideDiffView.cs'
+$right = Join-Path $Repo 'src/DiffView.Avalonia/Inline/InlineDiffView.cs'
 # ⛔ From $Repo, not $PSScriptRoot. They agree for the copy that ships in scripts/ and disagree for
 # any copy run from elsewhere — a re-broken one in the temp directory looked for the reader beside
 # ITSELF, did not find it, and every bounds reading came back unread while the run reported success.

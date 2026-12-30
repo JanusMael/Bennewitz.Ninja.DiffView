@@ -73,7 +73,7 @@
     },
     {
       "name": "a block's arrow names the block after it",
-      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "file": "src/DiffView.Avalonia/Composite/SideBySideDiffView.cs",
       "old": "DiffViewLog.PaneCopy(_controller.InteractionLogger, from, DiffViewLog.CommandSubject.OfBlock(blockIndex));",
       "new": "DiffViewLog.PaneCopy(_controller.InteractionLogger, from, DiffViewLog.CommandSubject.OfBlock(blockIndex + 1));",
       "killer": "A_copy_a_pane_asks_for_is_written_as_what_it_asked_to_send",
@@ -81,7 +81,7 @@
     },
     {
       "name": "an edit is written without waiting for its rest",
-      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "file": "src/DiffView.Avalonia/Composite/SideBySideDiffView.cs",
       "old": "pending.Line.Arm(TimeProvider, ActRest, () => pending.Write(_controller.InteractionLogger, side));",
       "new": "pending.Line.Arm(TimeProvider, TimeSpan.Zero, () => pending.Write(_controller.InteractionLogger, side));",
       "killer": "Edits_are_written_once_they_rest_as_the_lines_they_touched_and_the_lines_they_moved",
@@ -98,7 +98,7 @@
     },
     {
       "name": "an edit writes the text it typed",
-      "file": "src/DiffView.Avalonia/SideBySideDiffView.cs",
+      "file": "src/DiffView.Avalonia/Composite/SideBySideDiffView.cs",
       "old": "        PendingEdit pending = side == DiffSide.Left ? _leftEdit : _rightEdit;",
       "new": "        _controller.InteractionLogger?.LogDebug(\"[Pane.Typed] text={Text}\", e.InsertedText?.Text);\n        PendingEdit pending = side == DiffSide.Left ? _leftEdit : _rightEdit;",
       "killer": "No_line_the_demo_writes_carries_the_text_under_comparison",

@@ -26,7 +26,7 @@
   "mutations": [
     {
       "name": "the column is set on a line the model pads, whatever that line was built with",
-      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffPanePresenter.cs",
       "old": "            _ = caret.VisualColumn;\n",
       "new": "            if (caret.VisualColumn == 0)\n            {\n                caret.VisualColumn = 1;\n            }\n",
       "killer": "An_edit_above_the_caret_that_moves_its_line_to_a_number_the_model_pads_leaves_the_column_alone",
@@ -34,7 +34,7 @@
     },
     {
       "name": "the column is left for whatever reads the caret next",
-      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffPanePresenter.cs",
       "old": "            _ = caret.VisualColumn;\n",
       "new": "",
       "killer": "A_caret_an_edit_leaves_on_a_padded_line_is_at_the_first_column_of_its_text_before_the_edit_returns",
@@ -75,7 +75,7 @@
     },
     {
       "name": "the column of a box selection that has ended is kept for the next",
-      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffPanePresenter.cs",
       "old": "        _caretRenderer.OnSelectionChanged();\n",
       "new": "",
       "killer": "A_box_selection_begun_where_an_earlier_one_was_cleared_draws_the_caret_where_it_is_now",
@@ -83,7 +83,7 @@
     },
     {
       "name": "the padding is asked whether it is empty by comparison",
-      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffPanePresenter.cs",
       "old": "        if (!PaddingForLine(caret.Line).IsEmpty)\n",
       "new": "        if (PaddingForLine(caret.Line).IsEmpty == false)\n",
       "expect": "green",

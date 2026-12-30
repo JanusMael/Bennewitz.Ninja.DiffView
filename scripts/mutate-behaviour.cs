@@ -2002,7 +2002,7 @@ internal static class LibrarySet
     [
         new(
             "the re-diff stops refolding",
-            "src/DiffView.Avalonia/DiffBuildController.cs",
+            "src/DiffView.Avalonia/Composite/DiffBuildController.cs",
             "        // And the runs are new, so they are computed again for this model rather than carried.\n        RefreshFolds();",
             "        // MUTATION: the re-diff no longer refolds.\n        ////RefreshFolds();",
             EditUnderFold,
@@ -2013,7 +2013,7 @@ internal static class LibrarySet
 
         new(
             "the revert leaves the text alone",
-            "src/DiffView.Avalonia/SideBySideDiffView.cs",
+            "src/DiffView.Avalonia/Composite/SideBySideDiffView.cs",
             "            document.Text = source.Text;",
             "            ////document.Text = source.Text;   // MUTATION",
             EditUnderFold,

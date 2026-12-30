@@ -20,7 +20,7 @@
   "mutations": [
     {
       "name": "the caret's rectangle is brought in whole, padding and all",
-      "file": "src/DiffView.Avalonia/DiffTextView.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffTextView.cs",
       "old": "base.MakeVisible(Settled(OwnRowOfCaret(rectangle)));",
       "new": "base.MakeVisible(Settled(rectangle));",
       "killer": "Pressing_Up_onto_a_padded_line_taller_than_the_pane_keeps_its_own_row_in_view",
@@ -28,7 +28,7 @@
     },
     {
       "name": "the own row is taken from the top of the padding above it",
-      "file": "src/DiffView.Avalonia/DiffTextView.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffTextView.cs",
       "old": "line.VisualTop + padding.Above * lineHeight",
       "new": "line.VisualTop",
       "killer": "Pressing_Up_onto_a_padded_line_taller_than_the_pane_keeps_its_own_row_in_view",
@@ -36,7 +36,7 @@
     },
     {
       "name": "the own row is brought in without the border the caret asked for",
-      "file": "src/DiffView.Avalonia/DiffTextView.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffTextView.cs",
       "old": "whole.Width, lineHeight).Inflate(border);",
       "new": "whole.Width, lineHeight);",
       "killer": "Bringing_the_caret_into_view_again_leaves_the_scroll_where_the_first_time_put_it",
@@ -44,7 +44,7 @@
     },
     {
       "name": "any rectangle reaching above the caret's line is taken for the caret's",
-      "file": "src/DiffView.Avalonia/DiffTextView.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffTextView.cs",
       "old": "if (border < 0 || !IsClose(rectangle, whole.Inflate(border)))",
       "new": "if (border < 0)",
       "killer": "A_rectangle_other_than_the_carets_is_brought_into_view_whole",
@@ -52,7 +52,7 @@
     },
     {
       "name": "a rectangle that already covers the pane moves it anyway",
-      "file": "src/DiffView.Avalonia/DiffTextView.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffTextView.cs",
       "old": "base.MakeVisible(Settled(OwnRowOfCaret(rectangle)));",
       "new": "base.MakeVisible(OwnRowOfCaret(rectangle));",
       "killer": "Bringing_the_caret_into_view_in_a_pane_shorter_than_a_row_settles_where_the_first_time_put_it",
@@ -60,7 +60,7 @@
     },
     {
       "name": "the text area hands its view no caret",
-      "file": "src/DiffView.Avalonia/DiffTextArea.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffTextArea.cs",
       "old": "        ((DiffTextView)TextView).Caret = Caret;\n",
       "new": "",
       "killer": "Pressing_Up_onto_a_padded_line_taller_than_the_pane_keeps_its_own_row_in_view",
@@ -68,7 +68,7 @@
     },
     {
       "name": "the pane is built over AvaloniaEdit's own text area",
-      "file": "src/DiffView.Avalonia/DiffPanePresenter.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffPanePresenter.cs",
       "old": "        : base(new DiffTextArea())\n",
       "new": "",
       "killer": "A_drag_from_the_padding_of_a_line_taller_than_the_pane_settles_with_its_own_row_in_view",
@@ -76,7 +76,7 @@
     },
     {
       "name": "a stacked input handler is offered a key only after the text area has handled it",
-      "file": "src/DiffView.Avalonia/DiffTextArea.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffTextArea.cs",
       "old": "AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);",
       "new": "AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Bubble);",
       "killer": "A_stacked_input_handler_is_offered_each_key_before_the_text_area_handles_it",
@@ -84,7 +84,7 @@
     },
     {
       "name": "the text area answers to styles for its own type rather than AvaloniaEdit's",
-      "file": "src/DiffView.Avalonia/DiffTextArea.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffTextArea.cs",
       "old": "    protected override Type StyleKeyOverride => typeof(TextArea);\n",
       "new": "",
       "killer": "A_style_written_for_AvaloniaEdits_text_area_or_text_view_reaches_a_panes",
@@ -92,7 +92,7 @@
     },
     {
       "name": "the text view answers to styles for its own type rather than AvaloniaEdit's",
-      "file": "src/DiffView.Avalonia/DiffTextView.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffTextView.cs",
       "old": "    protected override Type StyleKeyOverride => typeof(TextView);\n",
       "new": "",
       "killer": "A_style_written_for_AvaloniaEdits_text_area_or_text_view_reaches_a_panes",
@@ -100,7 +100,7 @@
     },
     {
       "name": "the distance between two left edges is taken the other way round",
-      "file": "src/DiffView.Avalonia/DiffTextView.cs",
+      "file": "src/DiffView.Avalonia/Presenter/DiffTextView.cs",
       "old": "Math.Abs(a.X - b.X) < Tolerance",
       "new": "Math.Abs(b.X - a.X) < Tolerance",
       "expect": "green",
