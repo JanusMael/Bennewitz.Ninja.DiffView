@@ -99,8 +99,12 @@ public sealed class AssemblyQualityTests
     /// </summary>
     public static class LeakControl
     {
+        // BNCQ1002, which the root .editorconfig has name DiffPlex, refuses this leak at the build, and is suppressed
+        // here alone: the leak is the control, and only a compiled one can be read by the instance it controls.
+#pragma warning disable BNCQ1002
         /// <summary>Never called; its signature is the whole point.</summary>
         public static DiffPlex.Model.DiffResult? Leaks() => null;
+#pragma warning restore BNCQ1002
     }
 
     /// <summary>

@@ -21,3 +21,7 @@ dotnet_sort_system_directives_first = true
 # CodeQuality's BNCQ1001, a visible method that lets its caller leave the cancellation token out, is off by the
 # package's default and on here, in every project and script: Brian's choice of 2026-11-11, open item 39.
 dotnet_diagnostic.BNCQ1001.severity = warning
+# CodeQuality's BNCQ1002 names DiffPlex beside the two namespaces it covers by default, which the list replaces, so
+# the build refuses the diff engine on a public surface as BNAQ1002 refuses it over the compiled model: Brian's choice
+# of 2026-12-30, plan 00042.
+bennewitz_ninja_codequality.BNCQ1002.namespaces = System.Text.Json.Nodes, Newtonsoft.Json.Linq, DiffPlex
