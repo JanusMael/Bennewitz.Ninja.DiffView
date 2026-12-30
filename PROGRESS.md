@@ -2634,6 +2634,33 @@ wording.
     machine's file gathered again with its checksum; the review starts only on his word, and nothing is written to
     any machine until he approves the exact text.
 
+71. **DiffView takes the family's conventions — the DiffView session, 2026-12-30, and Brian.** The two libraries and
+    the files that govern them are brought up to what the family's repositories and the packages DiffView consumes
+    ask: Templates, Inspections, AutoVersioning, AssemblyQuality, CodeQuality and XamlQuality, each read at its head
+    and at DiffView's pin. **Brian approved plan 00042 on 2026-12-30**, with six choices of his that day: `pack`
+    required once green on `main`, `BNXQ1022` and `BNAQ1010` as gates, the tool pinned in a manifest held by a test,
+    `BNCQ1002` naming DiffPlex, and the macOS re-run.
+
+    ⭐ **Done on `claude/family-conventions-037e6d`.** CI packs the solution on every push and checks what it packed;
+    the release builds once under one `-p:BuildTimestamp`; a macOS job GitHub found no machine for runs again once;
+    `theme-audit` is pinned in the root `dotnet-tools.json` at XamlQuality's version; `BNCQ1002` names DiffPlex; the
+    three assembly gates refuse a scan that skipped part of its subject; and `BNXQ1022` and `BNAQ1010` run as gates,
+    the second in `ConfinementTests`, which reads the library and the demo once, in 10.4 s. `FamilyConventionTests`
+    holds the workflows and the pin, proven by the set `tests/DiffView.Avalonia.Tests/Mutations/family-conventions.json`:
+    21 mutations as declared, its green one green. `scripts/mutate-gates.cs` carries 178 mutations, twenty of them
+    new, each run alone and as declared. `DECISIONS.md`, from *CI packs on every push, and `pack` is required once
+    `main` has reported it* to *The apps' start and exit lines wait for the logging plan*. What is left is the second
+    change, decision 2: `pack` into `requiredChecks`, and `repo-conventions apply` from its branch, which is Brian's
+    login.
+
+72. **The apps' start and exit lines move with the logging plan — Brian, 2026-12-30.** Templates' *Log lines* has the
+    shared entry point write `[App.Start]` and `[App.Exit]`, and an app write neither. The demo and AgentBaseline each
+    write both by hand, with `app=` unquoted, the build's stamp for the version, and no line on SIGTERM. AppServices
+    `2026.4.1210`'s `AppMain.RunDesktop` writes `[App.Exit] signal=SIGTERM`. **Brian chose to take it up near term,
+    with the logging move plan 00032 parked, and in that plan to revisit "no exit line on SIGTERM": he would prefer to
+    log on SIGTERM where it can be done.** Plan 00042 left it out. `DECISIONS.md`, *The apps' start and exit lines wait
+    for the logging plan*.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
@@ -2652,7 +2679,8 @@ said to push the four local branches after the five, in turn, each merged once g
 emptied that queue. Item 65 came the same day from the Templates session, and Brian said to start it; it landed as
 PR #76 on 2026-12-25. Items 66 to 69 came from the Templates and Inspections sessions between 2026-12-24 and
 2026-12-25, and on 2026-12-26, through `/choices`, Brian put 66, 67 and 68 on one branch in that order, then 69, then
-item 70, which readies the consolidation. CodeQuality `2026.4.1212`, which plan
+item 70, which readies the consolidation. Items 71 and 72 came from plan 00042 on 2026-12-30, 71 its own work and 72
+the part of it Brian put with the logging plan. CodeQuality `2026.4.1212`, which plan
 00039 left unread, went in on item 52's branch as a commit of its own, item 52 owing a full gate run for its change to
 the window's markup.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from

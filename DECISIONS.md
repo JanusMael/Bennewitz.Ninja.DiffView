@@ -7033,3 +7033,139 @@ the time alone. Against the old guard it failed, the save answering `Saved` over
 **The stamp still comes from the file rather than from the bytes the source read.** `PaneSource.FromFile` reads the
 file and the stamp is taken from the path as the source is assigned, so a write between the two is not seen. Closing it
 would have the public `PaneSource` carry a hash of what it read, which is a change to the model's surface of its own.
+
+## CI packs on every push, and `pack` is required once `main` has reported it
+
+Plan 00042, decisions 1 and 2, the second Brian's choice of 2026-12-30. Until now only the release packed, so a
+mistake in what the solution packs was found with the tag already pushed, when a version nuget.org takes cannot be
+withdrawn. Templates' `bbpkg` and Inspections each pack on every push, and so does CI here now: a job, `pack`, fetches
+the reference sources, fills the local feed, packs `DiffView.slnx` in Release at `0.0.0-ci` and runs
+`scripts/assert-packages.cs` over what it packed, the release's own check. Measured on the Windows box before the
+plan: 17 s to pack and 3 s to assert, beside the job's restore and its cold build.
+
+**`pack` is not a required check in the change that adds it.** Required there, that change's own pull request would
+wait on a check no run of `main` had reported. A second change adds it to `repository.json`'s `requiredChecks` once it
+is green on `main`, and `repo-conventions apply` runs from that change's branch, as `.github/AGENTS.md` asks of a
+renamed or added required check.
+
+## The release builds under one stamp
+
+Plan 00042, decision 3, which AutoVersioning's README asks of any build whose version must be uniform. Each project
+otherwise takes the time as MSBuild evaluates it, and AutoVersioning measured the assemblies of one build a minute
+apart. The release's build is now given `-p:BuildTimestamp=$(date +%Y%m%d%H%M%S)` beside its `/p:Version=`, in the
+form the README gives, and the pack and both test steps after it are `--no-build`, so they carry the build's stamp.
+The stamp is the building machine's local time, as the generator expects and records with its zone, so it is not
+given as UTC. Measured here: `-p:BuildTimestamp=20261230080700` built `2026.4.1230.807` as the file version, the
+public version staying `2026.4.1230`. `FamilyConventionTests` holds the release to one build, given the stamp, and to
+no step after it that builds again.
+
+## The assembly gates refuse a scan that skipped part of its subject
+
+Plan 00042, decision 4, which AssemblyQuality's *Trusting a clean result* asks of a consumer. `BNAQ1001`, `BNAQ1002`
+and `BNAQ1004` each name in `Skipped` a type whose members would not load, or a reference that would not, and report
+clean over the rest. Each of the four gates over the model and the UI assembly now asserts `Skipped` empty, with the
+entries in its message, ahead of its findings.
+
+**Proven with Inspections' own `Orphan` fixture, planted in DiffView's tree.** `scripts/mutate-gates.cs` writes a
+project, `src/MutationOrphan`, that the model, or the UI assembly, references with `Private="false"` and
+`PrivateAssets="all"`, so it is compiled against and neither copied beside the assembly nor passed on to the tests,
+and a signature naming its type. Planted in the model by hand first: `MutationOrphan.dll` was built, and absent from
+the model's output and from the tests'; `BNAQ1001` could not read the probe's members, `BNAQ1002` could not read them
+or load the reference, `BNAQ1004` could not load the reference, and each of the three gates failed first at its
+`Skipped` guard. Planted in the UI assembly, `BNAQ1004`'s guard over that assembly failed first. The harness's
+`Revert` also removes the orphan's directory, whose build output `git clean` leaves, being ignored.
+
+## No dictionary's entry is a `DynamicResource`
+
+Plan 00042, decision 5, Brian's choice of 2026-12-30. `<DynamicResource x:Key="B" ResourceKey="T"/>` builds, and a
+`{DynamicResource B}` that takes it throws `InvalidCastException`, where a `{StaticResource B}` is drawn in `T`'s
+colour: XamlQuality measured it on Avalonia `12.1.3`. `BNXQ1022` runs as a gate in `SilentFailureTests` over `src`'s
+markup. It reads 1,059 entries that name another key, 1,019 in the Fluent compat dictionary and 40 in the Simple one,
+every one a `<StaticResource>` as `theme-audit compat` writes them, and finds nothing. Its floor is 200, not the
+population: the tool rewrites those dictionaries with each theme release, and what the floor guards is a scan with
+nothing to read. It is over the Simple dictionary's 40, so a scan that stopped reading the Fluent one trips it too.
+
+## The palette is the one place a colour is made
+
+Plan 00042, decision 6, Brian's choice of 2026-12-30, all three confinements. `AGENTS.md` §4 says the tokens are read
+by `DiffBrushes.Resolve`, and nothing held the code to it. AssemblyQuality's `BNAQ1010` reads every method body of the
+library and the demo, the compiled markup among them, and `ConfinementTests` hands it:
+
+| Confinement | Allowed in |
+|---|---|
+| Constructing `SolidColorBrush` and `ImmutableSolidColorBrush`; `Color.Parse`, `FromArgb`, `FromRgb` and `FromUInt32`; any member of `Colors` | `DiffBrushes`; the markup of `DiffView.Tokens.axaml`, `DiffView.Tokens.ColorBlind.axaml`, `FluentKeys.Semi.axaml` and `SimpleKeys.Semi.axaml` |
+| Any member of `Brushes` | `DiffBrushes`, and the presenter's constructor, which makes the selection and the caret transparent |
+| `TryFindResource`, `FindResource`, and `IResourceNode.TryGetResource` on any type that has it | `DiffBrushes.Resolve`, and the presenter's constructor, which finds its text area's theme |
+| Constructing a `Window` or a type derived from one | nowhere, but a type the two assemblies declare |
+
+The reading, over 4,611 bodies with nothing skipped, found what each row allows and nothing else: 29 parses in
+`DiffBrushes`' static constructor, the brushes and colours of the four markup files and of `DiffBrushes`, the two
+lookups by name, the presenter's two transparent brushes, and the demo's `MainWindow` constructor chaining to
+`Window`'s, which the rule lists as a chain and never reports. The demo constructing that `MainWindow` is a type the
+scan declares, which the confinement leaves out. `Color.FromArgb`, `Color.FromRgb`, `FindResource` and
+`TryGetResource` are used nowhere yet: forward cover, whose names the reading resolves, or would name in `Skipped`.
+
+**One reading, in a class of its own.** `Analyze` is `Read` with the uses that are not allowed made findings, so the
+gate reads once and takes its findings from that reading: 10.4 s here, which every mutation of the class pays, and
+which in `AssemblyQualityTests` every mutation of that class would have paid. Its guards come in an order that lets
+each be the first to fail: the subject, the library and the demo exactly; a floor of 1,000 bodies, which a rule
+handed no confinement reads none of; `Skipped`; a positive control for each confinement something uses today, an
+allowed use in the assembly that makes it; and the findings. Fifteen mutations prove them: the demo left out, no
+confinement, a member misspelt, each of the eight controls' confinements taken away, and a colour, a brush, a lookup
+and a window planted in the library. The planted lookup is suppressed for `BNCQ3003`, as the two allowed ones are,
+which would otherwise refuse it at the build. The test was first named `Colours_…`, and every one of the fifteen came
+back `wrong-killer` naming nobody, though each had tripped the guard it was aimed at first: `mutate-gates` reads a
+failing gate test by its first word, `Every`, `The`, `A` or `No`, as `BNAQ1005`'s gate had already found. It is
+`No_colour_brush_lookup_or_window_is_made_outside_where_it_is_confined`, and all fifteen were killed as declared.
+
+**The rule's rows went to `src/AGENTS.md`, beside `BNXQ1012`'s and `BNXQ1021`'s**, where the rules over the code
+under `src` are kept; the plan named only `.github/AGENTS.md` and `tests/AGENTS.md`, which hold the rest of its rows.
+AgentBaseline is not read: this project does not reference its assembly, and its one window is its own.
+
+## The `theme-audit` tool is pinned beside the library the tests read
+
+Plan 00042, decision 7, Brian's choice of 2026-12-30. Installed `--global`, the tool a contributor ran was whatever
+they had installed last, while `ReferenceAuditTests` reads the library at `Directory.Packages.props`' pin, and a
+release of it has moved the report's digests before: `2026.4.1216` moved three. The tool is now a local one, pinned
+at XamlQuality's version with `rollForward` false, and the README, `theme-audit.json` and the tests' messages say
+`dotnet tool restore`, then `dotnet theme-audit …`. `FamilyConventionTests` fails while the two versions differ.
+Measured at the pin: `report --check` and `compat --check` found both up to date.
+
+**The manifest is the root's `dotnet-tools.json`, not `.config/dotnet-tools.json` as the plan said.** The `.NET` SDK
+finds either; `repo-conventions` holds every top-level directory git tracks to an `AGENTS.md` and a `CLAUDE.md` of its
+own, which a folder holding one file would have needed for nothing.
+
+## `BNCQ1002` names DiffPlex
+
+Plan 00042, decision 8, Brian's choice of 2026-12-30. The root `.editorconfig` sets
+`bennewitz_ninja_codequality.BNCQ1002.namespaces = System.Text.Json.Nodes, Newtonsoft.Json.Linq, DiffPlex`. The list
+replaces the rule's defaults, so it names them as well. The build now refuses a DiffPlex type on a public surface, as
+`BNAQ1002` refuses it in the gate over the compiled model. The gate's DiffPlex control takes a suppression with its
+reason, as its stock control already had; it is the only public signature outside the model naming DiffPlex, and the
+solution builds with warnings as errors. The mutation that leaked a DiffPlex type became a build kill naming
+`BNCQ1002`, and the same leak behind a suppression is the gate's kill, as `BNCQ1001`'s and `BNCQ1004`'s are; this
+answers what had kept the option off, that the gate's mutation would become a build kill.
+
+## A macOS job GitHub found no machine for runs again once
+
+Plan 00042, decision 9, Brian's choice of 2026-12-30: Inspections' `rerun-dropped-macos.yml`, watching the workflow
+`CI` and the job `Build & Test (macos-latest)`. GitHub sometimes finds a macOS job no machine and cancels it after
+fifteen minutes with no step run, and CI then fails with nothing wrong, as PR #77's did. The workflow acts on a first
+attempt alone, and runs the failed jobs again only when the one job that did not succeed or skip is that job,
+cancelled, with no step. It runs from `main`'s copy only, so nothing exercises it before it merges, and
+`FamilyConventionTests` holds both names to ones `ci.yml` gives, a rename otherwise leaving it never running and
+saying nothing.
+
+**Its decision read against twelve real failed runs here first**, through `gh api` and the workflow's own `jq`, read
+only: it answered true for the eight whose macOS job was cancelled having run no step, and false for the four that
+failed for a reason of their own, two in which every job failed with steps run and two in which the Culture Leg
+failed.
+
+## The apps' start and exit lines wait for the logging plan
+
+Plan 00042, decision 11, Brian's choice of 2026-12-30: *"I want to address that plan near term and revisit 'no exit
+line on SIGTERM' in that plan, I would prefer to log on SIGTERM if possible."* Templates' *Log lines* has the shared
+entry point write `[App.Start]` and `[App.Exit]` and an app write neither. The demo and AgentBaseline write both by
+hand, with `app=` unquoted, the build's stamp for the version, and no line on SIGTERM; AppServices `2026.4.1210`'s
+`AppMain.RunDesktop` writes `[App.Exit] signal=SIGTERM`, so what Brian prefers is possible. The move belongs with the
+logging move plan 00032 parked, and is open item 72.

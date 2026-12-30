@@ -8,6 +8,18 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Added
 
+- **Three more failures that build without a word fail the tests** — plan 00042. XamlQuality's `BNXQ1022` runs as a
+  gate over the repository's markup: no dictionary's entry is a `<DynamicResource>`, which builds and makes a
+  `{DynamicResource}` taking it throw `InvalidCastException`. AssemblyQuality's `BNAQ1010` reads the library's and the
+  demo's compiled code, their compiled markup among it: a colour or a brush is made only in the palette, `DiffBrushes`
+  and the markup of the two palettes and the two compat dictionaries; a resource is looked up by name only where the
+  palette resolves its tokens and the presenter finds its text area's theme; and no window is constructed but one the
+  two assemblies declare. And the three assembly gates over the model and the UI assembly fail where their rule could
+  not read part of what it was handed, which it would otherwise report clean.
+- **CI packs both packages on every push** — plan 00042. A job, `pack`, packs the solution in Release and checks what
+  it packed with `scripts/assert-packages.cs`, as the release does, so a packaging mistake is found before a tag
+  rather than after one. And a CI run whose macOS job GitHub found no machine for, and cancelled having run nothing,
+  runs that job again once.
 - **Two silent failures fail the tests** — open item 64. XamlQuality's `BNXQ1012` and `BNXQ1021` run as gates:
   no markup in the repository asks for a binding the XAML compiler does not check, a `{ReflectionBinding}` or a
   `{Binding}` under `x:CompileBindings="False"`, whose wrong path would show only as a warning in a running
@@ -79,6 +91,14 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Changed
 
+- **CodeQuality's `BNCQ1002` names DiffPlex** — plan 00042. The build now refuses a DiffPlex type on a public
+  surface, as the assembly gate has over the compiled model, beside the two namespaces the rule covers by default.
+- **`theme-audit` is a local tool, pinned beside the library the tests read** — plan 00042. `dotnet tool restore`
+  installs it from `dotnet-tools.json`, and `dotnet theme-audit compat`, `report` and `inventory` run it, so a
+  contributor's tool is the version the tests compare with, and a test fails when the two part.
+- **The release builds every project under one stamp** — plan 00042. Its build is given `-p:BuildTimestamp`, so every
+  assembly of a release carries the same file version, which each project otherwise took from the time it was
+  evaluated.
 - **The UI package no longer lists DiffPlex as a dependency of its own.** It reaches DiffPlex through the model's
   package, which declares it, so a host restores the same packages as before. Transitive pinning, which wrote it
   there, is off.
