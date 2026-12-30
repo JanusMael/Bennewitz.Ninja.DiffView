@@ -4,8 +4,9 @@ using Bennewitz.Ninja.XamlQuality.Rules;
 namespace Bennewitz.Ninja.DiffView.Tests;
 
 /// <summary>
-/// Two things that build and then fail without a word: a binding Avalonia's XAML compiler does not check, and a
-/// lookup of a resource that varies by theme which passes no theme variant.
+/// Three things that build and then fail without a word: a binding Avalonia's XAML compiler does not check, a lookup
+/// of a resource that varies by theme which passes no theme variant, and a dictionary entry that is a
+/// <c>&lt;DynamicResource&gt;</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -37,6 +38,13 @@ namespace Bennewitz.Ninja.DiffView.Tests;
 /// the library's assembly, where both lookups are, and the demo's, a host whose code may come to look a token up.
 /// AgentBaseline's is not one this project references, and its code looks no resource up by name.
 /// </para>
+/// <para>
+/// ⭐ <b><c>&lt;DynamicResource x:Key="B" ResourceKey="T"/&gt;</c> builds, and a <c>{DynamicResource B}</c> that takes
+/// it throws <c>InvalidCastException</c></b>, where a <c>{StaticResource B}</c> is drawn in <c>T</c>'s colour.
+/// <c>BNXQ1022</c>, from <c>2026.4.1224</c>, turned on by Brian's choice of 2026-12-30, plan 00042. Every entry it reads
+/// here is an alias of a compat dictionary, which <c>theme-audit compat</c> writes as a <c>&lt;StaticResource&gt;</c>,
+/// so the gate holds what the tool writes as well as what is written by hand.
+/// </para>
 /// </remarks>
 public sealed class SilentFailureTests
 {
@@ -50,6 +58,18 @@ public sealed class SilentFailureTests
     /// <summary>The lookups by a literal key the scanned markup defines: the presenter's of its text area's theme.</summary>
     /// <remarks>A floor of the same kind as <see cref="BindingFloor"/>.</remarks>
     private const int LookupFloor = 1;
+
+    /// <summary>
+    /// Well under the entries naming another key that the scanned markup holds: 1,059 on 2026-12-30, 1,019 in the
+    /// Fluent compat dictionary and 40 in the Simple one, and none written by hand.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>Not a floor at the population</b>, as <see cref="BindingFloor"/> is, because <c>theme-audit compat</c> rewrites
+    /// those dictionaries with every theme release. What it guards is a zero, a scan with nothing to read, as
+    /// <c>AssemblyQualityTests</c>' shadow floor does; and it is over the Simple dictionary's 40, so a scan that stopped
+    /// reading the Fluent one trips it too.
+    /// </remarks>
+    private const int EntryFloor = 200;
 
     [Fact]
     public void No_markup_asks_for_a_binding_the_compiler_does_not_check()
@@ -95,6 +115,24 @@ public sealed class SilentFailureTests
             result.Findings.Count == 0,
             "Lookups with no theme variant of a key markup defines only in variants' theme dictionaries, which such a "
             + "lookup never searches, so it finds nothing in any variant. Pass ActualThemeVariant:" + Environment.NewLine
+            + string.Join(Environment.NewLine, result.Findings.Select(f => "  " + f)));
+    }
+
+    [Fact]
+    public void No_dictionary_entry_is_a_dynamic_resource()
+    {
+        XamlRuleResult result = new DynamicResourceEntryRule().Analyze(XamlScanContext.Load(RepoPaths.Source("src")));
+
+        Assert.True(
+            result.Inspected >= EntryFloor,
+            $"BNXQ1022 inspected {result.Inspected} entries naming another key in the repository's markup, which holds "
+            + $"about a thousand in its compat dictionaries, under the floor of {EntryFloor}: the scan is not reading what "
+            + "it should, and a clean result would mean nothing.");
+
+        Assert.True(
+            result.Findings.Count == 0,
+            "Dictionary entries that are a DynamicResource, which build, and which a {DynamicResource} taking them throws "
+            + "InvalidCastException for. Write each as a <StaticResource>, which both take:" + Environment.NewLine
             + string.Join(Environment.NewLine, result.Findings.Select(f => "  " + f)));
     }
 }
