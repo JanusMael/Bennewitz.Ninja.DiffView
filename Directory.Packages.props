@@ -94,7 +94,8 @@
          anchors read, and neither new rule runs here, the gates constructing each rule they run.
          Open item 63 moved XamlQuality to 2026.4.1216, whose sources move several rules the gates construct:
          a probe read every rule over one commit at both pins, and none of the 66 readings both take moved.
-         Its ten new rules, BNXQ1012 to BNXQ1021, run nowhere here, and its theme audit digests each file
+         Of its ten new rules, BNXQ1012 to BNXQ1021, item 64 made two gates, BNXQ1012 and BNXQ1021, in
+         SilentFailureTests, and the other eight run nowhere here. Its theme audit digests each file
          from that file's own source, which moved three digests of docs/theme-audit.md.
          Open item 68 moved it to 2026.4.1224 beside CodeQuality: the same probe found all 126 readings both pins
          take unmoved, and its one new rule, BNXQ1022, runs nowhere here; the theme audit's references read the same.
