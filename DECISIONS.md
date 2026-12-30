@@ -7169,3 +7169,66 @@ entry point write `[App.Start]` and `[App.Exit]` and an app write neither. The d
 hand, with `app=` unquoted, the build's stamp for the version, and no line on SIGTERM; AppServices `2026.4.1210`'s
 `AppMain.RunDesktop` writes `[App.Exit] signal=SIGTERM`, so what Brian prefers is possible. The move belongs with the
 logging move plan 00032 parked, and is open item 72.
+
+## A build leaves the native libraries' debug symbols in the NuGet cache, but for Skia's in a Debug build of the demo
+
+**Drift from plan 00042, which names no such change, taken into its pull request by Brian on 2026-12-30:** "you can
+put it into the existing PR", and then the switch, to keep SkiaSharp's in a Debug build of the demo, for that build's
+own platform only, and none in the tests or in Release. The plan stays as approved; this entry and item 71 are its
+record.
+
+Every build copied SkiaSharp's and HarfBuzzSharp's native `.pdb` files, for `win-x64`, `win-x86` and `win-arm64`, into
+every project that can reach Avalonia, and named them in that project's `.deps.json`. Nothing reads them in an output
+but a debugger stepping into a native library, and they stay in the NuGet cache whatever a build copies. Templates
+measured 6.0 GB of them in `C:\c\cl\DiffView` and its worktrees, and 1.3 GB in `Bennewitz.Ninja.DiffView`.
+
+The root `Directory.Build.targets` carries Templates' text, a target after `ResolvePackageAssets` that takes the
+`.pdb` files out of `NativeCopyLocalItems` and `RuntimeTargetsCopyLocalItems`, the lists both the copy and the
+`.deps.json` are made from, but for those of each library `KeepNativeSymbols` names, for the platform the SDK runs on
+or a publish is for. The demo's project names SkiaSharp in Debug. **That text is
+JanusMael/Bennewitz.Ninja.Templates#166's**, the first version, #165, having had no switch. It was taken from #166's
+branch at `e7e5a72` while it was open, Templates told that DiffView carried it, and it merged unchanged as
+`b2c8b5e` the same day, the template's file on `main` the same blob as at `e7e5a72`. One sentence is changed, the one
+naming what holds it, which here is `FamilyConventionTests` and not Templates' `verify-release`.
+
+Measured over a clean Debug build of this worktree on the Windows box, SDK `11.0.101`, Avalonia `12.1.3`:
+
+| | Before | Templates' first version, #165 | With the switch, #166 |
+|---|---|---|---|
+| The seven projects' `bin` folders | 2347.9 MB | 1133.6 MB | 1213.8 MB |
+| Native `.pdb` files among them | 24, 1214.3 MB | none | 1, the demo's `runtimes/win-x64/native/libSkiaSharp.pdb`, 80.1 MB |
+| `.deps.json` files naming a `.pdb` | 6 | none | 2, the demo's own and the copy of it beside the tests that reference the demo |
+| Each of the four outputs that reach Avalonia | about 580 MB | about 277 MB | about 280 MB, and the demo's 357.3 MB |
+| Native libraries in each of those | 49 | 49 | 49 |
+| The demo's `win-x64` self-contained Release publish, untrimmed | 223.7 MB, 2 `.pdb` | 123.6 MB, none | 123.6 MB, none |
+| The demo's `win-x64` self-contained Debug publish | | | 204.1 MB, `libSkiaSharp.pdb` alone |
+| The trim check's `linux-x64` publish | 54.2 MB, no `IL` warning | 54.2 MB, no `IL` warning | 54.2 MB, no `IL` warning |
+
+The `linux-x64` publish carried no `.pdb` before: only the Windows packages carry one. A trimmed `win-x64` publish of
+the demo fails on `IL2026` in the runtime's own `ComActivator`, before the change as after it, so the Windows Release
+publish was measured untrimmed; CI trims for `linux-x64` alone. The copy of the demo's `.deps.json` beside the tests
+is what a reference to an app always puts there: it names the `.pdb` that only the demo's own output holds, and nothing
+runs the demo from the tests' output.
+
+**An incremental build removes a copy it no longer makes**, so a desk that built before the change has the symbols
+gone after its next build and needs no clean one: measured, a Debug build of the demo kept
+`runtimes/win-x64/native/libSkiaSharp.pdb`, and the next, with `-p:KeepNativeSymbols=`, left none.
+
+**Both apps started**, launched once each on Brian's word: the demo and AgentBaseline each opened its window and wrote
+`[App.Start]` and `[App.Window]`, with no error in either log, from a Debug build of the first version, #165's. The
+switch gives the demo's output back one of the files it held before any of this, so neither was launched again.
+
+**Two guards, each asking the build rather than a directory.**
+`FamilyConventionTests.The_native_libraries_debug_symbols_stay_in_the_nuget_cache` reads the test assembly's own
+`.deps.json`, which a build writes from the lists it copies from, and finds no `.pdb` in it.
+`FamilyConventionTests.A_debug_build_of_the_demo_keeps_skias_symbols_for_its_own_platform_and_a_release_build_none`
+asks MSBuild what a Debug and a Release build of the demo would copy, as `verify-release` does, with the SDK said to
+run on `win-x64`: only the Windows packages carry a `.pdb`, so on Linux and macOS a Debug build keeps nothing whatever
+the switch says, and the question has to be put as Windows'. Each must find `libSkiaSharp`'s native assets before it
+may find no symbols among them, since a reading of nothing finds no symbols too.
+
+**Their blind spot is declared, not hidden.** Both ask of builds with no runtime identifier, whose natives come through
+`RuntimeTargetsCopyLocalItems` alone, so the target's `NativeCopyLocalItems` line acts only in a build for one
+runtime, as a publish is. The `family-conventions` set declares that line's removal green, and says why. The line was
+measured instead: a `win-x64` publish of the demo without it kept both native `.pdb` files, 100.1 MB, in Release and in Debug
+alike, and with it none in Release and Skia's alone in Debug.

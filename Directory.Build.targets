@@ -32,11 +32,47 @@
     <PublicVersion Condition="'$(PublicVersion)' == ''">$(Version)</PublicVersion>
   </PropertyGroup>
 
-  <!-- The native libraries' debug symbols stay in the NuGet cache: about 300 MB in every output that takes them, and nothing reads them there. -->
+  <!--
+    The native libraries' debug symbols stay in the NuGet cache, but for the ones KeepNativeSymbols names.
+    SkiaSharp and HarfBuzzSharp ship a .pdb for each of three Windows platforms, about 300 MB together, and
+    without this every build copies all of them to the output of every project that can reach Avalonia, tests
+    included.
+
+    KeepNativeSymbols is a list of libraries, such as SkiaSharp;HarfBuzzSharp, to be able to debug into:
+    each one's symbols for the platform the build runs on, or the one it is published for, are copied beside
+    the library, where a debugger looks first. The app's own project names SkiaSharp for a Debug build. On
+    the command line, -p:KeepNativeSymbols=SkiaSharp keeps them in any build, a list has %3B between its
+    names, and -p:KeepNativeSymbols= keeps none.
+
+    A single-file publish never holds symbols: the SDK refuses them (NETSDK1142). Kept, they are published
+    beside the executable, while the library itself is unpacked to a temporary folder at each start, so a
+    debugger must be given the publish folder, or the NuGet cache, as a symbol path.
+
+    Here, before anything copies: the lists below feed the build's copy, the publish and the app's
+    .deps.json alike. A package's own .NET symbols are in another list and are left alone.
+    FamilyConventionTests holds all of this here, as verify-release does in Bennewitz.Ninja.Templates, whose
+    text this is (JanusMael/Bennewitz.Ninja.Templates#166).
+
+    ⚠ WithMetadataValue, not a condition on item metadata: `dotnet new` drops such a condition from the file it
+    generates, and the Remove would then take every native library too.
+  -->
   <Target Name="LeaveNativeSymbolsInTheCache" AfterTargets="ResolvePackageAssets">
     <ItemGroup>
-      <NativeCopyLocalItems Remove="@(NativeCopyLocalItems->WithMetadataValue('Extension', '.pdb'))" />
-      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems->WithMetadataValue('Extension', '.pdb'))" />
+      <!-- Unescaped, because a list given on the command line has its semicolons as %3B. -->
+      <_KeptNativeLibrary Include="$([MSBuild]::Unescape('$(KeepNativeSymbols)'))" />
+      <!-- The file is libSkiaSharp.pdb, and another library's may have no such prefix. -->
+      <_KeptNativeSymbol Include="@(_KeptNativeLibrary->'%(Identity).pdb');@(_KeptNativeLibrary->'lib%(Identity).pdb')"
+                         RuntimeIdentifier="$(NETCoreSdkRuntimeIdentifier)" />
+
+      <!-- With a runtime identifier the SDK resolves that platform alone, into the first list. -->
+      <_NativeSymbol Include="@(NativeCopyLocalItems->WithMetadataValue('Extension', '.pdb'))" />
+      <_NativeSymbol Remove="@(_KeptNativeSymbol)" MatchOnMetadata="Filename" MatchOnMetadataOptions="CaseInsensitive" />
+      <NativeCopyLocalItems Remove="@(_NativeSymbol)" />
+
+      <!-- Without one it resolves every platform, into the second. -->
+      <_RuntimeSymbol Include="@(RuntimeTargetsCopyLocalItems->WithMetadataValue('Extension', '.pdb'))" />
+      <_RuntimeSymbol Remove="@(_KeptNativeSymbol)" MatchOnMetadata="Filename;RuntimeIdentifier" MatchOnMetadataOptions="CaseInsensitive" />
+      <RuntimeTargetsCopyLocalItems Remove="@(_RuntimeSymbol)" />
     </ItemGroup>
   </Target>
 </Project>

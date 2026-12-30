@@ -179,15 +179,15 @@
     {
       "name": "a build copies the native libraries' debug symbols again",
       "file": "Directory.Build.targets",
-      "old": "  <Target Name=\"LeaveNativeSymbolsInTheCache\" AfterTargets=\"ResolvePackageAssets\">\n    <ItemGroup>\n      <NativeCopyLocalItems Remove=\"@(NativeCopyLocalItems->WithMetadataValue('Extension', '.pdb'))\" />\n      <RuntimeTargetsCopyLocalItems Remove=\"@(RuntimeTargetsCopyLocalItems->WithMetadataValue('Extension', '.pdb'))\" />\n    </ItemGroup>\n  </Target>\n",
-      "new": "",
+      "old": "<Target Name=\"LeaveNativeSymbolsInTheCache\" AfterTargets=\"ResolvePackageAssets\">",
+      "new": "<Target Name=\"LeaveNativeSymbolsInTheCache\" AfterTargets=\"NoTargetThisBuildRuns\">",
       "killer": "The_native_libraries_debug_symbols_stay_in_the_nuget_cache",
       "says": "native .pdb file(s)"
     },
     {
       "name": "the runtime targets' debug symbols are copied again",
       "file": "Directory.Build.targets",
-      "old": "      <RuntimeTargetsCopyLocalItems Remove=\"@(RuntimeTargetsCopyLocalItems->WithMetadataValue('Extension', '.pdb'))\" />\n",
+      "old": "      <RuntimeTargetsCopyLocalItems Remove=\"@(_RuntimeSymbol)\" />\n",
       "new": "",
       "killer": "The_native_libraries_debug_symbols_stay_in_the_nuget_cache",
       "says": "native .pdb file(s)"
@@ -204,10 +204,59 @@
     {
       "name": "the native items of a build for one runtime keep their symbols",
       "file": "Directory.Build.targets",
-      "old": "      <NativeCopyLocalItems Remove=\"@(NativeCopyLocalItems->WithMetadataValue('Extension', '.pdb'))\" />\n",
+      "old": "      <NativeCopyLocalItems Remove=\"@(_NativeSymbol)\" />\n",
       "new": "",
       "expect": "green",
-      "because": "the blind spot of a reading of this test assembly's own build: it builds with no runtime identifier, so its natives come through RuntimeTargetsCopyLocalItems alone, and NativeCopyLocalItems carries them only in a build for one runtime, as a publish is. That line was measured, by a win-x64 publish of the demo that kept no native .pdb with it and two without it"
+      "because": "the blind spot of both readings, which ask of builds with no runtime identifier: their natives come through RuntimeTargetsCopyLocalItems alone, and NativeCopyLocalItems carries them only in a build for one runtime, as a publish is. That line was measured instead, by a win-x64 Release publish of the demo that kept no native .pdb with it and both of them without it"
+    },
+    {
+      "name": "the demo keeps no symbols to debug into",
+      "file": "src/DiffView.Demo/DiffView.Demo.csproj",
+      "old": "    <KeepNativeSymbols Condition=\"'$(Configuration)' == 'Debug'\">SkiaSharp</KeepNativeSymbols>\n",
+      "new": "",
+      "killer": "A_debug_build_of_the_demo_keeps_skias_symbols_for_its_own_platform_and_a_release_build_none",
+      "says": "A Debug build of the demo keeps the native symbols []"
+    },
+    {
+      "name": "the demo keeps Skia's symbols in Release too",
+      "file": "src/DiffView.Demo/DiffView.Demo.csproj",
+      "old": "<KeepNativeSymbols Condition=\"'$(Configuration)' == 'Debug'\">SkiaSharp</KeepNativeSymbols>",
+      "new": "<KeepNativeSymbols>SkiaSharp</KeepNativeSymbols>",
+      "killer": "A_debug_build_of_the_demo_keeps_skias_symbols_for_its_own_platform_and_a_release_build_none",
+      "says": "A Release build of the demo keeps the native symbols [runtimes/win-x64/native/libSkiaSharp.pdb]"
+    },
+    {
+      "name": "a kept library's symbols are kept for every platform",
+      "file": "Directory.Build.targets",
+      "old": "MatchOnMetadata=\"Filename;RuntimeIdentifier\"",
+      "new": "MatchOnMetadata=\"Filename\"",
+      "killer": "A_debug_build_of_the_demo_keeps_skias_symbols_for_its_own_platform_and_a_release_build_none",
+      "says": "A Debug build of the demo keeps the native symbols [runtimes/win-arm64/native/libSkiaSharp.pdb"
+    },
+    {
+      "name": "a kept library's symbols are kept for another platform than the SDK's",
+      "file": "Directory.Build.targets",
+      "old": "RuntimeIdentifier=\"$(NETCoreSdkRuntimeIdentifier)\"",
+      "new": "RuntimeIdentifier=\"win-arm64\"",
+      "killer": "A_debug_build_of_the_demo_keeps_skias_symbols_for_its_own_platform_and_a_release_build_none",
+      "says": "A Debug build of the demo keeps the native symbols [runtimes/win-arm64/native/libSkiaSharp.pdb]"
+    },
+    {
+      "name": "a kept library is looked for without its lib prefix",
+      "file": "Directory.Build.targets",
+      "old": "@(_KeptNativeLibrary->'%(Identity).pdb');@(_KeptNativeLibrary->'lib%(Identity).pdb')",
+      "new": "@(_KeptNativeLibrary->'%(Identity).pdb')",
+      "killer": "A_debug_build_of_the_demo_keeps_skias_symbols_for_its_own_platform_and_a_release_build_none",
+      "says": "A Debug build of the demo keeps the native symbols []"
+    },
+    {
+      "name": "the build reading asks for a list the SDK does not make",
+      "file": "tests/DiffView.Avalonia.Tests/FamilyConventionTests.cs",
+      "old": "[\"RuntimeTargetsCopyLocalItems\", \"NativeCopyLocalItems\"]",
+      "new": "[\"RuntimeTargetCopyLocalItems\", \"NativeCopyLocalItems\"]",
+      "killer": "A_debug_build_of_the_demo_keeps_skias_symbols_for_its_own_platform_and_a_release_build_none",
+      "says": "resolves no native asset of libSkiaSharp's in Debug",
+      "because": "an item type the SDK does not make still prints as an empty array, so a reading of the wrong list finds no symbols because it finds nothing, and must say so"
     },
     {
       "name": "CI lists its runners in another order",
