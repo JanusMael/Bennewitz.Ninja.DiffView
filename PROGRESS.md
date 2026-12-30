@@ -2357,6 +2357,11 @@ wording.
 
     **Brian chose on 2026-12-21, through `/choices`:** with the next change to §9, beside the two readings above.
 
+    ✅ **Done 2026-12-30, on plan 00041's branch `claude/trusting-raman-4562c3`**, in a commit of its own after the
+    plan's step 4, which moved §9's Linux readings to `docs/ui-automation-notes.md`'s *On Linux, and on this box in
+    particular*: QuailTail's `import` reading stands beside the bullet that says `import` works in no form, and the
+    AT-SPI reading and the off-screen display each as a bullet of their own after it.
+
 55. **Two more readers of a run read it from a line's start — PR #64's first CI run, 2026-12-14.** On a CI runner
     `dotnet test` colours what it writes into a pipe as well, starting each line it colours with an escape and the
     line after with the reset, and `mutate-behaviour` read every kill there as a host that died until `Judge.Plain`
