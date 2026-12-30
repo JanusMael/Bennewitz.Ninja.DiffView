@@ -157,6 +157,10 @@ public sealed class AssemblyQualityTests
             a => a.Name?.StartsWith(UiFramework, StringComparison.Ordinal) == true);
 
         AssemblyRuleResult result = rule.Analyze(model);
+        Assert.True(
+            result.Skipped.Count == 0,
+            "BNAQ1002 could not read all of DiffView.Core's public surface, so a clean result covers only what it read:"
+            + Environment.NewLine + string.Join(Environment.NewLine, result.Skipped.Select(s => "  " + s)));
         Assert.True(result.Inspected > 0, "BNAQ1002 examined no signatures at all.");
         Assert.True(
             result.Findings.Count == 0,
@@ -227,6 +231,10 @@ public sealed class AssemblyQualityTests
 
         CancellationTokenRule rule = new();
         AssemblyRuleResult result = rule.Analyze(model);
+        Assert.True(
+            result.Skipped.Count == 0,
+            "BNAQ1001 could not read all of DiffView.Core's public methods, so a clean result covers only what it read:"
+            + Environment.NewLine + string.Join(Environment.NewLine, result.Skipped.Select(s => "  " + s)));
 
         Assert.True(result.Inspected > 0, "BNAQ1001 examined no tokens at all — it has stopped looking.");
         Assert.True(
@@ -263,6 +271,10 @@ public sealed class AssemblyQualityTests
 
         AssemblyScanContext model = Scan("DiffView.Core");
         AssemblyRuleResult result = rule.Analyze(model);
+        Assert.True(
+            result.Skipped.Count == 0,
+            "BNAQ1004 could not load all of DiffView.Core's types and references, so a clean result covers only what it read:"
+            + Environment.NewLine + string.Join(Environment.NewLine, result.Skipped.Select(s => "  " + s)));
         Assert.True(result.Inspected >= ShadowFloor, $"BNAQ1004 read {result.Inspected} types in DiffView.Core, below the floor of {ShadowFloor}: it has largely stopped reading.");
         Assert.True(
             result.Findings.Count == 0,
@@ -271,6 +283,10 @@ public sealed class AssemblyQualityTests
 
         AssemblyScanContext ui = Scan("DiffView.Avalonia");
         AssemblyRuleResult uiResult = rule.Analyze(ui);
+        Assert.True(
+            uiResult.Skipped.Count == 0,
+            "BNAQ1004 could not load all of DiffView.Avalonia's types and references, so a clean result covers only what it read:"
+            + Environment.NewLine + string.Join(Environment.NewLine, uiResult.Skipped.Select(s => "  " + s)));
         Assert.True(uiResult.Inspected >= ShadowFloor, $"BNAQ1004 read {uiResult.Inspected} types in DiffView.Avalonia, below the floor of {ShadowFloor}: it has largely stopped reading.");
         Assert.True(
             uiResult.Findings.Count == 0,
