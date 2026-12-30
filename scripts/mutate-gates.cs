@@ -71,6 +71,7 @@ const string AssemblyGate = "tests/DiffView.Avalonia.Tests/AssemblyQualityTests.
 const string GridGate = "tests/DiffView.Avalonia.Tests/GridSlotTests.cs";
 const string TooltipGate = "tests/DiffView.Avalonia.Tests/TooltipCoverageTests.cs";
 const string SilentGate = "tests/DiffView.Avalonia.Tests/SilentFailureTests.cs";
+const string ConfinedGate = "tests/DiffView.Avalonia.Tests/ConfinementTests.cs";
 const string CoreSource = "src/DiffView.Core/DiffSearch.cs";
 const string CoreProject = "src/DiffView.Core/DiffView.Core.csproj";
 const string UiProject = "src/DiffView.Avalonia/DiffView.Avalonia.csproj";
@@ -111,7 +112,7 @@ const string PackagingGate = "tests/DiffView.Avalonia.Tests/PackagingTests.cs";
 // assertion to fail under at least one mutation. A mutation proves only the assert it trips first —
 // a test stops there — so "killed by the test it names" says nothing about the asserts after it.
 // PackagingTests is shared with checks this plan does not own, so only the nuspec gate's method is in.
-string[] GateFiles = [A11yGate, PartsGate, AssemblyGate, GridGate, TooltipGate, SilentGate];
+string[] GateFiles = [A11yGate, PartsGate, AssemblyGate, GridGate, TooltipGate, SilentGate, ConfinedGate];
 (string File, string Method) NuspecGate = (PackagingGate, "The_model_package_declares_exactly_the_dependencies_it_should");
 
 const string A11yClass = "Bennewitz.Ninja.DiffView.Tests.AccessibilityCoverageTests";
@@ -121,6 +122,8 @@ const string PackagingClass = "Bennewitz.Ninja.DiffView.Tests.PackagingTests";
 const string GridClass = "Bennewitz.Ninja.DiffView.Tests.GridSlotTests";
 const string TooltipClass = "Bennewitz.Ninja.DiffView.Tests.TooltipCoverageTests";
 const string SilentClass = "Bennewitz.Ninja.DiffView.Tests.SilentFailureTests";
+const string ConfinedClass = "Bennewitz.Ninja.DiffView.Tests.ConfinementTests";
+const string ConfinedTest = "Colours_brushes_lookups_and_windows_are_made_only_where_they_are_confined";
 
 bool list = false;
 bool force = false;
@@ -1094,6 +1097,92 @@ List<Mutation> mutations =
             @"(<ResourceDictionary x:Key=""Dark"">)",
             "$1\n      <DynamicResource x:Key=\"DiffView.MutationAliasBrush\" ResourceKey=\"DiffView.PaneBackgroundBrush\" />"),
         "No_dictionary_entry_is_a_dynamic_resource"),
+
+    // ---- BNAQ1010, plan 00042: a colour, a brush, a lookup by name and a window are made only where they are
+    // confined. One test, which reads once: the subject first, then the floor, Skipped, a positive control for each
+    // confinement something uses today, and the findings.
+    new("BNAQ1010 is not handed the demo", ConfinedClass,
+        () => Sub(ConfinedGate, @", typeof\(Demo\.MainWindow\)\.Assembly\)", ")"),
+        ConfinedTest),
+
+    // ⛔ Handed no confinement, the rule reads nothing and reports clean.
+    new("BNAQ1010 is handed no confinement", ConfinedClass,
+        () => Sub(ConfinedGate, @"new ConfinedUseRule\(Confinements\)", "new ConfinedUseRule([])"),
+        ConfinedTest),
+
+    new("a BNAQ1010 confinement names a member its type does not declare", ConfinedClass,
+        () => Sub(ConfinedGate, @"""Avalonia\.Media\.Color"", ""FromUInt32""", @"""Avalonia.Media.Color"", ""FromUint32"""),
+        ConfinedTest),
+
+    // Each positive control, blinded by taking its confinement out of what the rule is handed.
+    new("BNAQ1010 is not asked about constructing a SolidColorBrush", ConfinedClass,
+        () => Sub(ConfinedGate, @"\n {8}SolidBrushes,", ""),
+        ConfinedTest),
+
+    new("BNAQ1010 is not asked about constructing an ImmutableSolidColorBrush", ConfinedClass,
+        () => Sub(ConfinedGate, @"\n {8}ImmutableBrushes,", ""),
+        ConfinedTest),
+
+    new("BNAQ1010 is not asked about Color.Parse", ConfinedClass,
+        () => Sub(ConfinedGate, @"\n {8}ColourParse,", ""),
+        ConfinedTest),
+
+    new("BNAQ1010 is not asked about Color.FromUInt32", ConfinedClass,
+        () => Sub(ConfinedGate, @"\n {8}ColourFromUInt32,", ""),
+        ConfinedTest),
+
+    new("BNAQ1010 is not asked about the named colours", ConfinedClass,
+        () => Sub(ConfinedGate, @"\n {8}NamedColours,", ""),
+        ConfinedTest),
+
+    new("BNAQ1010 is not asked about the named brushes", ConfinedClass,
+        () => Sub(ConfinedGate, @"\n {8}NamedBrushes,", ""),
+        ConfinedTest),
+
+    new("BNAQ1010 is not asked about TryFindResource", ConfinedClass,
+        () => Sub(ConfinedGate, @"\n {8}TryFindLookups,", ""),
+        ConfinedTest),
+
+    new("BNAQ1010 is not asked about constructing a window", ConfinedClass,
+        () => Sub(ConfinedGate, @"\n {8}Windows,", ""),
+        ConfinedTest),
+
+    // A colour, a brush, a lookup and a window, each made in the library outside where it is confined.
+    new("the library parses a colour outside the palette", ConfinedClass,
+        () => Write(UiProbe,
+            "namespace Bennewitz.Ninja.DiffView;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal static class MutationProbe\n{\n"
+            + "    internal static global::Avalonia.Media.Color Planted() => global::Avalonia.Media.Color.Parse(\"#010203\");\n}\n"),
+        ConfinedTest),
+
+    new("the library makes a brush outside the palette", ConfinedClass,
+        () => Write(UiProbe,
+            "namespace Bennewitz.Ninja.DiffView;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal static class MutationProbe\n{\n"
+            + "    internal static global::Avalonia.Media.IBrush Planted() => new global::Avalonia.Media.SolidColorBrush(0xFF010203);\n}\n"),
+        ConfinedTest),
+
+    // BNCQ3003 refuses a lookup by name at the build, so the planted one is suppressed, as the two allowed ones are.
+    new("the library looks a resource up by name outside the palette", ConfinedClass,
+        () => Write(UiProbe,
+            "namespace Bennewitz.Ninja.DiffView;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal static class MutationProbe\n{\n"
+            + "#pragma warning disable BNCQ3003\n"
+            + "    internal static bool Planted(global::Avalonia.Controls.Control control) =>\n"
+            + "        global::Avalonia.Controls.ResourceNodeExtensions.TryFindResource(control, \"DiffView.PaneBackgroundBrush\", out _);\n"
+            + "#pragma warning restore BNCQ3003\n}\n"),
+        ConfinedTest),
+
+    new("the library constructs a window", ConfinedClass,
+        () => Write(UiProbe,
+            "namespace Bennewitz.Ninja.DiffView;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal static class MutationProbe\n{\n"
+            + "    internal static global::Avalonia.Controls.Window Planted() => new global::Avalonia.Controls.Window();\n}\n"),
+        ConfinedTest),
 
     // ---- The parse-error claim. The a11y gate deliberately has NO assertion that markup parsed,
     // because every rule iterates ParsedFiles and silently drops a file that did not — so such an
