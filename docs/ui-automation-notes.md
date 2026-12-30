@@ -217,7 +217,22 @@ What stays here is this machine's and the demo's.
   back **solid black**. Reading that as "the compositor refuses grabs" is the mistake.
 - **`ffmpeg`'s `x11grab` by window id is what works here; ImageMagick's `import` does not**, in any
   form, though it is installed. `XAUTHORITY` matters — without it `x11grab` reports *outside the
-  screen size 0x0*, which reads like a compositor problem and is an auth one.
+  screen size 0x0*, which reads like a compositor problem and is an auth one. ⚠ **QuailTail measured `import`
+  otherwise on 2026-12-11**, on JanusHalo under Avalonia `12.1.3`: `import -window <id>` captured correct frames on
+  `:0`, XWayland under GNOME on Wayland, the id from `xdotool search --onlyvisible --pid` and the window on top and
+  unobscured. It took no root or region grab, which comes back solid black above, so both readings may hold; whether a
+  covered window grabs as well is unmeasured.
+- **Avalonia publishes an `AutomationId` over AT-SPI**, so the driver's paths of ids, Windows only today, could have a
+  Linux back end: on 2026-12-11 a run of QuailTail's under Xephyr, on Avalonia `12.1.3`, found `FollowTailCheckBox`, an
+  `AutomationProperties.AutomationId`, and `LinesList` by their AT-SPI accessible ids, as every Linux harness of its
+  repository has found controls since its `plans/00006`. An AT-SPI back end scoped to the demo's process is neither
+  written here nor measured.
+- **A driver need not borrow a desktop in use.** QuailTail's Linux harnesses run off screen since 2026-12-15, each on
+  an X display of its own, TigerVNC's `Xvnc` with `openbox`, started for one command and ended with it: all 31 pass
+  there unchanged, three at a time in 5.6 minutes, with nothing on the desktop. Its script names no application, so
+  this driver could run the same way; `xdotool` should work there, which QuailTail has read and not measured. It helps
+  only a program that speaks X11, and it tests neither the GPU nor GNOME's window manager. Whether DiffView takes it
+  up is Brian's.
 - **The main window is the one titled `DiffView Demo`, not the widest** — the F12 live-log window
   shares the class and is wider.
 - **The driver carries the entries above.** `popup` takes the viewable window that was not there at
