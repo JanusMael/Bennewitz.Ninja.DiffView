@@ -32,14 +32,14 @@ public sealed class ReferenceAuditTests
         string fresh = MarkdownReport.Render(result);
         string committedPath = result.Config.Resolve(result.Config.Report);
 
-        Assert.True(File.Exists(committedPath), $"{committedPath} is missing; run `theme-audit report`.");
+        Assert.True(File.Exists(committedPath), $"{committedPath} is missing; run `dotnet theme-audit report`.");
         string committed = Normalize(File.ReadAllText(committedPath));
         if (committed != Normalize(fresh))
         {
             string received = Path.ChangeExtension(committedPath, ".received.md");
             File.WriteAllText(received, fresh);
             Assert.Fail($"{result.Config.Relative(committedPath)} is stale: a fresh run differs (written to {result.Config.Relative(received)}). " +
-                        "Regenerate with `theme-audit compat` then `theme-audit report`, and commit the result.");
+                        "Regenerate with `dotnet theme-audit compat` then `dotnet theme-audit report`, and commit the result.");
         }
     }
 
@@ -52,14 +52,14 @@ public sealed class ReferenceAuditTests
         foreach (CompatOutcome outcome in result.Compat)
         {
             string committedPath = result.Config.Resolve(outcome.Config.Output);
-            Assert.True(File.Exists(committedPath), $"{committedPath} is missing; run `theme-audit compat`.");
+            Assert.True(File.Exists(committedPath), $"{committedPath} is missing; run `dotnet theme-audit compat`.");
             string committed = Normalize(File.ReadAllText(committedPath));
             if (committed != Normalize(outcome.Generation.Xml))
             {
                 string received = Path.ChangeExtension(committedPath, ".received.axaml");
                 File.WriteAllText(received, outcome.Generation.Xml);
                 Assert.Fail($"{result.Config.Relative(committedPath)} is stale: a fresh generation differs (written to {result.Config.Relative(received)}). " +
-                            "Regenerate with `theme-audit compat` and commit the result.");
+                            "Regenerate with `dotnet theme-audit compat` and commit the result.");
             }
 
             // Nothing had to fall back to a literal: every mapped and copied key closes over the target.
