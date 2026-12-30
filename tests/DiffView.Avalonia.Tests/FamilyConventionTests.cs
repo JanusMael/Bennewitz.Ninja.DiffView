@@ -1,19 +1,26 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace Bennewitz.Ninja.DiffView.Tests;
 
 /// <summary>
-/// What the workflows take from the family's conventions, plan 00042: CI packs on every push and checks what it packed,
-/// the release builds once under one stamp, and the macOS job of a CI run GitHub found no machine for is run again.
+/// What the repository takes from the family's conventions, plan 00042: CI packs on every push and checks what it
+/// packed, the release builds once under one stamp, the macOS job of a CI run GitHub found no machine for is run again,
+/// and the <c>theme-audit</c> tool is the version of the library the tests read.
 /// </summary>
 /// <remarks>
-/// Each reads a workflow's text with its comments left out, as <see cref="SuiteCountTests"/> does, so what a workflow
-/// does when it runs is GitHub's to show. The rerun workflow above all runs from <c>main</c>'s copy alone and acts only
-/// when GitHub drops a job, so what is held here is that the names it reads are ones CI gives, and the two clauses that
-/// keep it from running a real failure again.
+/// The workflows are read as text with their comments left out, as <see cref="SuiteCountTests"/> does, so what a
+/// workflow does when it runs is GitHub's to show. The rerun workflow above all runs from <c>main</c>'s copy alone and
+/// acts only when GitHub drops a job, so what is held here is that the names it reads are ones CI gives, and the two
+/// clauses that keep it from running a real failure again.
 /// </remarks>
 public sealed partial class FamilyConventionTests
 {
+    private const string ThemeAuditTool = "bennewitz.ninja.xamlquality.themeaudit";
+
+    private const string ThemeAuditLibrary = "Bennewitz.Ninja.XamlQuality";
+
     private const string PackJob = "pack";
 
     /// <summary>The form AutoVersioning's README gives: the building machine's local time, whose zone the generator records.</summary>
@@ -108,6 +115,52 @@ public sealed partial class FamilyConventionTests
         Assert.True(
             rerun.Contains("(.steps | length) == 0", StringComparison.Ordinal),
             $"{Rerun} runs again a job that ran a step, so a test that fails now and then is run until it passes.");
+    }
+
+    /// <summary>
+    /// <c>dotnet theme-audit</c> runs the tool <c>dotnet-tools.json</c> pins, and the tests that hold the report and the
+    /// compat dictionaries to a fresh run read the library <c>Directory.Packages.props</c> pins. A release of the tool has
+    /// moved the report's digests before, so the two at different versions disagree about what is stale.
+    /// </summary>
+    [Fact]
+    public void The_theme_audit_tool_is_pinned_at_the_version_of_the_library_the_tests_read()
+    {
+        string manifest = Path.Combine(RepoPaths.Root, "dotnet-tools.json");
+        Assert.True(File.Exists(manifest), "There is no dotnet-tools.json, so `dotnet theme-audit` runs no pinned tool.");
+
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(manifest));
+        JsonElement? tool = null;
+        if (document.RootElement.TryGetProperty("tools", out JsonElement tools))
+        {
+            foreach (JsonProperty entry in tools.EnumerateObject())
+            {
+                if (string.Equals(entry.Name, ThemeAuditTool, StringComparison.OrdinalIgnoreCase))
+                {
+                    tool = entry.Value;
+                }
+            }
+        }
+
+        Assert.True(tool is not null, $"dotnet-tools.json pins no {ThemeAuditTool}, so `dotnet theme-audit` finds no tool to run.");
+
+        string[] commands = tool.Value.TryGetProperty("commands", out JsonElement listed)
+            ? [.. listed.EnumerateArray().Select(command => command.GetString() ?? "")]
+            : [];
+        Assert.True(
+            commands.Contains("theme-audit", StringComparer.Ordinal),
+            $"dotnet-tools.json gives {ThemeAuditTool} no command theme-audit, which the README and theme-audit.json run.");
+
+        string? library = XDocument.Load(Path.Combine(RepoPaths.Root, "Directory.Packages.props"))
+            .Descendants("PackageVersion")
+            .FirstOrDefault(pin => (string?)pin.Attribute("Include") == ThemeAuditLibrary)?
+            .Attribute("Version")?.Value;
+        Assert.True(library is not null, $"Directory.Packages.props pins no {ThemeAuditLibrary}, so there is no version to hold the tool to.");
+
+        string? pinned = tool.Value.TryGetProperty("version", out JsonElement version) ? version.GetString() : null;
+        Assert.True(
+            pinned == library,
+            $"dotnet-tools.json pins {ThemeAuditTool} at {pinned}, and the tests read {ThemeAuditLibrary} at {library}: the "
+                + "tool would write a report and dictionaries the tests call stale, or pass what they refuse. Move both together.");
     }
 
     private static string[] Workflow(string name)

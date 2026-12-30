@@ -4,12 +4,13 @@
   // templates, AvaloniaEdit's theme files, Fluent's control templates (what any Fluent-styled
   // control may reach for), and ClaudeForge's views in its checkout, at its pin.
   //
-  // The tool is Bennewitz.Ninja.XamlQuality.ThemeAudit:
-  //   dotnet tool install --global Bennewitz.Ninja.XamlQuality.ThemeAudit
+  // The tool is Bennewitz.Ninja.XamlQuality.ThemeAudit, pinned in dotnet-tools.json at the
+  // version of the library the tests read:
+  //   dotnet tool restore
   //
-  //   theme-audit compat     regenerate Themes/Compat/*.Semi.axaml
-  //   theme-audit report     regenerate docs/theme-audit.md
-  //   … --check              the drift check the tests also run
+  //   dotnet theme-audit compat     regenerate Themes/Compat/*.Semi.axaml
+  //   dotnet theme-audit report     regenerate docs/theme-audit.md
+  //   … --check                     the drift check the tests also run
   "title": "DiffView theme audit",
   "report": "docs/theme-audit.md",
   "themes": [

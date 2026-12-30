@@ -1,6 +1,6 @@
 {
-  // What the workflows take from the family's conventions, plan 00042: CI's pack job, the release's one stamp, and the
-  // rerun of a dropped macOS job.
+  // What the repository takes from the family's conventions, plan 00042: CI's pack job, the release's one stamp, the
+  // rerun of a dropped macOS job, and the theme-audit tool's pin.
   //
   //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/family-conventions.json
   //
@@ -142,6 +142,39 @@
       "new": "",
       "killer": "The_macos_rerun_runs_again_only_a_first_attempt_and_only_a_job_that_ran_no_step",
       "says": "runs again a job that ran a step"
+    },
+    {
+      "name": "the tool moves without the library",
+      "file": "dotnet-tools.json",
+      "old": "\"version\": \"2026.4.1224\"",
+      "new": "\"version\": \"2026.4.1221\"",
+      "killer": "The_theme_audit_tool_is_pinned_at_the_version_of_the_library_the_tests_read",
+      "says": "pins bennewitz.ninja.xamlquality.themeaudit at 2026.4.1221, and the tests read Bennewitz.Ninja.XamlQuality at 2026.4.1224"
+    },
+    {
+      "name": "the manifest pins another tool",
+      "file": "dotnet-tools.json",
+      "old": "\"bennewitz.ninja.xamlquality.themeaudit\": {",
+      "new": "\"bennewitz.ninja.xamlquality\": {",
+      "killer": "The_theme_audit_tool_is_pinned_at_the_version_of_the_library_the_tests_read",
+      "says": "dotnet-tools.json pins no bennewitz.ninja.xamlquality.themeaudit"
+    },
+    {
+      "name": "the manifest gives the tool another command",
+      "file": "dotnet-tools.json",
+      "old": "\"theme-audit\"",
+      "new": "\"themeaudit\"",
+      "killer": "The_theme_audit_tool_is_pinned_at_the_version_of_the_library_the_tests_read",
+      "says": "no command theme-audit"
+    },
+    {
+      "name": "the reading looks for the pin of a library nothing pins",
+      "file": "tests/DiffView.Avalonia.Tests/FamilyConventionTests.cs",
+      "old": "private const string ThemeAuditLibrary = \"Bennewitz.Ninja.XamlQuality\";",
+      "new": "private const string ThemeAuditLibrary = \"Bennewitz.Ninja.XamlQuality.ThemeAudit\";",
+      "killer": "The_theme_audit_tool_is_pinned_at_the_version_of_the_library_the_tests_read",
+      "says": "Directory.Packages.props pins no Bennewitz.Ninja.XamlQuality.ThemeAudit",
+      "because": "the version compared against must be read from the pins, so a reading that finds none must say so rather than compare with nothing"
     },
     {
       "name": "CI lists its runners in another order",

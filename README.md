@@ -161,21 +161,22 @@ Simple key maps onto which Semi token, and why. The tool ships its own copies an
 committed dictionaries under `src/DiffView.Avalonia/Themes/Compat` are generated from *these*
 tables, so a change upstream cannot silently change what DiffView ships.
 
-Install the tool once:
+The tool is pinned in `dotnet-tools.json` at the root, at the version of the library the tests
+read, and a test fails when the two part. Restore it once per checkout:
 
 ```bash
-dotnet tool install --global Bennewitz.Ninja.XamlQuality.ThemeAudit
+dotnet tool restore
 ```
 
 `theme-audit.json` at the root names the themes (from the reference checkouts), the consumers
 and the compat dictionaries. Regenerate the dictionaries, then the report:
 
 ```bash
-theme-audit compat
+dotnet theme-audit compat
 ```
 
 ```bash
-theme-audit report
+dotnet theme-audit report
 ```
 
 `--check` on either writes nothing and exits 1 when the committed output differs from a fresh
@@ -186,7 +187,7 @@ the generated `Themes/Compat/*.Semi.axaml` dictionaries. The quick per-directory
 still there:
 
 ```bash
-theme-audit inventory reference/src/Semi.Avalonia/src/Semi.Avalonia/Themes/Light
+dotnet theme-audit inventory reference/src/Semi.Avalonia/src/Semi.Avalonia/Themes/Light
 ```
 
 ## The parts reference
