@@ -7,20 +7,20 @@ checks passed, each job counting what its twin counted; the pull request run's m
 runner it never got, and passed on a re-run. **Item 69 is on `fix/save-guard-hash`**, proven here, with item 70 after
 it. **Plan 00042, item 71, is on `claude/family-conventions-037e6d`**, proven here.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1250** here, `Passed!`
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1252** here, `Passed!`
 in `en-US` and again in `de-DE`, by local runs over plan 00042's branch on SDK `11.0.101` on 2026-12-30, as over
 item 69's and item 65's, and item 64's on .NET 10 before it: plan 00040's 1202, of which item
 55's 1192 and ten of the plan's own, none from item 62's mends, eighteen of item 61's in `InFlightTests`, six facts
 and four theories of twelve rows, twenty of item 51's, eighteen in `UnaccountedLinesTests` and two in `SaveTests`,
 all facts, none from item 63's pin, two of item 64's in `SilentFailureTests`, both facts, none from item 65's move
-or from items 66 to 68, one of item 69's in `SaveTests`, a fact, and seven of plan 00042's, five in
+or from items 66 to 68, one of item 69's in `SaveTests`, a fact, and nine of plan 00042's, seven in
 `FamilyConventionTests`, one in `SilentFailureTests` and one in `ConfinementTests`, all facts; none of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
 `scripts/mutate-gates.sh` carries **178** mutations and derives **120** guards from the gate files; CI runs its
 `--guards` half and its `--check` on Linux, and the last full run — over plan 00042's branch, on 2026-12-30, in
-four worktrees on SDK `11.0.101`, in 29.8 min — gave all 178 as declared: 155 killed by the test each names, 21 by the build and 2 green
+four worktrees on SDK `11.0.101`, in 43.4 min while another session's runs shared the box — gave all 178 as declared: 155 killed by the test each names, 21 by the build and 2 green
 by design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 120 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
 has been off for every run since the first of item 14's two lost three mutations to `MSB4166`, an MSBuild
@@ -2647,12 +2647,13 @@ wording.
     `theme-audit` is pinned in the root `dotnet-tools.json` at XamlQuality's version; `BNCQ1002` names DiffPlex; the
     three assembly gates refuse a scan that skipped part of its subject; and `BNXQ1022` and `BNAQ1010` run as gates,
     the second in `ConfinementTests`, which reads the library and the demo once, in 10.4 s. `FamilyConventionTests`
-    holds the workflows and the pin, proven by the set `tests/DiffView.Avalonia.Tests/Mutations/family-conventions.json`:
-    21 mutations as declared, its green one green. `scripts/mutate-gates.cs` carries 178 mutations, twenty of them
-    new, each run alone and as declared; a full run over the branch in four worktrees, 29.8 min, gave all 178 as
-    declared and all 120 guards tripped first. `mutate-behaviour --owed main --parallel 4` ran the five sets the change
-    owes, 52 mutations as declared and their 10 declared tests each killed, in 9.9 min; and the whole suite passed in
-    `en-US` and in `de-DE`, 1250 each, both judged `healthy` by `catch-crash --expect auto`. `DECISIONS.md`, from *CI packs on every push, and `pack` is required once
+    holds the workflows, the pin and the native symbols below, proven by the set
+    `tests/DiffView.Avalonia.Tests/Mutations/family-conventions.json`: 31 mutations as declared, its two green ones
+    green. `scripts/mutate-gates.cs` carries 178 mutations, twenty of them new, each run alone and as declared; a full
+    run over the branch's head in four worktrees, 43.4 min while another session's runs shared the box, gave all 178 as
+    declared and all 120 guards tripped first. `mutate-behaviour --owed main --parallel 4` ran the six sets the branch
+    owes, 67 mutations as declared and their 14 declared tests each killed, in 36.4 min; and the whole suite passed in
+    `en-US` and in `de-DE`, 1252 each, both judged `healthy` by `catch-crash --expect auto`. `DECISIONS.md`, from *CI packs on every push, and `pack` is required once
     `main` has reported it* to *The apps' start and exit lines wait for the logging plan*. What is left is the second
     change, decision 2: `pack` into `requiredChecks`, and `repo-conventions apply` from its branch, which is Brian's
     login.
