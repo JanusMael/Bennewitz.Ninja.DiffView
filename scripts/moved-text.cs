@@ -20,6 +20,12 @@
 // An entry's "old" names a piece when either holds the other, so it is at least 24 characters, and an entry that
 // names nothing is refused, so the file cannot go stale.
 //
+// What it cannot see, so a move still needs a read of what it moved: a pointer whose target was not the block beside
+// it in the old file; a sentence or cell that stood in two places and is lost from one, since a unit is found when
+// any new file holds it; a code block that lost its indentation, since whitespace is set aside; a passage put in
+// another order or torn from its entry, since each unit is looked for on its own; and a heading made plain text,
+// since its words are still found.
+//
 //   dotnet run scripts/moved-text.cs -- --old git:<ref>:<path> --new <file>... [--declared <json>] [--ledger <md>]
 //   dotnet run scripts/moved-text.cs -- --old <file> --successor <file> --new <file>...
 //
