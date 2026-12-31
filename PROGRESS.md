@@ -2,25 +2,30 @@
 
 ## Resume
 
-**`main` carries everything through PR #77** — PR #77, items 66 to 68, merged on 2026-12-27 with all twelve of its
-checks passed, each job counting what its twin counted; the pull request run's macOS job waited fifteen minutes for a
-runner it never got, and passed on a re-run. **Item 69 is on `fix/save-guard-hash`**, proven here, with item 70 after
-it. **Plan 00042, item 71, is on `claude/family-conventions-037e6d`**, proven here.
+**`main` carries everything through PR #79** — PR #78, item 69, merged on 2026-12-28, and PR #79, plan 00042 and
+item 71, on 2026-12-31, its jobs counting 1252 on Windows and macOS and 1318 on Linux and in German, each what its
+twin counted. **Plan 00041 is on `claude/trusting-raman-4562c3`**, rebased onto #79 and proven here, its six steps a
+commit each after the plan's own: the root `AGENTS.md` is 20 KB, its rules in the folder files beside their code and
+its lessons in `docs/lessons.md`, and *Plan 00041 phases* has the proofs. Its pull request is opened on Brian's word
+to push.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1252** here, `Passed!`
-in `en-US` and again in `de-DE`, by local runs over plan 00042's branch on SDK `11.0.101` on 2026-12-30, as over
-item 69's and item 65's, and item 64's on .NET 10 before it: plan 00040's 1202, of which item
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1260** here, `Passed!`
+in `en-US` and again in `de-DE`, by local runs over plan 00041's branch, rebased onto PR #79, on SDK `11.0.101` on
+2026-12-31, as over plan 00042's, item 69's and item 65's, and item 64's on .NET 10 before it: plan 00040's 1202, of
+which item
 55's 1192 and ten of the plan's own, none from item 62's mends, eighteen of item 61's in `InFlightTests`, six facts
 and four theories of twelve rows, twenty of item 51's, eighteen in `UnaccountedLinesTests` and two in `SaveTests`,
 all facts, none from item 63's pin, two of item 64's in `SilentFailureTests`, both facts, none from item 65's move
 or from items 66 to 68, one of item 69's in `SaveTests`, a fact, and nine of plan 00042's, seven in
-`FamilyConventionTests`, one in `SilentFailureTests` and one in `ConfinementTests`, all facts; none of them a frame.
+`FamilyConventionTests`, one in `SilentFailureTests` and one in `ConfinementTests`, all facts, and eight of plan
+00041's in `MovedTextTests`, all facts; none of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
 `scripts/mutate-gates.sh` carries **178** mutations and derives **120** guards from the gate files; CI runs its
-`--guards` half and its `--check` on Linux, and the last full run — over plan 00042's branch, on 2026-12-30, in
-four worktrees on SDK `11.0.101`, in 43.4 min while another session's runs shared the box — gave all 178 as declared: 155 killed by the test each names, 21 by the build and 2 green
+`--guards` half and its `--check` on Linux, and the last full run — over plan 00041's branch rebased onto PR #79,
+on 2026-12-31, in four worktrees on SDK `11.0.101`, in 63.5 min lowered while other sessions' builds shared the
+box — gave all 178 as declared: 155 killed by the test each names, 21 by the build and 2 green
 by design, with nothing survived, no-op, unexpectedly red, wrong-killer or aborted; all 120 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
 has been off for every run since the first of item 14's two lost three mutations to `MSB4166`, an MSBuild
@@ -2683,16 +2688,102 @@ wording.
     log on SIGTERM where it can be done.** Plan 00042 left it out. `DECISIONS.md`, *The apps' start and exit lines wait
     for the logging plan*.
 
-73. **Seventeen facts wait in DiffView's rows for their entries in Inspections — plan 00041 step 5, 2026-12-30.** The
+73. **Seventeen facts in DiffView's rows have their entries in Inspections, and wait to be pointed at them — plan
+    00041 step 5, 2026-12-30.** The
     plan's decisions 4 and 5 send what AvaloniaEdit, Avalonia and .NET do, which DiffView's rows rest on, to
     Inspections through Templates' session, and keep each sentence in its row until its entry lands. The message went
     to that session on 2026-12-30: the six AvaloniaEdit facts of the plan's §5, at Avalonia.AvaloniaEdit `12.0.0`, and
     the nine Avalonia facts beside them, at Avalonia `12.1.3`, for `docs/avalonia-gotchas.md`; and decision 5's two
     .NET traps, an await of a finished task continuing where it is and a property named as a type shadowing it in a
     pattern as **CS0150**, at SDK `11.0.100`, for `docs/exception-resilience.md`. Each went with the row that keeps it,
-    in the folder files plan 00041 wrote, and the test that shows it. **Nothing has landed.** As each entry lands,
-    Templates' session names its heading, and a change of DiffView's own replaces the sentence in its row with a
-    pointer to the entry, which is how the template's *Keep no copy here* is met (Brian's choice of 2026-12-30).
+    in the folder files plan 00041 wrote, and the test that shows it. As each entry lands, Templates' session names its
+    heading, and a change of DiffView's own replaces the sentence in its row with a pointer to the entry, which is how
+    the template's *Keep no copy here* is met (Brian's choice of 2026-12-30).
+
+    **Templates' session answered the same day.** Two were in Inspections' `docs/avalonia-gotchas.md` already, so their
+    rows can point at them now: a headless test's continuation on the session's thread, as *A headless test that
+    blocks on `HeadlessUnitTestSession.Dispatch` can hang the run, depending on test order*, and an id derived from
+    `Name`, as *Taking an `AutomationId` away changes nothing where the control has a `Name`*, to which it asked
+    Inspections to add DiffView's reading of the attached property first. The other fifteen went to Inspections'
+    session, each measured again there without DiffView's code on Avalonia `12.1.3` and `12.2.2`, TextMate's read and
+    not measured: the control theme's setter as an addition to *A local value OUTRANKS every Style setter*, the weak
+    event manager with the runaway drag, the caret fact as two entries. **All fifteen landed on 2026-12-31**, in
+    JanusMael/Bennewitz.Ninja.Inspections#243, `038928b` on its `main`, measured there on Avalonia `12.1.6` and
+    `12.2.2` with AvaloniaEdit `12.0.0`, on Windows and Linux, each under the heading below. A row points at its
+    heading and never at a line: the gotchas are about to be divided into files, and a heading keeps its words when
+    they are. Templates' session
+    also found two that DiffView meets nowhere today, `TextEditor`'s scroll methods with empty bodies at `12.0.0`, none
+    of which `src` calls, and a `TextArea` that throws when its theme was replaced at run time, and sent both, which
+    landed as *Up to AvaloniaEdit 12.0.0, ten of `TextEditor`'s scroll methods do nothing, and `ScrollTo` never scrolls
+    right*, DiffView's one `ScrollTo` asking for column 1, and *After a theme switch at run time, an `AvaloniaEdit`
+    editor shown again throws "already has a visual parent"*. And the
+    lesson on Avalonia's build telemetry is in the gotchas, as *Avalonia's build starts a telemetry process that can
+    outlive the build and hold its folder*, which `scripts/AGENTS.md`'s row on `AVALONIA_TELEMETRY_OPTOUT` can point at:
+    its caveat, which DiffView's row lacks, is that the variable is ignored where every Avalonia licence on the machine
+    is one that requires telemetry.
+
+    The headings, by the row that keeps each fact. In `docs/avalonia-gotchas.md`:
+    - `src/DiffView.Avalonia/Presenter/AGENTS.md`:
+      - `DiffTextView` and `DiffTextArea`: *A drag in an `AvaloniaEdit` editor not much taller than its line ends the
+        process with a stack overflow*, and *A `TextArea` over a `TextView` of your own hands its stacked input
+        handlers no keys, so a completion list ignores the arrows*;
+      - `DiffPanePresenter.OnApplyTemplate`: *`TextEditor` installs its search panel again with every template, and
+        has none before the first*;
+      - *Height priming*: *An `AvaloniaEdit` line keeps the height it was last built with, so the scroll range stays
+        wrong after it shrinks out of view*, and *The first `LayoutUpdated` comes before `Loaded`, inside `Show()`*;
+      - `DiffPanePresenter.NormaliseCaretColumn`, with AgentBaseline's `ReviewWindow.FollowCaret`: *Reading the
+        `AvaloniaEdit` caret's `Position` or `VisualColumn` can move the caret, and raise `PositionChanged` again*;
+      - the presenter's constructor: *A `TextEditor` subclass that overrides the default of `IsReadOnly` reads as
+        read-only and takes typing*;
+      - *Theming*: *A local value OUTRANKS every Style setter — a styled property must not also be set as an
+        attribute*, whose cause now covers a control theme.
+    - `src/DiffView.Avalonia/AGENTS.md`:
+      - *The composite*, the folds: *`TextView.CollapseLines` hides nothing by itself, and the layout throws once the
+        lines come into view*;
+      - *Padding geometry*: *`InvalidateVisual()` inside `Render` throws "Visual was invalidated during the render
+        pass"*;
+      - *The composite*, the geometry: *A `StreamGeometry` can't be read back, so a test asks it for a point*.
+    - `tests/AGENTS.md`, *Tests*: *A headless test that blocks on `HeadlessUnitTestSession.Dispatch` can hang the run,
+      depending on test order*.
+    - `tests/DiffView.Avalonia.Tests/AGENTS.md`, *Tests*:
+      - the frame that cannot show an invalidation: *An `AvaloniaEdit` margin repaints whenever the text view
+        measures, so a frame can't show that its own invalidation ran*;
+      - the id read off the attached property: *Taking an `AutomationId` away changes nothing where the control has a
+        `Name`*, whose fix now has DiffView's way of telling the two apart;
+      - `ScrollTripwire` and `CaretTripwire`: the drag's entry, under *In a test*;
+      - TextMate's lines: *A line TextMate has not tokenised yet is drawn plain, and now and then stays plain*.
+
+    In `docs/exception-resilience.md`:
+    - `tests/DiffView.Avalonia.Tests/AGENTS.md`, *Tests*, the build held on a gate: *An async method can finish before
+      the call that started it returns, so a field set from that call stays set for good*;
+    - `src/DiffView.Avalonia/Presenter/AGENTS.md`, the context-menu row: *A member with a type's name takes the type's
+      place in some patterns, and a `const` does it in silence*.
+
+    Inspections measured three things beside them that the rows may want: a drag runs away below the line's height
+    and 10 px, or 5 on the first line, a line's height being its font's, 18.51 on Windows and 16.2 on Linux; without
+    the two key handlers, an arrow key closes the completion window; and TextMate's lines stayed plain for good in one
+    run of eight on Linux, the process held to one busy core, until a `Redraw()`.
+
+74. **Three rows say what Templates' session measured otherwise — its answer to plan 00041 step 5, 2026-12-30.** Each
+    is a rule's reason rather than a lesson, so plan 00041 moved it word for word, and correcting it is a change of its
+    own. **Brian's choice of 2026-12-31, through `/choices`: after plan 00041 merges, its session makes it**, on a
+    branch of its own from `main`, measuring each claim here before any word changes, then correcting the rule and any
+    test or mutation that leans on it, proven and merged the usual way.
+    - **`Window.CaptureRenderedFrame` does not draw what nobody invalidated.** A control whose brush changed with no
+      invalidation kept its old colour in the next frame, and its `Render` was not called. The selection arrow's
+      clearing test passes for another reason: `DiffMargin` derives from `AbstractMargin`, which invalidates itself on
+      every `VisualLinesChanged`, and clearing a selection makes the text view redraw its lines. The rule, assert the
+      notice and not the pixels, stands for a margin rather than for every decorator. The sentence is in
+      `tests/DiffView.Avalonia.Tests/AGENTS.md`, `DiffLineNumberMargin.cs`, `CopySelectionTests.cs` and `DECISIONS.md`.
+      Inspections' entry for it, under item 73, gives the cause as measured.
+    - **A plain `is ChangeMarkerMargin` compiles inside `DiffPanePresenter`**, as do `is ChangeMarkerMargin m` and
+      `is ChangeMarkerMargin { }`; what fails with **CS0150** is `is not`, `or`, a switch arm and a `case` label.
+      `src/DiffView.Avalonia/Presenter/AGENTS.md`, the context-menu row.
+    - **One `Redraw()` is enough after a collapse**: at AvaloniaEdit `12.0.0` it ends in `InvalidateMeasure()` itself,
+      and alone it moved `ExtentHeight` by the whole collapse. `src/DiffView.Avalonia/Presenter/AGENTS.md`, the row
+      *A collapse leaves the extent stale*.
+
+    Each is that session's measurement and not yet DiffView's; the change that corrects a row measures it here first.
 
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
@@ -2718,8 +2809,8 @@ the part of it Brian put with the logging plan. CodeQuality `2026.4.1212`, which
 the window's markup.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from
 PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11, for the change that next touches
-`AGENTS.md` §9, which it went with on plan 00041's branch, and item 55 from PR #64's first CI run; item 73 came from
-plan 00041's step 5. Items 56 and 57 are two defects of the library's own that item
+`AGENTS.md` §9, which it went with on plan 00041's branch, and item 55 from PR #64's first CI run; items 73 and 74 came
+from plan 00041's step 5 and Templates' answer to it. Items 56 and 57 are two defects of the library's own that item
 52's tests found, each fixed on its branch in a commit of its own ahead of it; item 58 is a third, which pictures of
 item 53's bar showed, fixed the same way on that branch. Items 59 and 60 are two more, which a trial of Avalonia
 `12.1.3` on Linux turned up, fixed together on that branch too, and item 61 was found beside them. **Every other open
@@ -3043,6 +3134,57 @@ either.
 | 9 Syntax highlighting | done | `SyntaxHighlighting` over `AvaloniaEdit.TextMate` per pane, the grammar from the file's extension and the theme from the variant; `UseSyntaxHighlighting` on presenter and composite; an unclaimed extension is plain text, a failed install is `Degraded` with the language named and the diff untouched; trimmed publish clean with TextMateSharp on board; 12 headless, snapshot and pixel test cases |
 | 10 Scale, visibility, accessibility | done | `ScalePerfTests` on the 200k pair and the 1 MB line (numbers in *Measurements*; DiffPlex not vendored); `ShowWhitespace` / `ShowLineEndings` / `TabWidth` on presenter and composite, none of them re-priming; `PaneFontSize` / `PaneFontFamily`, which do; the mixed-line-ending notice asserted end to end; copy per pane with read-only holding against paste and typing; the focus accent under the focused pane's header on a new `DiffView.FocusAccentBrush`; a runtime sweep of every decorator's automation name; 10 headless, pixel and snapshot test cases plus 2 `Perf` measurements |
 | 11 Inline (unified) view | done | `InlineDocument`, the unified line table over the model — context rows once, a block's removals before its additions, a modified pair keeping its kind on both halves; `InlineDiffView` over a document it composes from both sides, read-only, with the renderers, margins, find bar, status strip and state machine unchanged, a number column per side, the find scope collapsed and the block extents in unified lines; the demo hosts both views; 37 unit, headless and snapshot test cases |
+
+## Plan 00041 phases
+
+Templates' plans/00017 step 6 for DiffView: the root `AGENTS.md`'s rules move beside their code. On
+`claude/trusting-raman-4562c3`, a commit per step after the plan's own. The ledger of where each block of the
+old root went is `docs/ledgers/00041.md`, written by `scripts/moved-text.cs` from `docs/ledgers/00041.declared.json`.
+
+| Step | Status | Notes |
+|---|---|---|
+| 1 The library's files move into folders | done | 19 files into `Presenter/`, `Composite/`, `Inline/` and `Localization/`, every namespace unchanged, and 109 paths that named them re-pointed in 16 files. A full `mutate-gates --parallel 4` over the commit: 158 as declared, 136 killed by the test each names, 20 by the build and 2 green, and 102 of 102 guards tripped first, in 81 min lowered on a busy box |
+| 2 `scripts/moved-text` | done | With its wrappers, `MovedTextTests` over `fixtures/moved-text/`, 8 tests, and `Mutations/moved-text.json`, 9 red mutations and a green one |
+| 3 The citation check reads every `AGENTS.md` | done | `DocumentationCitationTests` reads each folder file git lists, at any depth, and `docs/lessons.md` |
+| 4 The text moves | done | `moved-text` exit 0: 734 pieces of the old root, 37 declared, and 14 pointers moved away, each declared. The two floors at 4 and 6, and `Mutations/documentation-citations.json`, 4 of 4 as declared and both tests killed. The whole suite **1251**, `Passed!` in `en-US` and in `de-DE`, each judged healthy by `catch-crash --expect auto`. `mutate-behaviour --owed origin/main --parallel 4` over its tree, lowered: 16 sets owed, 15 of them 187 of 187 as declared in 116 min; `interaction-log.json`'s baseline was red on the clean tree in two of its four worktrees, `InteractionLogTests.The_find_bars_acts_are_written_and_its_query_only_as_its_length` finding its lines in another order at index 6 under that load while no file of `src` but its Markdown had changed, and the set alone in one worktree gave 51 of 51 as declared and 25 of 25 tests killed, in 53 min. The test's mend is a session of its own from `main` after this plan merges, Brian's choice of 2026-12-31. Item 54 went after it, a commit of its own |
+| 5 The lessons are sent | done | One message to Templates' session on 2026-12-30, answered the same day: two of the facts already have entries, fifteen wait on Inspections, open item 73, and three rows say what that session measured otherwise, open item 74 |
+| 6 The work state | done | This table, the sizes below, `DECISIONS.md`'s *The root's rules move beside their code, and keep their reasons*, and `repository.json` without the root's record |
+
+**Rebased onto PR #79 on 2026-12-31 and proven again over its tree**, lowered while other sessions' builds held
+the box at about half its CPU. `moved-text` against `git:66d6d59:AGENTS.md` exit 0, as step 4 measured it. The
+whole suite **1260**, `Passed!` in `en-US` and in `de-DE`, each judged healthy by `catch-crash --expect auto`. A
+full `mutate-gates --parallel 4`, 178 as declared and 120 of 120 guards tripped first, in 63.5 min. And
+`mutate-behaviour --owed origin/main --parallel 4`, 16 sets owed, 13 of them 97 of 97 as declared, in 274.7 min.
+The other three sets' baselines were red on the clean tree in one or two of their four worktrees, so those sets
+mutated nothing and gave no result: `interaction-log.json`'s on the find-bar test again, and `in-flight.json`'s
+and `mutate-behaviour.json`'s naming no failed test, so what ended those runs is not in the lines a shard keeps.
+Alone in one worktree the three gave 141 of 141 as declared and 93 of 93 tests killed, in 71.0 min: every owed
+set as declared, 238 mutations and 162 tests.
+
+The sizes, in KB as `scripts/repo-conventions.cs check` counts what a session loads, the root's at its start and a
+folder's once it opens a file there, each held to 40:
+
+| File | Before | After |
+|---|---:|---:|
+| `AGENTS.md` | 189 | 20 |
+| `.github/AGENTS.md` | 7 | 9 |
+| `docs/AGENTS.md` | 3 | 3 |
+| `fixtures/AGENTS.md` | 4 | 5 |
+| `mappings/AGENTS.md` | 1 | 1 |
+| `plans/AGENTS.md` | 2 | 2 |
+| `reference/AGENTS.md` | 2 | 2 |
+| `scripts/AGENTS.md` | 6 | 30 |
+| `src/AGENTS.md` | 7 | 10 |
+| `src/AgentBaseline/AGENTS.md` | — | 21 |
+| `src/DiffView.Avalonia/AGENTS.md` | — | 38 |
+| `src/DiffView.Avalonia/Composite/AGENTS.md` | — | 26 |
+| `src/DiffView.Avalonia/Inline/AGENTS.md` | — | 11 |
+| `src/DiffView.Avalonia/Localization/AGENTS.md` | — | 5 |
+| `src/DiffView.Avalonia/Presenter/AGENTS.md` | — | 16 |
+| `src/DiffView.Avalonia/Themes/AGENTS.md` | — | 5 |
+| `src/DiffView.Demo/AGENTS.md` | — | 3 |
+| `tests/AGENTS.md` | 5 | 11 |
+| `tests/DiffView.Avalonia.Tests/AGENTS.md` | — | 16 |
 
 ## Plan 00030 phases
 

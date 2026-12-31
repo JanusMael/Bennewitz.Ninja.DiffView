@@ -7232,3 +7232,68 @@ may find no symbols among them, since a reading of nothing finds no symbols too.
 runtime, as a publish is. The `family-conventions` set declares that line's removal green, and says why. The line was
 measured instead: a `win-x64` publish of the demo without it kept both native `.pdb` files, 100.1 MB, in Release and in Debug
 alike, and with it none in Release and Skia's alone in Debug.
+
+## The root's rules move beside their code, and keep their reasons
+
+Plan 00041, Templates' plans/00017 step 6 for DiffView, approved 2026-12-30. The root `AGENTS.md` held every rule and
+lesson of the repository, 188 KB of it, against the family's 40 KB for a file a session loads. Its rules went to the
+narrowest folder holding the code each names, nine folder files below the top level joining the nine beside them; what
+a session needs before it runs or drives anything stayed, with every numbered heading and a line under it saying
+where its rules went; the lessons no rule rests on went to `docs/lessons.md`, and this machine's driving facts to
+`docs/ui-automation-notes.md`. The root is 20 KB, as `scripts/repo-conventions.cs` counts, and the largest folder file,
+`src/DiffView.Avalonia/AGENTS.md`, 38.
+
+**A rule keeps its reason** (the plan's decision 3). A sentence a rule rests on, what AvaloniaEdit or Avalonia does
+among them, moved with its rule word for word; what left as a lesson is a sentence no rule here rests on: how
+something was found, a measurement, a trap of a tool. The facts that are Avalonia's or AvaloniaEdit's, and two .NET
+traps, went to Inspections through Templates' session on 2026-12-30 and stay in their rows until their entries land:
+open item 73.
+
+**The proof is a tool, `scripts/moved-text`** (decision 17). It reads the old root from a git ref and the new files
+from the tree, names each sentence and table cell no new file holds, and each moved sentence holding a pointing word
+whose neighbour went elsewhere, and writes the ledger, `docs/ledgers/00041.md`, from the declarations beside it. Over
+the root it found 734 pieces, of which 37 are declared, as re-aimed words, as replaced or as kept, and 14 pointers
+moved away from what they pointed at, each declared. It was offered to Templates the same day.
+
+**Where it did not go as the plan reads:**
+
+- ⚠ **A pointer whose target was not its neighbour is not one `moved-text` sees.** A read of every pointing word
+  in the old root found seven it had not flagged, *the bullet below* meaning a bullet a section further on among
+  them, and each was re-aimed at what it meant and declared, so the ledger holds them. And five sentences, in three files, said root §8
+  sends Avalonia lessons to Inspections, which the plan's decision 10 replaced with *Lessons go to Templates*: they say
+  now that the lessons are in Inspections' documents. A move of instruction text still needs its pointing words read.
+- **`moved-text` is blind to four more faults, which Templates' session measured** on a trial split of
+  Inspections' gotchas, 143 entries in 29 files, one fault planted at a time: a sentence or cell that stood in two
+  places and is lost from one, a code block that loses its indentation, a passage copied, torn from its entry or put
+  in another order, and a heading made plain text. The tool's header lists them beside the pointer limit. The first
+  is the one that touches *lost nothing*, so that session counted every piece of the old root across every Markdown
+  file the move changed, before and after: nothing was lost, the pieces that stand nowhere now are all declared, and
+  the two that stand in fewer places are the release and metadata rows the declarations name as already held.
+  Templates leaves the tool here: its plans/00017 gives this proof to the `lessons` skill's script in bb-skills.
+- **§1's three release rows were not moved**: `.github/AGENTS.md` and `src/AGENTS.md` already held each, and the
+  declarations say which row. §9's preface, a note on how that section came to be written, is replaced by the line
+  under its heading.
+- **`DocumentationCitationTests`' two floors stand at 4 and 6**: what the move left is nine folder files below the
+  top level and thirteen bare `§N` in folder files, sixteen before the five §8 sentences were re-aimed.
+  `Mutations/documentation-citations.json` has a fourth mutation the plan does not name, looking for the tests in the
+  top folder of `tests/` alone: the harness holds both of the class's tests to account, and without it the evidence
+  test was killed by none.
+- **`MutateBehaviourTests` still names `src/DiffView.Avalonia/DiffBuildController.cs`**, which step 1 moved to
+  `Composite/`: the two strings are the git status recorded in `fixtures/mutations/status-after-clean.txt` and
+  `status-after-stray.txt`, data the harness's reader is tested against, not a path to the live file.
+- **Item 54 went with it**, as Brian chose on 2026-12-21: QuailTail's two Linux readings and its off-screen display
+  stand beside §9's Linux readings in `docs/ui-automation-notes.md`, a commit of its own after step 4.
+- **Decision 5 held as the plan has it, and Brian confirmed it on 2026-12-31**, through `/choices`, choosing "Same as
+  the six": the two .NET traps went to Inspections' `docs/exception-resilience.md` and, now that both entries are
+  published, wait in open item 73 for the same change that points decision 4's rows at their entries. Nothing of the
+  decision drifted. What did is the second trap's wording: a plain `is` of a type a property shadows compiles, and
+  only some patterns fail, which is open item 74's.
+- **The ledger names `main`'s commit, not this branch's step 3**: `docs/ledgers/00041.md` was written from
+  `git:66d6d59:AGENTS.md`, the commit PR #79 left on `main`, where the root's blob is the one step 3 had, since no
+  step before the move touched the root and neither did PR #79. A rebase merge rewrites every commit of a branch, so
+  a ledger naming one of them would name nothing once it landed.
+- **The heavy proofs ran once each over the steps that owe them**: the full gate run over step 1's commit, and
+  `mutate-behaviour --owed origin/main` over the tree as step 4 left it, which owes steps 1 and 2's sets with step
+  4's. After the rebase onto PR #79 both ran again over the rebased tree, and every gate mutation, guard and owed
+  set came out as declared, three of the sets once they had run alone: under the box's load their clean baselines
+  went red, and a red baseline mutates nothing, so it gives no result rather than a wrong one.
