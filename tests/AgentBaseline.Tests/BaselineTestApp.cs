@@ -41,6 +41,8 @@ public sealed class BaselineTestApp : Application
         Styles.Add(new SemiTheme { Locale = CultureInfo.GetCultureInfo("en-US") });
         Styles.Add(new StyleInclude(new Uri("avares://AgentBaseline.Tests/")) { Source = DiffViewResources.ThemeUri });
         Resources[DiffViewResources.MonospaceFontFamilyKey] = new FontFamily(MonoFamilyName);
+        // No test window opens a tooltip: one waits on the real clock and, drawn over the window, takes a click.
+        Styles.Add(HeadlessToolTips.Off());
     }
 
     public static AppBuilder BuildAvaloniaApp()

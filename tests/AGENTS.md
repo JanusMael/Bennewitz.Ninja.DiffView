@@ -17,6 +17,7 @@ keeps what a session needs before it runs the suite or reads what a run printed.
 | A run is judged by its summary's outcome, never by its counts: `scripts/catch-crash --check <log> --expect auto` | A host that dies mid-run prints `Failed!` with `failed: 0` and a short total, which reads as a pass; and a headless test whose setup throws is missing from a run that says `Passed!`, which only `--expect auto` sees | `CatchCrashTests.An_aborted_run_reporting_zero_failures_is_not_healthy`, `CatchCrashTests.A_short_run_is_not_healthy_even_when_the_summary_says_it_passed` |
 | Every row of a theory is one xunit can write down: strings, numbers, enums | A theory with any other row is listed as one test and runs as one for each row, so the count refuses a whole run in which nothing is wrong | *Tests*, below |
 | Each headless test application's builder ends in `ClaimingTheUiThreadFirst()`, and a test that awaits a dispatch to the session yields after it | A thread that reads the dispatcher as a test starts would take the UI thread, and that test goes missing; and a test left on the session's thread hangs the next `[AvaloniaFact]` | `HeadlessSetupTests`; *Tests*, below |
+| Each headless test application adds `HeadlessToolTips.Off()` to its styles, so no window of a test opens a tooltip | A tooltip waits on the real clock and opens over the window, where it takes the click meant for what it covers: the find bar's Next lost its click that way on a loaded box and on no other | `HeadlessSetupTests.A_pointer_resting_on_a_control_opens_no_tooltip_in_a_test_window`; *Tests*, below |
 | A test that compares a frame carries `[LinuxBaseline]`, and a test asserting English text carries `[EnglishChrome]` on the method | A frame is Linux's rendering, and CI runs the whole suite in German too | *Tests*, below, and `DiffView.Avalonia.Tests/AGENTS.md` |
 | A behaviour test is proven able to fail from a committed set, `<project>/Mutations/<subject>.json`, and every set carries a green control | A green run is the only one in which a test failing under every mutation shows | `MutateBehaviourTests.A_set_with_red_mutations_and_no_green_one_is_refused_before_anything_runs` |
 | ⛔ `DiffView.Avalonia.Tests/Mutations/mutate-behaviour.json` and `restore-after-revert.json` beside it never run from `scripts/mutate-behaviour.cs` itself | Their tests run that file, and Windows locks a running binary | root `AGENTS.md` §5 |
@@ -64,6 +65,19 @@ serves as well. A tool that reads web pages does not: it answers with a summary,
 - ⛔ **A test that awaits a dispatch to the headless session yields after it**, `await Task.Yield()`, whatever the
   dispatch did: its task completes on the session's thread and the test goes on there, and the next `[AvaloniaFact]`
   blocks that thread waiting for itself. `ConfigureAwait`, `ForceYielding` among its options, does not leave it.
+- ⛔ **No window of a test opens a tooltip.** A view's clocks are the test's to advance, and Avalonia's own timers are
+  not: they run on the real clock, and `Dispatcher.ExecuteJob` promotes every `DispatcherTimer` that has come due after
+  each job it runs, so a test's own `RunJobs()` fires one once enough wall time has passed, which is the box's speed
+  and not the test's. A tooltip is the timer that changes what a test does. `ToolTipService` arms `ToolTip.ShowDelay`,
+  400 ms, when the pointer comes to rest on a control with a tip, a repaint under a pointer that has not moved
+  included, so a click arms the tip of what it clicked; and the headless platform draws popups in the window's
+  overlay, the tip 20 px below the pointer, where a press meant for what lies under it hits the tip instead.
+  `InteractionLogTests.The_find_bars_acts_are_written_and_its_query_only_as_its_length` lost its click on Next that
+  way, to the Match case toggle's tip, on a loaded box and on no other. `HeadlessToolTips.Off()`, a style setting the
+  inherited `ToolTip.ServiceEnabled` false on every `Window`, is in both test applications, and a test that asks about
+  a tip reads `ToolTip.GetTip`, which the service being off leaves alone. Test
+  `HeadlessSetupTests.A_pointer_resting_on_a_control_opens_no_tooltip_in_a_test_window`; `DECISIONS.md`, *A test
+  window opens no tooltip*.
 - **Every row of a theory is one xunit can write down** — strings, numbers, enums and the like. A theory with a row it
   cannot write down is listed as one test and runs as one for each row, so the count refuses a whole run in which
   nothing is wrong. `catch-crash` says to look there when more tests ran than were listed. Test
