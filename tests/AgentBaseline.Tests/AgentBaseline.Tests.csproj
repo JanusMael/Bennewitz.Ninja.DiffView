@@ -26,6 +26,7 @@
          be made, which each project asks of its own test application. -->
     <Compile Include="../DiffView.Avalonia.Tests/UiThreadClaim.cs" Link="UiThreadClaim.cs" />
     <Compile Include="../DiffView.Avalonia.Tests/HeadlessSetupTests.cs" Link="HeadlessSetupTests.cs" />
+    <Compile Include="../DiffView.Avalonia.Tests/HeadlessToolTips.cs" Link="HeadlessToolTips.cs" />
   </ItemGroup>
 
   <ItemGroup>

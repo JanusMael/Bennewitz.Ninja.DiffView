@@ -34,6 +34,8 @@ public sealed class HeadlessTestApp : Application
         // The panes' font token, overridden with the bundled font: application resources beat
         // the theme include's, so rendered frames never depend on the machine's installed fonts.
         Resources[DiffViewResources.MonospaceFontFamilyKey] = new FontFamily(TestFonts.MonoFamilyName);
+        // No test window opens a tooltip: one waits on the real clock and, drawn over the window, takes a click.
+        Styles.Add(HeadlessToolTips.Off());
     }
 
     /// <summary>

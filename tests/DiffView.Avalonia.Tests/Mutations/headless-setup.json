@@ -1,5 +1,6 @@
 {
-  // The setup every headless test stands on: that it can be made at all, and that it takes the UI thread first.
+  // The setup every headless test stands on: that it can be made at all, that it takes the UI thread first, and that
+  // no window of a test opens a tooltip.
   //
   //   dotnet run scripts/mutate-behaviour.cs -- --set tests/DiffView.Avalonia.Tests/Mutations/headless-setup.json
   //
@@ -43,6 +44,22 @@
       "new": "                         });",
       "killer": "The_setup_of_a_headless_test_claims_the_UI_thread",
       "says": "Assert.Same() Failure"
+    },
+    {
+      "name": "the test application leaves its windows' tooltips on",
+      "file": "tests/DiffView.Avalonia.Tests/HeadlessTestApp.cs",
+      "old": "        Styles.Add(HeadlessToolTips.Off());\n",
+      "new": "",
+      "killer": "A_pointer_resting_on_a_control_opens_no_tooltip_in_a_test_window",
+      "says": "a tooltip opened in a test window"
+    },
+    {
+      "name": "the style that turns the tooltip service off turns it on",
+      "file": "tests/DiffView.Avalonia.Tests/HeadlessToolTips.cs",
+      "old": "new Setter(ToolTip.ServiceEnabledProperty, false)",
+      "new": "new Setter(ToolTip.ServiceEnabledProperty, true)",
+      "killer": "A_pointer_resting_on_a_control_opens_no_tooltip_in_a_test_window",
+      "says": "a tooltip opened in a test window"
     },
     {
       "name": "the platform with no name is named by the other spelling of nothing",

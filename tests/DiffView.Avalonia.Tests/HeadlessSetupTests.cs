@@ -1,6 +1,8 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
 using Avalonia.Threading;
 
 namespace Bennewitz.Ninja.DiffView.Tests;
@@ -67,6 +69,42 @@ public sealed class HeadlessSetupTests
         {
             await SetUpOnce();
         }
+    }
+
+    /// <summary>
+    /// A pointer resting on a control opens no tooltip in a test's window, however long it rests: see
+    /// <see cref="HeadlessToolTips"/>. The delay is zero here, which stands for a rest longer than any delay, the clock a
+    /// tooltip waits on being the real one, which no test advances.
+    /// </summary>
+    [AvaloniaFact]
+    public void A_pointer_resting_on_a_control_opens_no_tooltip_in_a_test_window()
+    {
+        TestLogSink.Instance.Clear();
+        Button button = new()
+        {
+            Content = "a button",
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch,
+        };
+        ToolTip.SetTip(button, "a tip");
+        ToolTip.SetShowDelay(button, 0);
+        Window window = new() { Width = 240, Height = 120, Content = button };
+        window.Show();
+        try
+        {
+            window.MouseMove(new Point(120, 60));
+
+            Assert.True(button.IsPointerOver, "the pointer is not over the button, so no tooltip was asked for");
+            Assert.False(
+                ToolTip.GetIsOpen(button),
+                "a tooltip opened in a test window, where it lies over the window and takes a click meant for what it covers");
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        TestLogSink.AssertNoWarnings();
     }
 
     // A dispatch's task completes on the session's thread, and what awaits it goes on there. The yield leaves that
