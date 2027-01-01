@@ -7337,3 +7337,50 @@ declarations that compile are this repository's additions. No code changed, and 
   the source the reference kit fetches for `12.0.0`. `FoldingTests` stayed green with either of
   `SetCollapsedLines`' two calls taken out, and `FoldingSpikeTests` with `Settle`'s `InvalidateMeasure()` taken
   out. Both calls stay, the second asking again for what the first asked.
+
+## A test window opens no tooltip
+
+Open item 77, on Brian's choice of 2026-12-31, through `/choices`, that the flake be mended in a session of its own once
+plan 00041 had merged. `InteractionLogTests.The_find_bars_acts_are_written_and_its_query_only_as_its_length` went red
+twice in plan 00041's proofs, each time while `mutate-behaviour --owed origin/main --parallel 4` had four worktrees
+building and testing at once: in the baseline of `interaction-log.json`, over the clean tree, finding its lines in
+another order at index 6. The set alone passed.
+
+**Reproduced before anything changed.** Three loops of the one test, beside a burner spinning 48 threads, everything
+at below-normal priority on a box other sessions' builds already held at normal: the first run of each loop failed,
+`Collections differ at index 6`, `[Diff.Command] command=FindNext source=keyboard` where `source=button` was
+expected. The click on the bar's Next button never arrived, and the F3 after it wrote its line in that place. Three
+runs without the burner passed.
+
+**The mechanism is a real clock's, and Avalonia's.** Every clock of the library's is the test's to advance, and
+Avalonia's own timers are not: `Dispatcher.ExecuteJob` promotes every `DispatcherTimer` that has come due after each
+job it runs, so a test's own `RunJobs()` fires one once enough wall time has passed. A tooltip is such a timer.
+After the test clicks the Match case toggle the pointer rests on it, and the toggle's repaint under that pointer has
+`TopLevel` call `ToolTipService.Update`, which arms the toggle's `ToolTip.ShowDelay`, 400 ms. On a quick box the test
+has clicked Next long before; on a slow one a `RunJobs()` in between opens the tip. The headless platform draws popups
+in the window's overlay, its `OverlayPopups` being true by default, and a tip is placed 20 px below the pointer, so
+the tip lay over the window where the bar's wrapped second line has Next. A press there hits the tip and not the
+button, and `ToolTipService` closes a tip on any press, so nothing is left on the next frame to show why.
+
+**Proven by making it happen.** A probe, never committed, made the test's steps with a pause on the real clock 100 ms
+past the show delay after the Match case click, standing for a slow box. With the service on it failed as the loaded
+runs had: the tip open at (250, 60), 102 × 37, Next's centre at (340, 69.5) inside it, and a press there hitting the
+tip's `Border`. With `ToolTip.ServiceEnabled` false on the window it passed, the press hitting Next's `AccessText`.
+
+**So both headless test applications turn the service off in every window**, through `HeadlessToolTips.Off()`, a
+style on `Window` setting the inherited `ToolTip.ServiceEnabled` false, which reaches every control in the window and
+its overlay. It is the application's, not a host's, because every button and input control the repository writes in
+markup carries a tip, so every click any test makes was open to the same loss; a test that opens its own window, or
+the demo's, gets it without a word. Nothing of the library changes: a tip over a control is what a person meets too,
+and a person moves the pointer. No test opens a tip; each that asks about one reads `ToolTip.GetTip`, which the
+service being off leaves alone. The unified view's twin,
+`InteractionLogTests.The_unified_views_find_bar_writes_its_acts_as_the_side_by_side_views_does`, makes the same clicks
+on the same bar and was open to the same loss, which no run had yet shown; it is mended by the same change, read and
+not measured.
+
+**The guard needs no sleep and no load.**
+`HeadlessSetupTests.A_pointer_resting_on_a_control_opens_no_tooltip_in_a_test_window` gives a button's tip a show
+delay of zero, which stands for a rest longer than any delay, rests the pointer on it, and asserts the tip did not
+open, the pointer being over the button its positive control. The file is linked into both test projects, so it asks
+each of its own application. `headless-setup.json` proves it with two mutations, the call taken out of
+`HeadlessTestApp` and the setter's value turned to `true`. The proofs are open item 77's.
