@@ -8,7 +8,7 @@ counting 1252 on Windows and macOS and 1318 on Linux and in German, each what it
 files beside their code and its lessons in `docs/lessons.md`, and *Plan 00041 phases* has the proofs. PR #82, open
 item 74's corrections, and PR #81, which made `pack` a required check, merged after it the same day, and PR #83,
 open item 77's mend of the find-bar test's lost click, on 2027-01-01, its jobs counting 1262 and 1328. PR #78, item
-69, merged on 2026-12-28. Open item 75's move of CodeQuality and XamlQuality to `2026.4.1230` is on
+69, merged on 2026-12-28. Open item 75's move of CodeQuality and XamlQuality to `2026.4.1230` is PR #84, on
 `claude/quality-pins-1230`.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
 merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1264** here, `Passed!`
