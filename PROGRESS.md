@@ -2798,6 +2798,50 @@ wording.
     --parallel 4`, the seven sets owed by a comment in a file their mutations edit, 100 mutations as declared and 57
     of 57 declared tests killed, in 34.0 min. No full gate run: no gate file, pin or gated code changed.
 
+77. **The find-bar test loses its click on Next on a loaded box — plan 00041's proofs, 2026-12-31, and Brian's choice
+    that day, through `/choices`, of a session of its own once plan 00041 had merged.**
+    `InteractionLogTests.The_find_bars_acts_are_written_and_its_query_only_as_its_length` went red twice in the baseline
+    of `interaction-log.json` while `mutate-behaviour --owed origin/main --parallel 4` loaded the box, finding its lines
+    in another order at index 6, and passed with the set alone.
+
+    ⭐ **Mended on `claude/musing-goldwasser-3f3027`, the cause found and proven first.** Under load, the Match case
+    toggle's tooltip opened on the real clock between two clicks and lay over the Next button, in the overlay headless
+    draws popups in, so the press meant for Next hit the tip: reproduced under a CPU burner before anything changed, the
+    first run of each of three loops failing at index 6 with `source=keyboard` for `source=button`, and made to happen
+    on demand by a probe that paused past the 400 ms show delay. Both headless test applications now add
+    `HeadlessToolTips.Off()` to their styles, which turns the inherited `ToolTip.ServiceEnabled` off in every window, and
+    `HeadlessSetupTests.A_pointer_resting_on_a_control_opens_no_tooltip_in_a_test_window` holds it in both assemblies,
+    proven by two mutations of `headless-setup.json`. No library code changed, and no assertion or sleep was added to the
+    test. `tests/AGENTS.md`, the rule and its bullet; `DECISIONS.md`, *A test window opens no tooltip*. The lesson went
+    to Templates' session on 2027-01-01 and from it to Inspections, whose Avalonia gotchas hold it as *In a headless
+    test a tooltip opens on the real clock, and takes the next click*, which `tests/AGENTS.md` points at; Inspections
+    measured that a test moving the pointer before each press loses no click, and made it CodeQuality's `BNCQ3013`, off
+    by default, in `2027.1.101`.
+
+    Over the change, on the Windows box, SDK `11.0.101`, every run at below-normal priority, Brian's choice, while his
+    own work and other sessions' builds held most of it, below-normal measured at about one core of sixteen:
+    - **The test under the load that failed it**, three loops beside a burner of 48 threads: 15 of 15 passed, where the
+      same load had failed the first run of each loop before the change.
+    - **`mutate-behaviour`**: `--owed main` owed `headless-setup.json` alone, 7 of 7 as declared and 5 of 5 declared
+      tests killed, in 36.3 min in two worktrees; `interaction-log.json` in two worktrees, 50 of 51 as declared and 25 of
+      25 declared tests killed, in 228.4 min. The 51st, *the banner's Force alignment is written under another name*,
+      a log name's string edited, came back `aborted`, which is how a test run killed at the harness's ten-minute bound
+      reads, the harness keeping no output of it; alone afterwards it was as declared, in 10.7 min.
+    - **`mutate-gates --parallel 4`**, owed by the change to `HeadlessTestApp.cs` and `HeadlessSetupTests.cs`: 177 of
+      178 as declared, 154 killed by the test each names, 21 by the build and 2 green by design, in 316.8 min. The
+      178th, *BNAQ1003 is handed nothing to read*, failed its build with no error line, `0 Error(s)`, so it never reached
+      its gate and `AssemblyQualityTests.cs:207` went untripped; alone afterwards it was killed by
+      `The_model_layer_binds_against_no_ui_framework`, tripping that guard first, in 3.5 min. Between them all 178 are
+      as declared and all 120 guards tripped first.
+    - **The whole suite**, 1262 in `en-US` and 1262 in `de-DE`, 1261 passing in each. The one failure, both times, was
+      `RestoreAfterRevertTests.After_a_mutation_that_moved_a_pin_the_next_build_restores_against_the_pin_again`, its
+      nested harness killed at the test's ten-minute bound after three of its three mutations came back `ok` in
+      `en-US` and two of three in `de-DE`, and `catch-crash --check --expect auto` judged each run not healthy, as a
+      `Failed!` summary is. Alone afterwards it was killed at the same bound, two of three `ok`, in 10.5 min. It takes
+      most of a minute on a quiet box, no file it, its fixture or the harness reads changed here, and CI's legs run it.
+      Its nested run prints `at fatal: Needed a single revision` at setup, and would from `main`, neither the test nor
+      the harness having changed: the copy it makes a repository has no commit for `git rev-parse HEAD` to name.
+
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now
 that item 27's results have reached it, items 30, 32 and 33 landed as PRs #48, #49 and #50 on 2026-11-10 and items 31
