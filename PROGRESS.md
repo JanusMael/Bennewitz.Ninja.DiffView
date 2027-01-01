@@ -2,36 +2,37 @@
 
 ## Resume
 
-**`main` carries everything through PR #82** — PR #79, plan 00042 and item 71, merged on 2026-12-31, its jobs
+**`main` carries everything through PR #83** — PR #79, plan 00042 and item 71, merged on 2026-12-31, its jobs
 counting 1252 on Windows and macOS and 1318 on Linux and in German, each what its twin counted, and PR #80, plan
 00041, after it, its jobs counting 1260 and 1326 the same way: the root `AGENTS.md` is 20 KB, its rules in the folder
 files beside their code and its lessons in `docs/lessons.md`, and *Plan 00041 phases* has the proofs. PR #82, open
-item 74's corrections, and PR #81, which made `pack` a required check, merged after it the same day. PR #78, item
-69, merged on 2026-12-28. Open item 77's mend, the find-bar test's lost click, is PR #83, on
-`claude/musing-goldwasser-3f3027`.
+item 74's corrections, and PR #81, which made `pack` a required check, merged after it the same day, and PR #83,
+open item 77's mend of the find-bar test's lost click, on 2027-01-01, its jobs counting 1262 and 1328. PR #78, item
+69, merged on 2026-12-28. Open item 75's move of CodeQuality and XamlQuality to `2026.4.1230` is on
+`claude/quality-pins-1230`.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
-merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1262** here, in `en-US`
-and again in `de-DE`, by local runs over item 77's branch, rebased onto PR #81, on SDK `11.0.101` on 2027-01-01,
-each `Failed!` by one test alone that its own ten-minute bound killed on a starved box, item 77 says which, and 1260
-`Passed!` in both over plan 00041's branch the day before, as over plan 00042's, item 69's and item 65's, and item
-64's on .NET 10 before it: plan 00040's 1202, of
+merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1264** here, `Passed!`
+in `en-US` and again in `de-DE`, by local runs over item 75's branch with PR #83 merged in, on SDK `11.0.101` on
+2027-01-01; 1262 in both over item 77's branch, rebased onto PR #81, the same day, each `Failed!` by one test alone
+that its own ten-minute bound killed on a starved box, item 77 says which, and 1260 `Passed!` in both over plan
+00041's branch the day before, as over plan 00042's, item 69's and item 65's, and item 64's on .NET 10 before it:
+plan 00040's 1202, of
 which item
 55's 1192 and ten of the plan's own, none from item 62's mends, eighteen of item 61's in `InFlightTests`, six facts
 and four theories of twelve rows, twenty of item 51's, eighteen in `UnaccountedLinesTests` and two in `SaveTests`,
 all facts, none from item 63's pin, two of item 64's in `SilentFailureTests`, both facts, none from item 65's move
 or from items 66 to 68, one of item 69's in `SaveTests`, a fact, and nine of plan 00042's, seven in
 `FamilyConventionTests`, one in `SilentFailureTests` and one in `ConfinementTests`, all facts, eight of plan
-00041's in `MovedTextTests`, all facts, and two of item 77's, one `HeadlessSetupTests` fact in each test assembly;
-none of them a frame.
+00041's in `MovedTextTests`, all facts, two of item 77's, one `HeadlessSetupTests` fact in each test assembly, and
+two of item 75's in `TooltipCoverageTests`, both facts; none of them a frame.
 ⛔ **The Linux total is deliberately not written down**: it is read off CI's own summary, never derived by
 adding the 66 frame baselines back, which is precisely how **745** once reached this document against a measured
 **769**. Each leg lists by name the baselines it left out. The trimmed publish carries no `IL` warning.
-`scripts/mutate-gates.sh` carries **178** mutations and derives **120** guards from the gate files; CI runs its
-`--guards` half and its `--check` on Linux, and the last full run — over item 77's branch on 2027-01-01, in four
-worktrees on SDK `11.0.101`, in 316.8 min lowered while Brian's own work held most of the box — gave 177 of 178 as
-declared, and the 178th, whose build failed with no error line, as declared alone after it: 155 killed by the test
-each names, 21 by the build and 2 green by design, with nothing survived, no-op, unexpectedly red, wrong-killer or
-aborted; all 120 guards tripped
+`scripts/mutate-gates.sh` carries **188** mutations and derives **126** guards from the gate files; CI runs its
+`--guards` half and its `--check` on Linux, and the last full run — over item 75's branch with PR #83 merged in, on
+2027-01-01, in four worktrees on SDK `11.0.101`, in 19.4 min lowered — gave all 188 as declared: 161 killed by the
+test each names, 25 by the build and 2 green by design, with nothing survived, no-op, unexpectedly red,
+wrong-killer or aborted; all 126 guards tripped
 first by one of them, no `inert-at-pin` marker standing, and the worktrees removed after it. Node reuse
 has been off for every run since the first of item 14's two lost three mutations to `MSB4166`, an MSBuild
 worker node ending under the build that held it, and each harness now sets that for itself; `DECISIONS.md`
@@ -2823,6 +2824,23 @@ wording.
     reads assertion libraries no project here references, and has none. `DECISIONS.md`, *CodeQuality and XamlQuality
     move to 2026.4.1230*.
 
+    Over the change, on the Windows box, SDK `11.0.101`, every run at below-normal priority:
+    - **`mutate-gates --parallel 4`**: 188 as declared, 161 killed by the test each names, 25 by the build and 2 green
+      by design, and all 126 guards tripped first, over the branch in 22.8 min, and again with PRs #82, #81 and #83
+      merged in, #83 having changed `HeadlessTestApp.cs` and `HeadlessSetupTests.cs`, in 19.4 min.
+    - **`mutate-behaviour --owed main --parallel 4`**, every set owed by the moved pins: 44 sets, 967 mutations as
+      declared and 484 of 488 declared tests killed, the other four marked inert at their pin. Over the branch 35 came
+      out as declared, in 683.8 min while other sessions' runs loaded the box, and nine did not: in eight a shard's
+      clean baseline was killed at the harness's ten-minute bound or came back red, `interaction-log.json`'s on item
+      77's flake, and a shard whose baseline fails mutates nothing; in `section-walk.json` one mutation's test host
+      aborted and the green control came back red. The nine ran again alone with PRs #82 and #81 merged in, which changed comments and
+      documents only, and all were as declared, in 38.9 min. The run also found that the mutation in
+      `family-conventions.json` moving the `theme-audit` tool without the library still named the old pin, which
+      setup refused; it moves the 1230 pin now. With PR #83 merged in, `--owed` owed `headless-setup.json` alone, 7 of
+      7 as declared.
+    - **The whole suite**: 1262 in `en-US` and in `de-DE` over the branch, and 1264 in each with PR #83 merged in, each
+      judged healthy by `catch-crash --expect auto`.
+
 76. **AgentBaseline takes an agent's proposal for the operator to approve or reject — Brian, 2026-12-31.** He asked
     for a way to start AgentBaseline from the command line so that an agent *proposes* changes to `CLAUDE.md`,
     `AGENTS.md` and files like them, and the tool shows each change to the person, who approves or rejects it. He
@@ -2904,7 +2922,7 @@ PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11, for th
 `AGENTS.md` §9, which it went with on plan 00041's branch, and item 55 from PR #64's first CI run; items 73 and 74 came
 from plan 00041's step 5 and Templates' answer to it; item 75 from Brian's `/choices` of 2026-12-31, on the release
 the Inspections session announced, and item 76 from his asking the same day for an agent's proposals to be reviewed
-in AgentBaseline; and item 77 from the find-bar test's flake, which a session of its own mends from `main`. Items 56
+in AgentBaseline; and item 77 from the find-bar test's flake in plan 00041's proofs. Items 56
 and 57 are two defects of the library's own that item
 52's tests found, each fixed on its branch in a commit of its own ahead of it; item 58 is a third, which pictures of
 item 53's bar showed, fixed the same way on that branch. Items 59 and 60 are two more, which a trial of Avalonia
