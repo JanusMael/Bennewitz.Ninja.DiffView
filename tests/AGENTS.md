@@ -77,7 +77,9 @@ serves as well. A tool that reads web pages does not: it answers with a summary,
   inherited `ToolTip.ServiceEnabled` false on every `Window`, is in both test applications, and a test that asks about
   a tip reads `ToolTip.GetTip`, which the service being off leaves alone. Test
   `HeadlessSetupTests.A_pointer_resting_on_a_control_opens_no_tooltip_in_a_test_window`; `DECISIONS.md`, *A test
-  window opens no tooltip*.
+  window opens no tooltip*. The general lesson is Inspections', *In a headless test a tooltip opens on the real clock,
+  and takes the next click*, in its
+  [Avalonia gotchas](https://github.com/JanusMael/Bennewitz.Ninja.Inspections/blob/main/docs/avalonia-gotchas/headless-input.md).
 - **Every row of a theory is one xunit can write down** — strings, numbers, enums and the like. A theory with a row it
   cannot write down is listed as one test and runs as one for each row, so the count refuses a whole run in which
   nothing is wrong. `catch-crash` says to look there when more tests ran than were listed. Test
