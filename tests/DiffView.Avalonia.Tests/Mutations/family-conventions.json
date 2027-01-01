@@ -146,10 +146,10 @@
     {
       "name": "the tool moves without the library",
       "file": "dotnet-tools.json",
-      "old": "\"version\": \"2026.4.1224\"",
-      "new": "\"version\": \"2026.4.1221\"",
+      "old": "\"version\": \"2026.4.1230\"",
+      "new": "\"version\": \"2026.4.1224\"",
       "killer": "The_theme_audit_tool_is_pinned_at_the_version_of_the_library_the_tests_read",
-      "says": "pins bennewitz.ninja.xamlquality.themeaudit at 2026.4.1221, and the tests read Bennewitz.Ninja.XamlQuality at 2026.4.1224"
+      "says": "pins bennewitz.ninja.xamlquality.themeaudit at 2026.4.1224, and the tests read Bennewitz.Ninja.XamlQuality at 2026.4.1230"
     },
     {
       "name": "the manifest pins another tool",
