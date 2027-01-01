@@ -2664,9 +2664,9 @@ wording.
     declared and all 120 guards tripped first. `mutate-behaviour --owed main --parallel 4` ran the six sets the branch
     owes, 67 mutations as declared and their 14 declared tests each killed, in 36.4 min; and the whole suite passed in
     `en-US` and in `de-DE`, 1252 each, both judged `healthy` by `catch-crash --expect auto`. `DECISIONS.md`, from *CI packs on every push, and `pack` is required once
-    `main` has reported it* to *The apps' start and exit lines wait for the logging plan*. What is left is the second
-    change, decision 2: `pack` into `requiredChecks`, and `repo-conventions apply` from its branch, which is Brian's
-    login.
+    `main` has reported it* to *The apps' start and exit lines wait for the logging plan*. The second change, decision
+    2, put `pack` into `requiredChecks` on `claude/require-pack`, after PR #79's runs of `main` had reported it green,
+    and Brian ran `repo-conventions apply` from that branch with his own login before it merged.
 
     ⭐ **And a build leaves the native libraries' debug symbols in the NuGet cache, but for Skia's in a Debug build of
     the demo** — drift from the plan, taken into its pull request by Brian on 2026-12-30. The root

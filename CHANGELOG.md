@@ -18,7 +18,7 @@ All notable changes to DiffView are recorded here. The format follows
   not read part of what it was handed, which it would otherwise report clean.
 - **CI packs both packages on every push** — plan 00042. A job, `pack`, packs the solution in Release and checks what
   it packed with `scripts/assert-packages.cs`, as the release does, so a packaging mistake is found before a tag
-  rather than after one. And a CI run whose macOS job GitHub found no machine for, and cancelled having run nothing,
+  rather than after one, and `main` requires it. And a CI run whose macOS job GitHub found no machine for, and cancelled having run nothing,
   runs that job again once.
 - **Two silent failures fail the tests** — open item 64. XamlQuality's `BNXQ1012` and `BNXQ1021` run as gates:
   no markup in the repository asks for a binding the XAML compiler does not check, a `{ReflectionBinding}` or a

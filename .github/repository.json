@@ -8,6 +8,7 @@
     "Build & Test (macos-latest)",
     "Culture Leg (de-DE)",
     "Trim Check (Release linux-x64)",
+    "pack",
     "conventions"
   ],
   "content": [],
