@@ -6,8 +6,8 @@
 counting 1252 on Windows and macOS and 1318 on Linux and in German, each what its twin counted, and PR #80, plan
 00041, after it, its jobs counting 1260 and 1326 the same way: the root `AGENTS.md` is 20 KB, its rules in the folder
 files beside their code and its lessons in `docs/lessons.md`, and *Plan 00041 phases* has the proofs. PR #78, item
-69, merged on 2026-12-28. Next are open item 74's corrections, on a branch of their own, and the find-bar test's
-mend, in a session of its own, both from `main`.
+69, merged on 2026-12-28. Open item 74's corrections are on `fix/item-74-three-rows-measured`, and the find-bar
+test's mend is a session of its own from `main`.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
 merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1260** here, `Passed!`
 in `en-US` and again in `de-DE`, by local runs over plan 00041's branch, rebased onto PR #79, on SDK `11.0.101` on
@@ -2784,6 +2784,19 @@ wording.
       *A collapse leaves the extent stale*.
 
     Each is that session's measurement and not yet DiffView's; the change that corrects a row measures it here first.
+
+    ⭐ **Corrected 2026-12-31 on `fix/item-74-three-rows-measured`**, each claim measured here first and each
+    agreeing with Templates' session: a capture draws only what was invalidated, and the arrow's test passes
+    because a margin repaints on every `VisualLinesChanged`; the property takes the type's place only where a
+    pattern is the type's name alone, `and` and a parenthesised name among those forms; and a `Redraw()` alone, or
+    an `InvalidateMeasure()` alone, moves the extent by the whole collapse. The two rows in
+    `src/DiffView.Avalonia/Presenter/AGENTS.md`, the bullet in `tests/DiffView.Avalonia.Tests/AGENTS.md`, and the
+    comments in `DiffLineNumberMargin.cs`, `CopySelectionTests.cs`, `DiffPanePresenter.cs` and
+    `FoldingSpikeTests.cs` say what was measured, and no code changed. `DECISIONS.md`, *Three rows said what
+    Templates measured otherwise*, has the numbers. Over the change, on the Windows box: both harnesses' `--check`,
+    the whole suite 1260 in `en-US` and in `de-DE`, each judged healthy, and `mutate-behaviour --owed origin/main
+    --parallel 4`, the seven sets owed by a comment in a file their mutations edit, 100 mutations as declared and 57
+    of 57 declared tests killed, in 34.0 min. No full gate run: no gate file, pin or gated code changed.
 
 Items 3 and 10 are Brian's own, item 3 kept on hold by his choices of 2026-11-10, which also closed item 9 and settled
 item 26 on layout F; item 16 is shelved, item 27 landed as PR #47 on 2026-11-09, item 23 is Inspections' to start now

@@ -99,12 +99,16 @@ its rules came from, whose number the plans cite.
   even draw. The differences were 3 and 5 of 255 in a single-pixel column; the genuinely changed
   frames differed by 121 to 143. The fraction is what hides a real change, and the fraction alone
   is what the sweep should remove.
-- **A captured frame cannot show that something was invalidated.**
-  `Window.CaptureRenderedFrame` draws the whole visual tree whether or not anything asked it to,
-  so a test that renders after a state change passes even with the invalidation removed — the
-  selection arrow's clearing test did exactly that. Where a decorator's contract is *when* it
+- **A captured frame cannot show that a margin was invalidated.**
+  `Window.CaptureRenderedFrame` draws only what was invalidated — a control whose brush changed
+  with nothing invalidating it keeps its old colour in the next frame, its `Render` not called —
+  but a margin is invalidated by more than its own notice. AvaloniaEdit's `AbstractMargin`
+  invalidates itself on every `VisualLinesChanged`, and clearing a selection makes the text view
+  rebuild its lines, so `CopySelectionTests` pass, the selection arrow's clearing test among them,
+  with the number margin's own invalidation taken out. Where a margin's contract is *when* it
   repaints rather than what it paints, assert the notice reaching it
-  (`DiffLineNumberMargin.SelectionNotices`), not the pixels afterwards.
+  (`DiffLineNumberMargin.SelectionNotices`), not the pixels afterwards. A control nothing else
+  invalidates is another matter: its frame shows a missing invalidation as the pixels it kept.
 - **A frame is not evidence for a few pixels either, and the tail bar is the measured case.**
   Removing `CopyArrowGlyph`'s tail bar leaves all twelve `SelectionArrowSnapshotTests` frames
   green; the guard is

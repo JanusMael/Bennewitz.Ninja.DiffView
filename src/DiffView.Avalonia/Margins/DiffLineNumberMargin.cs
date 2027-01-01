@@ -71,8 +71,8 @@ internal sealed class DiffLineNumberMargin : DiffMargin
 
     /// <summary>
     /// How many times the pane has told the margin its selection moved. A frame cannot show this:
-    /// a headless capture re-renders every visual whether or not it was invalidated, so a test
-    /// reading pixels would pass with no notice arriving at all — and a real window would not.
+    /// the margin is invalidated on every <c>VisualLinesChanged</c> as well, which clearing a
+    /// selection raises, so a test reading pixels passes with no notice arriving at all.
     /// </summary>
     public int SelectionNotices { get; private set; }
 
