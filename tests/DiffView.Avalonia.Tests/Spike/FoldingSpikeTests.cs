@@ -246,9 +246,9 @@ public sealed class FoldingSpikeTests
 
     /// <summary>
     /// Collapsing writes the height tree, which answers <c>DocumentHeight</c> at once; the
-    /// visual lines and the published scroll extent are not the height tree, and a fold leaves
-    /// both stale until a redraw and a measure pass — the same two steps
-    /// <see cref="PaddingHeightPrimer"/> takes for the same reason.
+    /// published scroll extent is not the height tree, and a fold leaves it stale until a measure
+    /// pass. The redraw asks for one itself, ending in <c>InvalidateMeasure</c>, so the call after
+    /// it changes nothing: the spike's tests pass without it.
     /// </summary>
     private static void Settle(SpikeHost host)
     {

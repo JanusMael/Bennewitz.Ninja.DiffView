@@ -990,9 +990,11 @@ public class DiffPanePresenter : TextEditor
     /// before. Returns how many ranges were taken.
     /// </summary>
     /// <remarks>
-    /// Collapsing writes the height tree, which answers <c>DocumentHeight</c> at once — the
-    /// visual lines and the published scroll extent follow only from a redraw and a measure pass,
-    /// the same two steps <see cref="PaddingHeightPrimer"/> takes for the same reason.
+    /// Collapsing writes the height tree, which answers <c>DocumentHeight</c> at once; the published
+    /// scroll extent follows only at the next measure pass, which a collapse does not ask for. The
+    /// redraw asks for one, ending in <c>InvalidateMeasure</c> itself, so the call after it asks
+    /// again: either alone moves the extent by the whole collapse, and the folding tests pass with
+    /// either.
     /// </remarks>
     internal int SetCollapsedLines(IReadOnlyList<(int First, int Last)> ranges)
     {

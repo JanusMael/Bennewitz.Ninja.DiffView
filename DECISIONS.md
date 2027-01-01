@@ -1324,6 +1324,11 @@ block index is stable; a selection is not, so the composite reads it back throug
 `DiffPanePresenter.SelectedLines` at the moment it acts. Passing a range through the event would
 create a second copy of the truth that could be stale by the time it arrived.
 
+> **This paragraph's mechanism is superseded** by §*"Three rows said what Templates measured otherwise"* below, measured on 2026-12-31 for
+> open item 74: a capture draws only what was invalidated, and the first test passed with the wiring
+> removed because a margin repaints on every `VisualLinesChanged`, which clearing a selection raises. The
+> rule stands for a margin and not for every decorator. Left standing as what was believed at the time.
+
 **A headless capture re-renders every visual, so no frame can show an invalidation.** The margin is
 invalidated from `TextArea.SelectionChanged` for the reason `AffectsRender` was added to
 `ChangeConnectorGutter`: an arrow that appears at the next unrelated redraw looks like a race. The
@@ -1892,6 +1897,10 @@ division answers the *visible* row and the model row is unreachable from a pixel
 what is folded (`Item4_rows_and_pixels_stop_sharing_one_scale_once_anything_is_folded`). A folding
 plan is therefore mostly a plan about introducing one row-to-pixel projection and routing those
 surfaces through it; the folding itself is the small part.
+
+> **This paragraph's second step is superseded** by §*"Three rows said what Templates measured otherwise"* below, measured on 2026-12-31
+> for open item 74: a `Redraw()` ends in `InvalidateMeasure()`, and either alone publishes the extent.
+> Left standing as what was believed at the time.
 
 **And the extent is not the height tree.** Collapsing updates `DocumentHeight` at once and leaves
 both the visual lines and the published scroll extent stale until a redraw and a measure pass —
@@ -7297,3 +7306,34 @@ moved away from what they pointed at, each declared. It was offered to Templates
   4's. After the rebase onto PR #79 both ran again over the rebased tree, and every gate mutation, guard and owed
   set came out as declared, three of the sets once they had run alone: under the box's load their clean baselines
   went red, and a red baseline mutates nothing, so it gives no result rather than a wrong one.
+
+## Three rows said what Templates measured otherwise
+
+Open item 74, Brian's choice of 2026-12-31: each claim was measured here before a word changed, on the Windows box,
+SDK `11.0.101`, Avalonia `12.1.3` and AvaloniaEdit `12.0.0`, headless, and then each row was corrected with the
+comments that lean on it. Each agrees with what Templates' session measured; the two further forms that fail and the
+declarations that compile are this repository's additions. No code changed, and no test or mutation leaned on them.
+
+- **A capture draws only what was invalidated.** A control whose brush changed with nothing invalidating it kept its
+  old colour through two captures and was not rendered again; after `InvalidateVisual()` the next capture drew the
+  new colour, rendering it a second time. The selection arrow's clearing test passes for another reason:
+  `AbstractMargin.OnTextViewVisualLinesChanged` invalidates the margin, and `DiffMargin` does not override it;
+  clearing a selection left the text view's lines invalid, and the next layout raised one `VisualLinesChanged`.
+  With the number margin's own `InvalidateVisual()` taken out of `OnSelectionChanged`, every test of
+  `CopySelectionTests` stayed green. So the notice is still what a margin's test asserts, because a frame cannot
+  tell it from the margin's other invalidation, and the rule no longer speaks for a decorator nothing else
+  invalidates.
+- **The property shadows the type only where a pattern is the name alone.** Inside an instance member of
+  `DiffPanePresenter`, `is ChangeMarkerMargin`, `is ChangeMarkerMargin m`, `is ChangeMarkerMargin { }`,
+  `is ChangeMarkerMargin { IsVisible: true }`, `ChangeMarkerMargin m =>`, `case ChangeMarkerMargin m:` and both
+  forms tried of `global::Bennewitz.Ninja.DiffView.ChangeMarkerMargin` compile; `is not ChangeMarkerMargin`,
+  `ChangeMarkerMargin or …`, `ChangeMarkerMargin and …`, `is (ChangeMarkerMargin)`, `ChangeMarkerMargin =>` and
+  `case ChangeMarkerMargin:` fail as CS0150. In a static member the same six fail as CS0120, the property needing an
+  instance. The pane still matches its margins by identity, for the reasons its row gives.
+- **One call publishes the extent after a collapse.** Ten lines collapsed in a plain editor of two hundred, the line
+  18.904 high: `DocumentHeight` fell by 189.044 at once. With nothing after the collapse, `ExtentHeight` stayed
+  through a layout pass; a `Redraw()` alone, an `InvalidateMeasure()` alone, or both, each moved it by 189.044 at the
+  next layout and not before. `TextView.Redraw` is `VerifyAccess`, `ClearVisualLines` and `InvalidateMeasure` in
+  the source the reference kit fetches for `12.0.0`. `FoldingTests` stayed green with either of
+  `SetCollapsedLines`' two calls taken out, and `FoldingSpikeTests` with `Settle`'s `InvalidateMeasure()` taken
+  out. Both calls stay, the second asking again for what the first asked.
