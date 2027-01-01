@@ -3,7 +3,7 @@
   "isRoot": true,
   "tools": {
     "bennewitz.ninja.xamlquality.themeaudit": {
-      "version": "2026.4.1224",
+      "version": "2026.4.1230",
       "commands": [
         "theme-audit"
       ],

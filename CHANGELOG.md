@@ -8,6 +8,10 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Added
 
+- **A tooltip placed above or below its control sets its offset** — open item 75. XamlQuality's `BNXQ1023` runs as a
+  gate over the repository's markup: a tooltip placed `Top` or `Bottom` with no `ToolTip.VerticalOffset` opens over
+  the control it describes, Avalonia's default offset of 20 being made for a tip at the pointer. No tooltip here is
+  placed, so it finds nothing, and a second test hands it markup with one it must find.
 - **Three more failures that build without a word fail the tests** — plan 00042. XamlQuality's `BNXQ1022` runs as a
   gate over the repository's markup: no dictionary's entry is a `<DynamicResource>`, which builds and makes a
   `{DynamicResource}` taking it throw `InvalidCastException`. AssemblyQuality's `BNAQ1010` reads the library's and the
@@ -91,6 +95,9 @@ All notable changes to DiffView are recorded here. The format follows
 
 ### Changed
 
+- **CodeQuality and XamlQuality move to `2026.4.1230`.** CodeQuality's five new rules find nothing in the libraries,
+  the tests or the scripts; XamlQuality's rules read what they read, its new `BNXQ1023` is a gate, and
+  `docs/theme-audit.md` stands. Both packages are build- and test-only, as before.
 - **CodeQuality's `BNCQ1002` names DiffPlex** — plan 00042. The build now refuses a DiffPlex type on a public
   surface, as the assembly gate has over the compiled model, beside the two namespaces the rule covers by default.
 - **`theme-audit` is a local tool, pinned beside the library the tests read** — plan 00042. `dotnet tool restore`

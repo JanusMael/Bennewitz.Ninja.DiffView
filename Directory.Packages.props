@@ -63,7 +63,7 @@
          A move re-opens every rule, as the quality packages' moves do, and scripts/mutate-gates holds a
          build kill for each rule that can fire in a project of this solution, so the full run a move owes says
          whether each still fires. -->
-    <PackageVersion Include="Bennewitz.Ninja.CodeQuality" Version="2026.4.1224" />
+    <PackageVersion Include="Bennewitz.Ninja.CodeQuality" Version="2026.4.1230" />
   </ItemGroup>
 
   <ItemGroup Label="Tooling">
@@ -99,8 +99,10 @@
          from that file's own source, which moved three digests of docs/theme-audit.md.
          Open item 68 moved it to 2026.4.1224 beside CodeQuality: the same probe found all 126 readings both pins
          take unmoved, and its one new rule, BNXQ1022, runs nowhere here; the theme audit's references read the same.
-         DECISIONS.md has the readings. -->
-    <PackageVersion Include="Bennewitz.Ninja.XamlQuality" Version="2026.4.1224" />
+         Open item 75 moved it to 2026.4.1230 beside CodeQuality: the probe found all 132 readings both pins take
+         unmoved, and its one new rule, BNXQ1023, reads nothing here and is a gate, in TooltipCoverageTests, with a
+         positive control; the theme audit's references read the same. DECISIONS.md has the readings. -->
+    <PackageVersion Include="Bennewitz.Ninja.XamlQuality" Version="2026.4.1230" />
     <PackageVersion Include="Bennewitz.Ninja.AssemblyQuality" Version="2026.4.1126" />
     <!-- Unicode's East Asian Width, for scripts/measure-menu-width.cs: a CJK glyph takes two columns,
          and .NET carries no such table. Script-only: nothing the solution builds references it. -->
