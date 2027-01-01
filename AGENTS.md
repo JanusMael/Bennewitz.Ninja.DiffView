@@ -141,9 +141,9 @@ git -c credential.helper='!gh auth git-credential' push https://github.com/Janus
 `gh` itself is authenticated over HTTPS, so `gh pr create` and `gh api` work normally.
 
 **`main` takes a change only through a pull request, and an admin's direct push does not say it skipped
-one.** Its ruleset requires a pull request and six checks by name — `ci.yml`'s
+one.** Its ruleset requires a pull request and seven checks by name — `ci.yml`'s
 `Build & Test (ubuntu-latest)`, `Build & Test (windows-latest)`, `Build & Test (macos-latest)`,
-`Culture Leg (de-DE)`, `Trim Check (Release linux-x64)` and `conventions` — up to date with `main`, and
+`Culture Leg (de-DE)`, `Trim Check (Release linux-x64)`, `pack` and `conventions` — up to date with `main`, and
 admins bypass it always, so `git push origin main` from an admin's account succeeds without a word. Push a
 branch and merge its pull request. Renaming one of those jobs renames a required check, which is a ruleset
 edit and Brian's.
