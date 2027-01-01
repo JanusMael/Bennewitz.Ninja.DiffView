@@ -21,8 +21,7 @@ namespace Bennewitz.Ninja.DiffView.Tests;
 /// <para>
 /// ⭐ <b>A tooltip placed above its control opens over it unless it sets its offset</b>: Avalonia's
 /// <c>ToolTip.VerticalOffset</c> is 20 unless set, which is made for a tip at the pointer and moves a tip placed
-/// <c>Top</c> down by 20 pixels, over the control, where it takes the press meant for what it covers; one placed
-/// <c>Bottom</c> does the same at the window's lower edge, which turns it up. <c>BNXQ1023</c>, from
+/// <c>Top</c> down by 20 pixels, over the control it describes. <c>BNXQ1023</c>, from
 /// <c>2026.4.1230</c>, a gate by Brian's choice of 2026-12-31, open item 75. No tooltip in the repository's markup is
 /// placed at all today, so the gate counts none, and a second test hands the rule markup of its own with one it must
 /// find, because a rule that reads nothing here would pass here whatever it had stopped doing.
@@ -152,8 +151,8 @@ public sealed class TooltipCoverageTests
 
         Assert.True(
             result.Findings.Count == 0,
-            "Tooltips placed above or below their controls with no ToolTip.VerticalOffset, whose default of 20 moves each "
-            + "over its control, where it takes the press meant for what it covers. Set ToolTip.VerticalOffset=\"0\":"
+            "Tooltips placed above or below their controls with no ToolTip.VerticalOffset, whose default of 20, made for "
+            + "a tip at the pointer, moves each over the control it describes. Set ToolTip.VerticalOffset=\"0\":"
             + Environment.NewLine + string.Join(Environment.NewLine, result.Findings.Select(f => "  " + f)));
 
         Assert.True(

@@ -7384,3 +7384,52 @@ delay of zero, which stands for a rest longer than any delay, rests the pointer 
 open, the pointer being over the button its positive control. The file is linked into both test projects, so it asks
 each of its own application. `headless-setup.json` proves it with two mutations, the call taken out of
 `HeadlessTestApp` and the setter's value turned to `true`. The proofs are open item 77's.
+
+## CodeQuality and XamlQuality move to 2026.4.1230
+
+Open item 75, Brian's choice of 2026-12-31 through `/choices`: both packages move to the release the Inspections
+session announced, and the `theme-audit` tool with them, which `FamilyConventionTests` holds to XamlQuality's version.
+Every rule stays at its package default and `BNCQ1018` stays off.
+
+**CodeQuality adds five rules, and none reports anything here.** `BNCQ1020`, a `?.` ahead of `Should()`, which
+passes a test whatever it asserts when the subject is null; `BNCQ3009`, a panel that implements `ILogicalScrollable`
+and, from its own `OnPointerWheelChanged` or a handler on itself, writes its own state and leaves the turn unhandled;
+`BNCQ3010`, a window that saves its `Position` and a size as it closes with no read of `WindowState` or `Screen`;
+`BNCQ3011`, an async body handed to `HeadlessUnitTestSession.Dispatch`, which binds the `Task<Task>` overload whose
+outer task ends at the body's first await; and `BNCQ3012`, a hand-written `InitializeComponent` that loads a view's
+markup and leaves its named controls' fields null. At the new pin the solution rebuilds with nothing reused, and
+each of the fifteen scripts builds, with no diagnostic. `BNCQ1020` and `BNCQ3011` find tests that pass whatever they
+assert, and neither turned one red.
+
+**A build kill for each new rule that can fire here.** `scripts/mutate-gates.cs` plants, where the rule reads:
+`BNCQ3009` in the UI assembly, a subclass of AvaloniaEdit's `TextView`, which implements `ILogicalScrollable`, that
+notes the wheel in a field of its own and hands the turn on unhandled; `BNCQ3010` in the UI assembly, a window that
+keeps its position and client size as it closes, the rule being inert in a project that references a test framework;
+`BNCQ3011` in the test project, the only one that references `Avalonia.Headless`; and `BNCQ3012` in the demo's
+window, the method older templates wrote, because the rule reads a view whose markup names its controls and neither
+shipped assembly has one, the library's markup being control themes and dictionaries. Each was run alone and killed by the build with its own
+rule's id; `BNCQ3009` sees the interface through AvaloniaEdit's base type, so no panel had to implement it. `BNCQ1020` reads an
+assertion of FluentAssertions or AwesomeAssertions, and no project here references either, so it has no kill; the
+comment above the kills says so.
+
+**XamlQuality's rules read what they read, and its one new rule is a gate.** The probe of open items 63 and 68 read
+every rule the package exports, each constructed by default, over six scans of one commit, at `2026.4.1224` and at
+`2026.4.1230`. All 132 readings both pins take are word for word the same. The new rule, `BNXQ1023`, reports a
+tooltip placed `Top` or `Bottom`, or at an edge-aligned variant of either, with no `ToolTip.VerticalOffset`: Avalonia's
+default of 20 is made for a tip at the pointer and moves one placed so by 20 pixels over its control. It inspects
+nothing in any of the six scans, no tooltip in the repository's markup being placed at all.
+
+**`BNXQ1023` runs as a gate anyway, with a positive control**, as Brian chose. `TooltipCoverageTests` runs it over
+`src`: a floor of the scan's fifteen markup files first, because a count of none is what a scan that reads nothing
+gives; then `Skipped`, where the rule names a placement markup does not evaluate and one whose offset a style
+elsewhere in the scan may give; then the findings; then the count, pinned at none. A second test hands the rule
+markup of its own, written to a temporary folder: one tooltip placed `Top` with no offset, one `Bottom` with an offset
+of 0 and one to the right. The rule inspects all three, every placement it can decide and not only the two it
+judges, and finds the first at its line; the pinned count is therefore of every placed tooltip, and the gate's
+message says so. Six mutations make each guard the first to fail, three of them on the find bar's next button, whose
+template is where the library's input controls are written: placed by a `DynamicResource`, placed `Top`, and placed
+`Top` with an offset of 0, which only the pinned count sees. Each was run alone and tripped the guard it was written
+for first.
+
+**The theme audit reads the same.** `ReferenceAuditTests`, `TemplatePartReferenceTests` and `ThemeResolutionTests`
+pass at the new pin, so `docs/theme-audit.md`, the compat dictionaries and `docs/template-parts.md` stand.

@@ -2803,6 +2803,36 @@ wording.
     --parallel 4`, the seven sets owed by a comment in a file their mutations edit, 100 mutations as declared and 57
     of 57 declared tests killed, in 34.0 min. No full gate run: no gate file, pin or gated code changed.
 
+75. **CodeQuality and XamlQuality move to `2026.4.1230` — Brian, 2026-12-31, through `/choices`.** Both packages move
+    together to the release the Inspections session announced, the `theme-audit` tool with them. CodeQuality's five new
+    rules, `BNCQ1020` and `BNCQ3009` to `BNCQ3012`, each have a build kill wherever they can fire here, and
+    XamlQuality's one, `BNXQ1023`, a tooltip placed above or below its control with no `ToolTip.VerticalOffset`, which
+    runs only where a test calls it, becomes a gate with a positive control, Inspections having found nothing in the
+    family's markup for it to read.
+
+    ⭐ **Done on `claude/quality-pins-1230`.** At the new pins the solution rebuilds with nothing reused, and each of
+    the fifteen scripts builds, with no diagnostic: none of the five rules reports anything here, and `BNCQ1020` and
+    `BNCQ3011`, which find tests that pass whatever they assert, turned none red. The probe read every XamlQuality rule
+    over six scans of one commit at both pins: all 132 readings both take are word for word the same, and `BNXQ1023`
+    inspects nothing, no tooltip in the repository's markup being placed. `TooltipCoverageTests` runs it over `src`,
+    its count of placed tooltips pinned at none behind a floor of the scan's fifteen markup files, and a second test
+    hands it markup of its own, which it must read three placements of and find one in. `scripts/mutate-gates.cs`
+    carries 188 mutations and derives 126 guards, ten mutations and six guards of them new, each mutation run alone
+    and as declared: six that make each of the gate's new guards the first to fail, and four build kills, `BNCQ3009`
+    and `BNCQ3010` in the UI assembly, `BNCQ3011` in the test project and `BNCQ3012` in the demo's window; `BNCQ1020`
+    reads assertion libraries no project here references, and has none. `DECISIONS.md`, *CodeQuality and XamlQuality
+    move to 2026.4.1230*.
+
+76. **AgentBaseline takes an agent's proposal for the operator to approve or reject — Brian, 2026-12-31.** He asked
+    for a way to start AgentBaseline from the command line so that an agent *proposes* changes to `CLAUDE.md`,
+    `AGENTS.md` and files like them, and the tool shows each change to the person, who approves or rejects it. He
+    expects it to be close to the review the operator drives today, and to work alongside it. **It is planned when
+    AgentBaseline work resumes after the stack shrinks, and may be built then.** Its plan has three things to settle.
+    First, a save never writes over a file the corpus read (§10, `BaselineOutput.Write`), but this mode exists to write
+    the approved text to the live file, with a backup beside it first, so the plan needs a deliberate exception to that
+    rule. Second, the agent needs a machine-readable outcome for each section: taken, left or edited. Third, the mode is
+    the approval of exact text that Brian's global `CLAUDE.md` asks for before an instruction file changes.
+
 77. **The find-bar test loses its click on Next on a loaded box — plan 00041's proofs, 2026-12-31, and Brian's choice
     that day, through `/choices`, of a session of its own once plan 00041 had merged.**
     `InteractionLogTests.The_find_bars_acts_are_written_and_its_query_only_as_its_length` went red twice in the baseline
@@ -2872,7 +2902,10 @@ the window's markup.
 Items 51 and 52 came from plan 00037's pass through the tool, 51 left for later on 2026-12-03; item 53 came from
 PR #63's German leg, item 54 from QuailTail's measurements of 2026-12-11, for the change that next touches
 `AGENTS.md` §9, which it went with on plan 00041's branch, and item 55 from PR #64's first CI run; items 73 and 74 came
-from plan 00041's step 5 and Templates' answer to it. Items 56 and 57 are two defects of the library's own that item
+from plan 00041's step 5 and Templates' answer to it; item 75 from Brian's `/choices` of 2026-12-31, on the release
+the Inspections session announced, and item 76 from his asking the same day for an agent's proposals to be reviewed
+in AgentBaseline; and item 77 from the find-bar test's flake, which a session of its own mends from `main`. Items 56
+and 57 are two defects of the library's own that item
 52's tests found, each fixed on its branch in a commit of its own ahead of it; item 58 is a third, which pictures of
 item 53's bar showed, fixed the same way on that branch. Items 59 and 60 are two more, which a trial of Avalonia
 `12.1.3` on Linux turned up, fixed together on that branch too, and item 61 was found beside them. **Every other open
