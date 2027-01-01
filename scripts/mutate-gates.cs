@@ -78,6 +78,7 @@ const string UiProject = "src/DiffView.Avalonia/DiffView.Avalonia.csproj";
 const string FindBar = "src/DiffView.Avalonia/DiffFindBar.cs";
 const string SbsTheme = "src/DiffView.Avalonia/Themes/SideBySideDiffView.axaml";
 const string DemoView = "src/DiffView.Demo/MainWindow.axaml";
+const string DemoCode = "src/DiffView.Demo/MainWindow.axaml.cs";
 const string BaselineWindow = "src/AgentBaseline/ReviewWindow.axaml";
 const string SbsSource = "src/DiffView.Avalonia/Composite/SideBySideDiffView.cs";
 const string SbsController = "src/DiffView.Avalonia/Composite/DiffBuildController.cs";
@@ -1041,6 +1042,41 @@ List<Mutation> mutations =
         () => Sub(BaselineWindow, @"ToolTip\.Tip=""Show the next candidate on the right \(F8\)\.""", @"ToolTip.Tip="" """),
         "Every_input_control_the_repository_writes_in_markup_carries_a_tooltip"),
 
+    // ---- BNXQ1023, open item 75: XamlQuality 2026.4.1230's tooltip-offset rule. No tooltip in the repository's
+    // markup is placed, so the gate floors the scan's files first, then asserts Skipped, the findings and the count,
+    // pinned at none; and its positive control hands the rule markup of its own, which must inspect three placements
+    // and find the one over its button. The find bar's next button carries each placement the gate must catch.
+    new("BNXQ1023's scan is pointed at markup-free ground", TooltipClass,
+        () => Sub(TooltipGate,
+            @"XamlScanContext\.Load\(RepoPaths\.Source\(""src""\)\);\n        XamlRuleResult result = new TooltipOffsetRule\(\)",
+            "XamlScanContext.Load(RepoPaths.Source(\"src/DiffView.Core\"));\n        XamlRuleResult result = new TooltipOffsetRule()"),
+        "Every_tooltip_placed_above_or_below_its_control_sets_its_offset"),
+
+    new("the find bar's next button is placed by a resource markup does not evaluate", TooltipClass,
+        () => Sub(FindBarTheme, @"(ToolTip\.Tip=""\{TemplateBinding NextName\}"")",
+            @"$1 ToolTip.Placement=""{DynamicResource DiffView.FindTipPlacement}"""),
+        "Every_tooltip_placed_above_or_below_its_control_sets_its_offset"),
+
+    new("the find bar's next button opens its tooltip over itself", TooltipClass,
+        () => Sub(FindBarTheme, @"(ToolTip\.Tip=""\{TemplateBinding NextName\}"")", @"$1 ToolTip.Placement=""Top"""),
+        "Every_tooltip_placed_above_or_below_its_control_sets_its_offset"),
+
+    // Placed above and clear of the button, so only the pinned count sees it.
+    new("the find bar's next button places its tooltip above, with its offset", TooltipClass,
+        () => Sub(FindBarTheme, @"(ToolTip\.Tip=""\{TemplateBinding NextName\}"")",
+            @"$1 ToolTip.Placement=""Top"" ToolTip.VerticalOffset=""0"""),
+        "Every_tooltip_placed_above_or_below_its_control_sets_its_offset"),
+
+    new("BNXQ1023's positive control loses its placement to a side", TooltipClass,
+        () => Sub(TooltipGate, @" ToolTip\.Placement=""Right""", ""),
+        "The_offset_rule_finds_a_tooltip_placed_over_its_control"),
+
+    // The rule gone quiet on the one placement it must report: every placement still read, nothing found.
+    new("BNXQ1023's positive control gives its tooltip over the button an offset", TooltipClass,
+        () => Sub(TooltipGate, @"(ToolTip\.Tip=""Opens over the button"" ToolTip\.Placement=""Top"")",
+            @"$1 ToolTip.VerticalOffset=""0"""),
+        "The_offset_rule_finds_a_tooltip_placed_over_its_control"),
+
     // ---- BNXQ1012 and BNXQ1021, open item 64: the two of XamlQuality 2026.4.1216's ten new rules with something here
     // to read. BNXQ1012 names nothing in Skipped, so its floor comes first and then its findings; BNXQ1021 asserts
     // Skipped first, then its floor, then its findings.
@@ -1479,13 +1515,16 @@ List<Mutation> mutations =
     // fire in a project of this solution, planted where the test project's build compiles it, must be what
     // refuses it. A rule gone quiet lets its shape build, and the mutation then survives, which is how a pin move
     // that silenced one would show. A rule that reads only a compilation naming Avalonia.Headless, BNCQ3002,
-    // BNCQ3004 and BNCQ3008, is planted in the test project, and one a reference to xunit makes inert, BNCQ1014,
-    // BNCQ3003 and BNCQ3007, in the UI assembly. BNCQ1004 and BNCQ1001 are held above, beside BNAQ1004 and
-    // BNAQ1001. Inert here: BNCQ1005 to BNCQ1007 and BNCQ1019, no compilation here being able to name
-    // System.Reactive; BNCQ1011, which reads a key parameter marked with ResourceKeyAttribute, which nothing here
-    // declares; BNCQ1013, which reads an app built on AppServices' entry point, which neither app is yet; and
-    // BNCQ1015, which reads a generated resource class, which no project declares. BNCQ1018 is off, as the package
-    // ships it.
+    // BNCQ3004, BNCQ3008 and BNCQ3011, is planted in the test project, and one a reference to xunit makes inert,
+    // BNCQ1014, BNCQ3003, BNCQ3007 and BNCQ3010, in the UI assembly, as BNCQ3009 is. BNCQ3012 reads a view whose
+    // markup names its controls, which no shipped assembly has, its markup being control themes and dictionaries, so it
+    // is planted in the demo's window, which the test project's build compiles. BNCQ1004 and BNCQ1001 are held above,
+    // beside BNAQ1004 and BNAQ1001. Inert here: BNCQ1005 to BNCQ1007 and BNCQ1019, no compilation here being able to
+    // name System.Reactive; BNCQ1011, which reads a key parameter marked with ResourceKeyAttribute, which nothing here
+    // declares; BNCQ1013, which reads an app built on AppServices' entry point, which neither app is yet; BNCQ1015,
+    // which reads a generated resource class, which no project declares; and BNCQ1020, which reads an assertion of
+    // FluentAssertions or AwesomeAssertions, neither of which any project here references. BNCQ1018 is off, as the
+    // package ships it.
     new("a JsonNode appears on the model's public surface", AssemblyClass,
         () => AddPublicMember("    /// <summary>Planted.</summary>\n    public static System.Text.Json.Nodes.JsonNode? Leak() => null;"),
         "BNCQ1002", Expect.Build),
@@ -1625,6 +1664,50 @@ List<Mutation> mutations =
             @"try\n        \{\n(            await HeadlessUnitTestSession[^;]*;\n)        \}\n        finally\n        \{\n            await Task\.Yield\(\);\n        \}\n",
             "$1"),
         "BNCQ3008", Expect.Build),
+
+    // ---- CodeQuality 2026.4.1230's new rules, open item 75, each planted where it reads, its shape from the
+    // package's own documentation.
+    new("a logically scrolled panel in the UI assembly notes the wheel on itself", AssemblyClass,
+        () => Write(UiProbe,
+            "namespace Bennewitz.Ninja.DiffView;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal sealed class MutationProbePanel : global::AvaloniaEdit.Rendering.TextView\n{\n"
+            + "    private bool _wheel;\n\n"
+            + "    internal bool Wheel => _wheel;\n\n"
+            + "    protected override void OnPointerWheelChanged(global::Avalonia.Input.PointerWheelEventArgs e)\n    {\n"
+            + "        _wheel = true;\n"
+            + "        base.OnPointerWheelChanged(e);\n    }\n}\n"),
+        "BNCQ3009", Expect.Build),
+
+    new("a window in the UI assembly saves its bounds as it closes, maximised or not", AssemblyClass,
+        () => Write(UiProbe,
+            "namespace Bennewitz.Ninja.DiffView;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal sealed class MutationProbeWindow : global::Avalonia.Controls.Window\n{\n"
+            + "    private global::Avalonia.PixelPoint _position;\n"
+            + "    private global::Avalonia.Size _size;\n\n"
+            + "    internal global::Avalonia.PixelRect Saved => new(_position, global::Avalonia.PixelSize.FromSize(_size, 1));\n\n"
+            + "    protected override void OnClosing(global::Avalonia.Controls.WindowClosingEventArgs e)\n    {\n"
+            + "        _position = Position;\n"
+            + "        _size = ClientSize;\n"
+            + "        base.OnClosing(e);\n    }\n}\n"),
+        "BNCQ3010", Expect.Build),
+
+    new("a helper in the test project hands a headless dispatch an async body whose task nobody awaits", AssemblyClass,
+        () => Write(TestProbe,
+            "namespace Bennewitz.Ninja.DiffView.Tests;\n\n"
+            + "/// <summary>Planted by scripts/mutate-gates.cs.</summary>\n"
+            + "internal static class MutationProbe\n{\n"
+            + "    internal static System.Threading.Tasks.Task Probe(global::Avalonia.Headless.HeadlessUnitTestSession session) =>\n"
+            + "        session.Dispatch(async () => await System.Threading.Tasks.Task.Yield(), System.Threading.CancellationToken.None);\n"
+            + "}\n"),
+        "BNCQ3011", Expect.Build),
+
+    // The hand-written method older templates had: a call with no argument binds it rather than the generated one.
+    new("the demo's window loads its markup without setting its named controls' fields", AssemblyClass,
+        () => Sub(DemoCode, @"(public sealed partial class MainWindow : Window\n\{\n)",
+            "$1    private void InitializeComponent() => global::Avalonia.Markup.Xaml.AvaloniaXamlLoader.Load(this);\n\n"),
+        "BNCQ3012", Expect.Build),
 ];
 
 // The whole declared set: what a shard is cut from, and what a merge checks its shards against.
