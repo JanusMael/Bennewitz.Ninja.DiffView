@@ -2,12 +2,12 @@
 
 ## Resume
 
-**`main` carries everything through PR #79** — PR #78, item 69, merged on 2026-12-28, and PR #79, plan 00042 and
-item 71, on 2026-12-31, its jobs counting 1252 on Windows and macOS and 1318 on Linux and in German, each what its
-twin counted. **Plan 00041 is on `claude/trusting-raman-4562c3`**, rebased onto #79 and proven here, its six steps a
-commit each after the plan's own: the root `AGENTS.md` is 20 KB, its rules in the folder files beside their code and
-its lessons in `docs/lessons.md`, and *Plan 00041 phases* has the proofs. Its pull request is opened on Brian's word
-to push.
+**`main` carries everything through PR #80** — PR #79, plan 00042 and item 71, merged on 2026-12-31, its jobs
+counting 1252 on Windows and macOS and 1318 on Linux and in German, each what its twin counted, and PR #80, plan
+00041, after it, its jobs counting 1260 and 1326 the same way: the root `AGENTS.md` is 20 KB, its rules in the folder
+files beside their code and its lessons in `docs/lessons.md`, and *Plan 00041 phases* has the proofs. PR #78, item
+69, merged on 2026-12-28. Next are open item 74's corrections, on a branch of their own, and the find-bar test's
+mend, in a session of its own, both from `main`.
 *A resume names the pull request it was written for and not a commit: the merge that lands this paragraph is the
 merge that moves the SHA, so a SHA here is wrong the moment it is true.* **Windows measured 1260** here, `Passed!`
 in `en-US` and again in `de-DE`, by local runs over plan 00041's branch, rebased onto PR #79, on SDK `11.0.101` on
