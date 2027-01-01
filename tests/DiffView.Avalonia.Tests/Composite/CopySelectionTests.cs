@@ -60,8 +60,9 @@ public sealed class CopySelectionTests
 
         // Nothing else is touched — no scroll, no model, no option — and the margin hears about
         // it from `TextArea.SelectionChanged` rather than from the next redraw that happens along.
-        // The notice is what is asserted, because the frame cannot tell the two apart: a headless
-        // capture re-renders every visual whether or not it was invalidated.
+        // The notice is what is asserted, because the frame cannot tell the two apart: clearing the
+        // selection makes the text view rebuild its lines, and a margin repaints on every
+        // VisualLinesChanged, so the arrow goes with or without the notice.
         int notices = host.Left.LineNumberMargin.SelectionNotices;
         host.Left.TextArea.ClearSelection();
         Assert.True(host.Left.LineNumberMargin.SelectionNotices > notices, "clearing the selection never reached the margin");
